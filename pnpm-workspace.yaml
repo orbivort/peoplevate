@@ -150,6 +150,8 @@ catalog:
   typescript: ^6.0.0
   eslint: ^10.15.0
   '@eslint/js': ^10.0.1
+  eslint-import-resolver-typescript: ^4.4.6
+  eslint-plugin-boundaries: ^7.4.5
   '@types/node': ^24.19.2
   cross-env: ^10.1.0
   # Runtime dependencies shared by more than one workspace package.

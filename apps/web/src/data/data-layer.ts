@@ -34,6 +34,7 @@ import type {
   Role,
   User,
 } from '@/types';
+import { toRoleLabel, toWireRole, toWireUserStatus } from '@peoplevate/contracts';
 import {
   auditLog as mockAuditLog,
   departments as mockDepartments,
@@ -67,52 +68,9 @@ export type DataMode = 'mock' | 'api' | 'fallback';
 
 export { isRealBackend };
 
-/** Map a backend role enum (e.g. ADMIN) to the frontend Role label. */
-export function mapRole(role: string | undefined | null): Role {
-  const normalized = (role ?? '').toUpperCase().replace(/[\s_-]+/g, '_');
-  switch (normalized) {
-    case 'ADMIN':
-      return 'Admin';
-    case 'HR_MANAGER':
-      return 'HR Manager';
-    case 'MANAGER':
-      return 'Manager';
-    case 'EMPLOYEE':
-      return 'Employee';
-    default:
-      return 'Employee';
-  }
-}
-
-/** Map a frontend Role label to the backend Prisma enum value. */
-export function toBackendRole(role: Role): string {
-  switch (role) {
-    case 'Admin':
-      return 'ADMIN';
-    case 'HR Manager':
-      return 'HR_MANAGER';
-    case 'Manager':
-      return 'MANAGER';
-    case 'Employee':
-      return 'EMPLOYEE';
-    default:
-      return 'EMPLOYEE';
-  }
-}
-
-/** Map a frontend user status literal to the backend Prisma enum value. */
-export function toBackendStatus(status: User['status']): string {
-  switch (status) {
-    case 'active':
-      return 'ACTIVE';
-    case 'deactivated':
-      return 'DEACTIVATED';
-    case 'pending_setup':
-      return 'PENDING_SETUP';
-    default:
-      return 'ACTIVE';
-  }
-}
+// Role/status conversions are owned by @peoplevate/contracts. The historical
+// names stay exported so existing callers and tests keep working.
+export { toRoleLabel as mapRole, toWireRole as toBackendRole, toWireUserStatus as toBackendStatus };
 
 /**
  * Wrap a real API call with graceful fallback to mock data.
@@ -266,7 +224,7 @@ export async function inviteUser(payload: {
 }): Promise<void> {
   await userRepo.invite({
     email: payload.email,
-    role: toBackendRole(payload.role),
+    role: toWireRole(payload.role),
     employeeId: payload.employeeId,
   });
 }
@@ -276,7 +234,7 @@ export async function inviteUser(payload: {
  * Throws on failure — no mock fallback for writes so data isn't silently lost.
  */
 export async function changeUserRole(id: string, role: Role): Promise<void> {
-  await userRepo.changeRole(id, toBackendRole(role));
+  await userRepo.changeRole(id, toWireRole(role));
 }
 
 /**
@@ -284,7 +242,7 @@ export async function changeUserRole(id: string, role: Role): Promise<void> {
  * Throws on failure — no mock fallback for writes so data isn't silently lost.
  */
 export async function changeUserStatus(id: string, status: User['status']): Promise<void> {
-  await userRepo.changeStatus(id, toBackendStatus(status));
+  await userRepo.changeStatus(id, toWireUserStatus(status));
 }
 
 /**

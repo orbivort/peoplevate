@@ -19,7 +19,7 @@ coverage:
     - "**/test/**"
     # Backend (apps/api/vitest.config.ts): entry point and generated code.
     - "apps/api/src/index.ts"
-    - "apps/api/src/generated/**"
+    - "apps/api/generated/**"
     # Frontend (apps/web/vitest.config.ts): entry points and type-only files.
     - "apps/web/src/main.tsx"
     - "apps/web/src/router.tsx"

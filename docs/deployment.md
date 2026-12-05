@@ -117,8 +117,12 @@ Run the compiled server with `NODE_ENV=production`:
 
 ```bash
 cd apps/api
-NODE_ENV=production node dist/index.js
+NODE_ENV=production node dist/src/index.js
 ```
+
+The build compiles both `src/` and the generated Prisma client `generated/`, so the
+entry point lives under `dist/src/`. The container image runs the TypeScript
+sources directly through `tsx` instead.
 
 Use a process manager (e.g. systemd, PM2) to keep the process alive and restart on failure.
 

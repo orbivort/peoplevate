@@ -1,27 +1,33 @@
 import type {
   JobRequisition,
   Candidate,
-  CandidateStage,
-  CandidateSource,
-  EmploymentType,
   Interview,
   OfferLetter,
   OnboardingTask,
   AttendanceRecord,
-  AttendanceStatus,
   LeaveRequest,
   LeaveBalance,
-  LeaveType,
   Holiday,
   HolidayType,
   EvaluationCycle,
   PerformanceReview,
-  ReviewStatus,
   OffboardingRecord,
   ClearanceItem,
   ExitInterview,
   FinalSettlement,
 } from '@/types';
+import {
+  toAttendanceStatusLabel,
+  toCandidateSourceLabel,
+  toCandidateStageLabel,
+  toClearanceItemStatusLabel,
+  toEmploymentTypeLabel,
+  toLeaveRequestStatusLabel,
+  toLeaveTypeLabel,
+  toOffboardingStatusLabel,
+  toRequisitionStatusLabel,
+  toReviewStatusLabel,
+} from '@peoplevate/contracts';
 
 type BackendRecord = Record<string, unknown>;
 
@@ -34,109 +40,6 @@ function num(v: unknown): number {
 }
 function dt(v: unknown): string {
   return v == null ? '' : String(v);
-}
-
-/** Map backend enum → frontend display label. */
-function mapEmploymentType(s: unknown): EmploymentType {
-  const map: Record<string, EmploymentType> = {
-    FULL_TIME: 'Full-time',
-    PART_TIME: 'Part-time',
-    CONTRACT: 'Contract',
-  };
-  return map[str(s)] ?? 'Full-time';
-}
-function mapRequisitionStatus(s: unknown): JobRequisition['status'] {
-  switch (str(s)) {
-    case 'DRAFT':
-      return 'Draft';
-    case 'PENDING_APPROVAL':
-      return 'Pending Approval';
-    case 'APPROVED':
-      return 'Approved';
-    case 'PUBLISHED':
-      return 'Published';
-    default:
-      return 'Closed';
-  }
-}
-function mapCandidateStage(s: unknown): CandidateStage {
-  const map: Record<string, CandidateStage> = {
-    APPLIED: 'Applied',
-    SCREENING: 'Screening',
-    INTERVIEW: 'Interview',
-    OFFER: 'Offer',
-    HIRED: 'Hired',
-    REJECTED: 'Rejected',
-  };
-  return map[str(s)] ?? 'Applied';
-}
-function mapCandidateSource(s: unknown): CandidateSource {
-  const map: Record<string, CandidateSource> = {
-    REFERRAL: 'Referral',
-    JOB_BOARD: 'Job Board',
-    DIRECT: 'Direct',
-    INTERNAL: 'Internal',
-  };
-  return map[str(s)] ?? 'Direct';
-}
-function mapAttendanceStatus(s: unknown): AttendanceStatus {
-  const map: Record<string, AttendanceStatus> = {
-    PRESENT: 'Present',
-    ABSENT: 'Absent',
-    LATE: 'Late',
-    EARLY_DEPARTURE: 'Early Departure',
-    LATE_EARLY_DEPARTURE: 'Late',
-    ON_LEAVE: 'On Leave',
-    HOLIDAY: 'Holiday',
-  };
-  return map[str(s)] ?? 'Absent';
-}
-function mapLeaveType(s: unknown): LeaveType {
-  const map: Record<string, LeaveType> = {
-    ANNUAL: 'Annual',
-    SICK: 'Sick',
-    PERSONAL: 'Personal',
-    UNPAID: 'Unpaid',
-  };
-  return map[str(s).toUpperCase()] ?? 'Annual';
-}
-function mapLeaveStatus(s: unknown): LeaveRequest['status'] {
-  const map: Record<string, LeaveRequest['status']> = {
-    PENDING_MANAGER_APPROVAL: 'Pending Manager Approval',
-    PENDING_HR_APPROVAL: 'Pending HR Approval',
-    APPROVED: 'Approved',
-    REJECTED: 'Rejected',
-    WITHDRAWN: 'Withdrawn',
-  };
-  return map[str(s)] ?? 'Pending Manager Approval';
-}
-function mapReviewStatus(s: unknown): ReviewStatus {
-  const map: Record<string, ReviewStatus> = {
-    NOT_STARTED: 'Not Started',
-    SELF_EVALUATION: 'Self-Evaluation',
-    MANAGER_EVALUATION: 'Manager Evaluation',
-    HR_REVIEW: 'HR Review',
-    COMPLETED: 'Completed',
-  };
-  return map[str(s)] ?? 'Not Started';
-}
-function mapOffboardingStatus(s: unknown): OffboardingRecord['status'] {
-  const map: Record<string, OffboardingRecord['status']> = {
-    INITIATED: 'Initiated',
-    CLEARANCE_IN_PROGRESS: 'Clearance In Progress',
-    EXIT_INTERVIEW: 'Exit Interview',
-    SETTLEMENT: 'Settlement',
-    CLOSED: 'Closed',
-  };
-  return map[str(s)] ?? 'Initiated';
-}
-function mapClearanceStatus(s: unknown): ClearanceItem['status'] {
-  const map: Record<string, ClearanceItem['status']> = {
-    PENDING: 'Pending',
-    COMPLETE: 'Complete',
-    WAIVED: 'Waived',
-  };
-  return map[str(s)] ?? 'Pending';
 }
 
 function fullName(raw: BackendRecord): string {
@@ -155,8 +58,8 @@ export function adaptJobRequisition(raw: BackendRecord): JobRequisition {
     positionId: str(pos.id ?? raw.position_id),
     positionName: str(pos.name),
     headcount: num(raw.headcount),
-    employmentType: mapEmploymentType(raw.employment_type),
-    status: mapRequisitionStatus(raw.status),
+    employmentType: toEmploymentTypeLabel(str(raw.employment_type)),
+    status: toRequisitionStatusLabel(str(raw.status)),
     createdBy: str(raw.created_by),
     createdAt: dt(raw.created_at),
     publishedAt: raw.published_at != null ? dt(raw.published_at) : null,
@@ -174,8 +77,8 @@ export function adaptCandidate(raw: BackendRecord): Candidate {
     name: str(raw.name),
     email: str(raw.email),
     phone: str(raw.phone),
-    source: mapCandidateSource(raw.source),
-    stage: mapCandidateStage(raw.stage),
+    source: toCandidateSourceLabel(str(raw.source)),
+    stage: toCandidateStageLabel(str(raw.stage)),
     resumeFilename: raw.resume_path ? str(raw.resume_path) : undefined,
     consentRecorded: Boolean(raw.consent_recorded),
     appliedAt: dt(raw.applied_at),
@@ -263,7 +166,7 @@ export function adaptAttendance(raw: BackendRecord): AttendanceRecord {
     clockIn: raw.clockIn != null ? dt(raw.clockIn) : null,
     clockOut: raw.clockOut != null ? dt(raw.clockOut) : null,
     totalHours: raw.totalHours != null ? num(raw.totalHours) : null,
-    status: mapAttendanceStatus(raw.status),
+    status: toAttendanceStatusLabel(str(raw.status)),
     ipAddress: raw.ip_address != null ? str(raw.ip_address) : undefined,
   };
 }
@@ -288,13 +191,13 @@ export function adaptLeaveRequest(raw: BackendRecord): LeaveRequest {
     id: str(raw.id),
     employeeId: str(raw.employee_id ?? emp.id),
     employeeName: fullName(emp),
-    leaveType: mapLeaveType(lt.name ?? raw.leave_type),
+    leaveType: toLeaveTypeLabel(str(lt.name ?? raw.leave_type)),
     startDate: dt(raw.start_date),
     endDate: dt(raw.end_date),
     days: num(raw.days),
     reason: str(raw.reason),
     attachmentFilename: raw.attachment_path != null ? str(raw.attachment_path) : undefined,
-    status: mapLeaveStatus(raw.status),
+    status: toLeaveRequestStatusLabel(str(raw.status)),
     submittedBy: str(raw.submitted_by),
     submittedAt: dt(raw.submitted_at),
     approvals,
@@ -307,7 +210,7 @@ export function adaptLeaveBalance(raw: BackendRecord): LeaveBalance {
   return {
     employeeId: str(raw.employeeId ?? raw.employee_id),
     leaveTypeId: str(raw.leaveTypeId ?? raw.leave_type_id),
-    leaveType: mapLeaveType(raw.name),
+    leaveType: toLeaveTypeLabel(str(raw.name)),
     entitlement: num(raw.entitlement),
     accrued: num(raw.accrued),
     used: num(raw.used),
@@ -470,7 +373,7 @@ export function adaptPerformanceReview(raw: BackendRecord): PerformanceReview {
     employeeId: str(raw.employee_id ?? emp.id),
     employeeName: fullName(emp),
     managerName: fullName(mgr),
-    status: mapReviewStatus(raw.status),
+    status: toReviewStatusLabel(str(raw.status)),
     selfEvaluationSubmitted: raw.self_eval_submitted_at != null,
     selfEvaluationSubmittedAt:
       raw.self_eval_submitted_at != null ? dt(raw.self_eval_submitted_at) : null,
@@ -510,7 +413,7 @@ export function adaptClearanceItem(raw: BackendRecord): ClearanceItem {
     category: catMap[str(raw.category)] ?? 'Asset Return',
     description: str(raw.description),
     responsibleParty: str(party.email ?? raw.responsible_party),
-    status: mapClearanceStatus(raw.status),
+    status: toClearanceItemStatusLabel(str(raw.status)),
     completedAt: raw.completed_at != null ? dt(raw.completed_at) : null,
     signOffBy: raw.sign_off_by != null ? str(raw.sign_off_by) : undefined,
     waivedReason: raw.waived_reason != null ? str(raw.waived_reason) : undefined,
@@ -553,7 +456,7 @@ export function adaptOffboardingRecord(raw: BackendRecord): OffboardingRecord {
     separationType: typeMap[str(raw.separation_type)] ?? 'Resignation',
     reason: str(raw.reason),
     lastWorkingDay: dt(raw.last_working_day),
-    status: mapOffboardingStatus(raw.status),
+    status: toOffboardingStatusLabel(str(raw.status)),
     initiatedBy: str(raw.initiated_by),
     initiatedAt: dt(raw.initiated_at),
     deactivationDate: dt(raw.deactivation_date),

@@ -18,13 +18,19 @@ WORKDIR /workspace
 
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY apps/web/package.json apps/web/package.json
+COPY packages/contracts/package.json packages/contracts/package.json
 COPY packages/eslint-config packages/eslint-config
 COPY packages/vitest-config packages/vitest-config
-RUN pnpm install --filter @peoplevate/web --frozen-lockfile
+COPY packages/tsconfig packages/tsconfig
+RUN pnpm install --filter @peoplevate/web... --frozen-lockfile
 
 # ---------------------------------------------------------------- build ------
 FROM deps AS build
 WORKDIR /workspace
+COPY packages/contracts/package.json packages/contracts/package.json
+COPY packages/contracts/tsconfig.json packages/contracts/tsconfig.json
+COPY packages/contracts/tsconfig.build.json packages/contracts/tsconfig.build.json
+COPY packages/contracts/src packages/contracts/src
 COPY apps/web/tsconfig.json apps/web/tsconfig.json
 COPY apps/web/index.html apps/web/index.html
 COPY apps/web/vite.config.ts apps/web/vite.config.ts
@@ -37,6 +43,8 @@ COPY apps/web/src apps/web/src
 ARG VITE_USE_MOCK=false
 ENV VITE_USE_MOCK=${VITE_USE_MOCK}
 
+# Shared contracts resolve through their compiled dist/, so build them first.
+RUN pnpm --filter @peoplevate/contracts build
 RUN pnpm --filter @peoplevate/web build
 
 # ----------------------------------------------------------------- web -------

@@ -27,6 +27,8 @@ coverage
 apps/*/dist
 apps/*/build
 apps/*/coverage
+# Prisma client generated at build time; never ship a developer's copy.
+apps/api/generated
 packages/*/dist
 packages/*/build
 packages/*/coverage

@@ -21,7 +21,7 @@
     "node": "^24.19.0"
   },
   "imports": {
-    "#prisma": "./src/generated/prisma/client.ts"
+    "#prisma": "./generated/prisma/client.ts"
   },
   "scripts": {
     "dev": "node --watch --import tsx src/index.ts",
@@ -67,7 +67,9 @@
   },
   "devDependencies": {
     "@eslint/js": "catalog:",
+    "@peoplevate/contracts": "workspace:*",
     "@peoplevate/eslint-config": "workspace:*",
+    "@peoplevate/tsconfig": "workspace:*",
     "@peoplevate/vitest-config": "workspace:*",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",

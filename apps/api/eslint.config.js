@@ -10,5 +10,5 @@ export default tseslint.config(
       globals: globals.node,
     },
   },
-  { ignores: ['src/generated'] },
+  { ignores: ['generated'] },
 );

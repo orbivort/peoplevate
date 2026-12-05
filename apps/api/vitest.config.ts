@@ -7,7 +7,7 @@ export default defineConfig({
     alias: {
       // Match the `#prisma` import alias declared in package.json so tests resolve
       // to the generated Prisma client the same way the app does.
-      '#prisma': fileURLToPath(new URL('./src/generated/prisma/client.ts', import.meta.url)),
+      '#prisma': fileURLToPath(new URL('./generated/prisma/client.ts', import.meta.url)),
     },
   },
   test: {
@@ -36,7 +36,9 @@ export default defineConfig({
       // Raise them as coverage grows — do NOT shrink the include list to game
       // the percentage.
       include: ['src/**/*.ts'],
-      exclude: ['src/index.ts', 'src/generated/**', 'src/**/*.{test,spec}.ts', 'src/test/**'],
+      // The generated Prisma client lives in `generated/`, outside `src/`, so
+      // the include above already keeps it out of the coverage figure.
+      exclude: ['src/index.ts', 'src/**/*.{test,spec}.ts', 'src/test/**'],
       thresholds: {
         lines: 80,
         functions: 80,

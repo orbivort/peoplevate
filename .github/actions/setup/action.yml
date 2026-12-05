@@ -2,7 +2,7 @@
 #
 # Performs the standard pnpm + Node.js + dependency-install bootstrap that
 # every job needs, plus the Prisma client generation required for typechecking
-# (src/generated/ is gitignored).
+# (apps/api/generated/ is gitignored).
 name: Setup pnpm project
 description: Check out, install dependencies with pnpm, and generate the Prisma client.
 
@@ -41,9 +41,15 @@ runs:
       shell: bash
       run: pnpm install --frozen-lockfile
 
+    - name: Build shared contracts
+      shell: bash
+      # Workspace consumers resolve @peoplevate/contracts through its compiled
+      # dist/ output, so it must exist before any typecheck, build or test step.
+      run: pnpm --filter @peoplevate/contracts build
+
     - name: Generate Prisma client
       shell: bash
-      # src/generated/ is gitignored; typechecking imports it, so regenerate.
+      # apps/api/generated/ is gitignored; typechecking imports it, so regenerate.
       # prisma.config.ts resolves DATABASE_URL via env() and .env is gitignored,
       # so provide a resolvable URL here (no live database is needed to generate).
       env:

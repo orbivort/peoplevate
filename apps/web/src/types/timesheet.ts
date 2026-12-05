@@ -5,7 +5,9 @@
 // (the service layer translates to/from snake_case columns), so responses can
 // be used directly without adapters.
 
-export type TimesheetStatus = 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'REJECTED';
+import type { TimesheetStatus } from '@peoplevate/contracts';
+
+export type { TimesheetStatus };
 
 export type ApprovalAction = 'APPROVE' | 'REJECT';
 

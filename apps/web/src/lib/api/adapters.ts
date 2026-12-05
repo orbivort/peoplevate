@@ -13,6 +13,13 @@ import type {
   AuditLogEntry,
   RetentionPolicy,
 } from '@/types';
+import {
+  toEmploymentStatusLabel,
+  toEmploymentTypeLabel,
+  toGenderLabel,
+  toRoleLabel,
+  toUserStatusLabel,
+} from '@peoplevate/contracts';
 
 /**
  * Adapters that translate the backend's snake_case API payloads into the
@@ -28,52 +35,6 @@ import type {
 
 function formatName(first?: string | null, last?: string | null): string {
   return [first, last].filter(Boolean).join(' ') || '';
-}
-
-/** Map a backend EmploymentType enum (e.g. FULL_TIME) to the frontend label. */
-export function mapEmploymentType(value: string | null | undefined): Employee['employmentType'] {
-  switch ((value ?? '').toUpperCase()) {
-    case 'FULL_TIME':
-      return 'Full-time';
-    case 'PART_TIME':
-      return 'Part-time';
-    case 'CONTRACT':
-      return 'Contract';
-    default:
-      return 'Full-time';
-  }
-}
-
-/** Map a backend EmploymentStatus enum (e.g. NEW_HIRE) to the frontend label. */
-export function mapEmploymentStatus(value: string | null | undefined): Employee['status'] {
-  switch ((value ?? '').toUpperCase()) {
-    case 'NEW_HIRE':
-      return 'New Hire';
-    case 'PROBATION':
-      return 'Probation';
-    case 'ACTIVE':
-      return 'Active';
-    case 'ON_LEAVE':
-      return 'On Leave';
-    case 'TERMINATED':
-      return 'Terminated';
-    default:
-      return 'Active';
-  }
-}
-
-/** Map a backend Gender enum (e.g. FEMALE) to the frontend label. */
-function mapGender(value: string | null | undefined): Employee['gender'] {
-  switch ((value ?? '').toUpperCase()) {
-    case 'MALE':
-      return 'Male';
-    case 'FEMALE':
-      return 'Female';
-    case 'OTHER':
-      return 'Other';
-    default:
-      return 'Other';
-  }
 }
 
 type BackendRecord = Record<string, unknown>;
@@ -123,7 +84,7 @@ export function adaptEmployee(raw: BackendRecord): Employee {
     firstName: String(raw.firstName ?? raw.first_name ?? ''),
     lastName: String(raw.lastName ?? raw.last_name ?? ''),
     dateOfBirth: (raw.dateOfBirth as string) ?? (raw.date_of_birth as string) ?? '',
-    gender: mapGender(raw.gender as string),
+    gender: toGenderLabel(raw.gender as string),
     nationalId: (raw.nationalId as string) ?? '',
     email: String(raw.email ?? ''),
     phone: (raw.phone as string | null) ?? '',
@@ -140,11 +101,11 @@ export function adaptEmployee(raw: BackendRecord): Employee {
       ? formatName(mgr.first_name as string | undefined, mgr.last_name as string | undefined)
       : null,
     hireDate: (raw.hireDate as string) ?? (raw.hire_date as string) ?? '',
-    employmentType: mapEmploymentType(
+    employmentType: toEmploymentTypeLabel(
       (raw.employmentType as string) ?? (raw.employment_type as string),
     ),
     salary,
-    status: mapEmploymentStatus(raw.status as string),
+    status: toEmploymentStatusLabel(raw.status as string),
     deactivationDate:
       (raw.deactivationDate as string | null) ?? (raw.deactivation_date as string | null) ?? null,
     avatarUrl: (raw.avatarUrl as string | undefined) ?? (raw.avatar_url as string | undefined),
@@ -153,42 +114,13 @@ export function adaptEmployee(raw: BackendRecord): Employee {
   };
 }
 
-/** Map a backend role enum (e.g. ADMIN) to the frontend Role label. */
-function mapRole(role: string | undefined | null): User['role'] {
-  const normalized = (role ?? '').toUpperCase().replace(/[\s_-]+/g, '_');
-  switch (normalized) {
-    case 'ADMIN':
-      return 'Admin';
-    case 'HR_MANAGER':
-      return 'HR Manager';
-    case 'MANAGER':
-      return 'Manager';
-    default:
-      return 'Employee';
-  }
-}
-
-/** Map a backend user status enum to the frontend status literal. */
-function mapStatus(status: string | undefined | null): User['status'] {
-  switch ((status ?? '').toUpperCase()) {
-    case 'ACTIVE':
-      return 'active';
-    case 'DEACTIVATED':
-      return 'deactivated';
-    case 'PENDING_SETUP':
-      return 'pending_setup';
-    default:
-      return 'active';
-  }
-}
-
 export function adaptUser(raw: BackendRecord): User {
   const emp = (raw.employee as BackendRecord | null) ?? {};
   return {
     id: String(raw.id),
     email: String(raw.email),
-    role: mapRole(raw.role as string),
-    status: mapStatus(raw.status as string),
+    role: toRoleLabel(raw.role as string),
+    status: toUserStatusLabel(raw.status as string),
     employeeId: emp?.id != null ? String(emp.id) : undefined,
   };
 }

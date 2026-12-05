@@ -26,12 +26,14 @@ WORKDIR /workspace
 FROM base AS build
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY apps/api/package.json apps/api/package.json
+COPY packages/contracts/package.json packages/contracts/package.json
 COPY packages/eslint-config packages/eslint-config
 COPY packages/vitest-config packages/vitest-config
+COPY packages/tsconfig packages/tsconfig
 COPY apps/api/prisma apps/api/prisma
 COPY apps/api/tsconfig.json apps/api/tsconfig.json
 COPY apps/api/src apps/api/src
-RUN pnpm install --filter @peoplevate/api --frozen-lockfile
+RUN pnpm install --filter @peoplevate/api... --frozen-lockfile
 # Generate the Prisma client into node_modules and compile TypeScript to dist/.
 RUN pnpm --filter @peoplevate/api exec prisma generate
 RUN pnpm --filter @peoplevate/api build
@@ -49,10 +51,11 @@ COPY --from=build /workspace/packages/eslint-config ./packages/eslint-config
 COPY --from=build /workspace/packages/vitest-config ./packages/vitest-config
 
 # The application source (run via `tsx`). The Prisma-generated client in
-# src/generated is TypeScript source with extensionless relative imports, which
+# generated/ is TypeScript source with extensionless relative imports, which
 # Node's native ESM loader cannot resolve directly. `tsx` (the project's own
 # runtime, per the API `start` script) transpiles and resolves them.
 COPY --from=build /workspace/apps/api/src ./apps/api/src
+COPY --from=build /workspace/apps/api/generated ./apps/api/generated
 COPY --from=build /workspace/apps/api/package.json ./apps/api/package.json
 # prisma.config.ts is required by the Prisma CLI (v7) to resolve DATABASE_URL.
 COPY apps/api/prisma.config.ts ./apps/api/prisma.config.ts

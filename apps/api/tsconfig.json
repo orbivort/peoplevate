@@ -1,33 +1,21 @@
 {
+  "extends": "@peoplevate/tsconfig/base.json",
   "compilerOptions": {
-    "target": "ES2024",
-    "useDefineForClassFields": true,
     "module": "ES2022",
-    "moduleResolution": "bundler",
+    "useDefineForClassFields": true,
     "lib": ["ES2024"],
+    // Source lives in src/, the Prisma client in generated/. Compiling both from
+    // the package root keeps `#prisma` imports inside the program's rootDir.
+    "rootDir": ".",
     "outDir": "./dist",
-    "rootDir": "./src",
-    "strict": true,
-    "exactOptionalPropertyTypes": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true,
     "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true,
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
     "allowImportingTsExtensions": false,
-    "noEmit": false,
-    "verbatimModuleSyntax": true,
-    "moduleDetection": "force"
+    "noEmit": false
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "generated/**/*.ts"],
   "exclude": [
     "node_modules",
     "dist",

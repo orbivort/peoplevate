@@ -58,9 +58,19 @@ pnpm dev
 - **Monorepo:** pnpm workspaces. Use `pnpm --filter <package>` for package-scoped commands.
 - **TypeScript strict + ESM.** Avoid `any`.
 - **Backend ESM:** relative imports must include the `.js` extension.
-- **Do not edit `src/generated/prisma`** — change `prisma/schema.prisma` and run `pnpm db:generate`.
+- **Do not edit `apps/api/generated/prisma`** — change `prisma/schema.prisma` and run `pnpm db:generate`.
 - **Formatting:** Prettier (see `.prettierrc`). Run `pnpm format:write` before committing.
 - **Linting:** shared flat config. Unused variables are errors unless prefixed with `_`.
+- **Architecture boundaries:** `apps/*` may depend on `packages/*`; `packages/*` must never import an app. Enforced by `eslint-plugin-boundaries` in `@peoplevate/eslint-config`.
+- **Shared wire values:** roles, enum labels and API primitives live in `@peoplevate/contracts`; import them rather than re-declaring unions.
+
+### Package manifest checklist
+
+Every workspace manifest must declare:
+
+- `private: true`, `engines.node`, `license`, `repository.directory`, and `type: "module"` for packages that ship JavaScript;
+- `files`/`exports` for packages that expose code (deep imports stay out of the `exports` map);
+- its versioning tier: released apps (`apps/api`, `apps/web`) and the root carry the release version; `apps/e2e`, `packages/*` are versionless internal tooling.
 - **Naming:** `*Service`, `*Routes`; co-located `*.test.ts(x)`.
 - **Database:** snake_case columns, camelCase relations, `_at` suffix on `DateTime`, soft deletes via `deleted_at`, UUID primary keys.
 - **API:** base path `/api/<resource>`, health check at `/health`.

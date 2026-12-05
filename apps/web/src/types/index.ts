@@ -1,16 +1,47 @@
 // Domain types for Phase 1: Foundation & Core Employee Data Management
 
-export type Role = 'Admin' | 'HR Manager' | 'Manager' | 'Employee';
+import type {
+  AttendanceStatus,
+  CandidateSource,
+  CandidateStage,
+  ClearanceItemStatus,
+  EmploymentStatus,
+  EmploymentType,
+  Gender,
+  LeaveRequestStatus,
+  LeaveType,
+  OffboardingStatus,
+  PaginationMeta,
+  RequisitionStatus,
+  ReviewStatus,
+  Role,
+  UserStatus,
+} from '@peoplevate/contracts';
 
-export type EmploymentStatus = 'New Hire' | 'Probation' | 'Active' | 'On Leave' | 'Terminated';
-
-export type EmploymentType = 'Full-time' | 'Part-time' | 'Contract';
+// Display enums and API primitives are owned by @peoplevate/contracts, the
+// single source shared with the API. Re-exporting keeps existing `@/types`
+// imports working while removing the duplicated unions.
+export type {
+  AttendanceStatus,
+  CandidateSource,
+  CandidateStage,
+  ClearanceItemStatus,
+  EmploymentStatus,
+  EmploymentType,
+  LeaveRequestStatus,
+  LeaveType,
+  OffboardingStatus,
+  PaginationMeta,
+  RequisitionStatus,
+  ReviewStatus,
+  Role,
+};
 
 export interface User {
   id: string;
   email: string;
   role: Role;
-  status: 'active' | 'deactivated' | 'pending_setup';
+  status: UserStatus;
   employeeId?: string | undefined;
 }
 
@@ -41,7 +72,7 @@ export interface Employee {
   firstName: string;
   lastName: string;
   dateOfBirth: string;
-  gender: 'Male' | 'Female' | 'Other';
+  gender: Gender;
   nationalId: string;
   email: string;
   phone: string;
@@ -146,14 +177,7 @@ export interface AuditLogQueryParams {
   hrScoped?: boolean | undefined;
 }
 
-/** Server-side pagination metadata returned alongside a list of records. */
-export interface PaginationMeta {
-  page: number;
-  pageSize: number;
-  total: number;
-  totalPages: number;
-}
-
+/** Document expiry alerts surfaced to HR. */
 export interface ExpiryAlert {
   id: string;
   documentId: string;
@@ -169,8 +193,6 @@ export interface ExpiryAlert {
 // ---------------------------------------------------------------------------
 // Phase 2: Recruitment & Onboarding (FR-006 – FR-013)
 // ---------------------------------------------------------------------------
-
-export type RequisitionStatus = 'Draft' | 'Pending Approval' | 'Approved' | 'Published' | 'Closed';
 
 export interface JobRequisition {
   id: string;
@@ -188,10 +210,6 @@ export interface JobRequisition {
   closingDate?: string | null;
   applicantCount: number;
 }
-
-export type CandidateStage = 'Applied' | 'Screening' | 'Interview' | 'Offer' | 'Hired' | 'Rejected';
-
-export type CandidateSource = 'Referral' | 'Job Board' | 'Direct' | 'Internal';
 
 export interface Candidate {
   id: string;
@@ -268,9 +286,6 @@ export interface OnboardingRecord {
 // Phase 2: Attendance & Leave Tracking (FR-019 – FR-024)
 // ---------------------------------------------------------------------------
 
-export type AttendanceStatus =
-  'Present' | 'Absent' | 'Late' | 'Early Departure' | 'On Leave' | 'Holiday';
-
 export interface AttendanceRecord {
   id: string;
   employeeId: string;
@@ -282,11 +297,6 @@ export interface AttendanceRecord {
   status: AttendanceStatus;
   ipAddress?: string | null | undefined;
 }
-
-export type LeaveType = 'Annual' | 'Sick' | 'Personal' | 'Unpaid';
-
-export type LeaveRequestStatus =
-  'Pending Manager Approval' | 'Pending HR Approval' | 'Approved' | 'Rejected' | 'Withdrawn';
 
 export interface LeaveRequest {
   id: string;
@@ -414,9 +424,6 @@ export interface CompetencyRating {
   comments?: string | undefined;
 }
 
-export type ReviewStatus =
-  'Not Started' | 'Self-Evaluation' | 'Manager Evaluation' | 'HR Review' | 'Completed';
-
 export interface PerformanceReview {
   id: string;
   cycleId: string;
@@ -445,8 +452,6 @@ export interface PerformanceReview {
 // ---------------------------------------------------------------------------
 
 export type SeparationType = 'Resignation' | 'Dismissal' | 'End of Contract';
-export type OffboardingStatus =
-  'Initiated' | 'Clearance In Progress' | 'Exit Interview' | 'Settlement' | 'Closed';
 
 export interface OffboardingRecord {
   id: string;
@@ -465,7 +470,6 @@ export interface OffboardingRecord {
   settlement?: FinalSettlement | null;
 }
 
-export type ClearanceItemStatus = 'Pending' | 'Complete' | 'Waived';
 export type ClearanceCategory =
   'Asset Return' | 'Access Revocation' | 'Knowledge Transfer' | 'Final Settlement';
 

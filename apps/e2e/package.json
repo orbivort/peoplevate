@@ -3,6 +3,15 @@
   "private": true,
   "type": "module",
   "description": "Peoplevate end-to-end tests — Playwright driven through a real browser against a real backend + seeded database.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orbivort/peoplevate.git",
+    "directory": "apps/e2e"
+  },
+  "engines": {
+    "node": "^24.19.0"
+  },
   "scripts": {
     "test": "playwright test",
     "test:headed": "playwright test --headed",
@@ -19,6 +28,7 @@
     "pg": "catalog:"
   },
   "devDependencies": {
+    "@peoplevate/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:"
   }

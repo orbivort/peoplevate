@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 
 import {
+  toEmploymentStatusLabel as mapEmploymentStatus,
+  toEmploymentTypeLabel as mapEmploymentType,
+} from '@peoplevate/contracts';
+
+import {
   adaptAnomalyAlert,
   adaptAuditLog,
   adaptBreach,
@@ -14,8 +19,6 @@ import {
   adaptPosition,
   adaptRetentionPolicy,
   adaptUser,
-  mapEmploymentStatus,
-  mapEmploymentType,
 } from './adapters';
 
 describe('mapEmploymentType', () => {

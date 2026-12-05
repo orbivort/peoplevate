@@ -6,7 +6,7 @@ export default defineConfig({
   resolve: {
     alias: {
       // Match the `#prisma` import alias declared in package.json.
-      '#prisma': fileURLToPath(new URL('./src/generated/prisma/client.ts', import.meta.url)),
+      '#prisma': fileURLToPath(new URL('./generated/prisma/client.ts', import.meta.url)),
     },
   },
   test: {

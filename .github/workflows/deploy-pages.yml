@@ -52,6 +52,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build shared contracts
+        # The web app resolves @peoplevate/contracts through its compiled dist/.
+        run: pnpm --filter @peoplevate/contracts build
+
       - name: Build frontend
         env:
           # Serve the static site entirely from the in-memory MSW mock store so

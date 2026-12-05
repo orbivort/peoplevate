@@ -15,6 +15,10 @@
   "exports": {
     ".": "./index.js"
   },
+  "dependencies": {
+    "eslint-import-resolver-typescript": "catalog:",
+    "eslint-plugin-boundaries": "catalog:"
+  },
   "peerDependencies": {
     "@eslint/js": "catalog:",
     "eslint": "catalog:",

@@ -344,10 +344,17 @@ To report a vulnerability, see our [SECURITY.md](./SECURITY.md) policy.
 
 - **Playwright** driven through a real browser against a real backend and seeded database
 
-### Shared configs (`packages/eslint-config`, `packages/vitest-config`)
+### Shared packages (`packages/contracts`)
 
-- `@peoplevate/eslint-config` — shared ESLint flat config
+- `@peoplevate/contracts` — runtime-agnostic wire contracts: role and enum wire values,
+  display labels, and API primitives (pagination)
+
+### Shared configs (`packages/eslint-config`, `packages/vitest-config`, `packages/tsconfig`)
+
+- `@peoplevate/eslint-config` — shared ESLint flat config, including the
+  `apps -> packages` dependency boundary policy
 - `@peoplevate/vitest-config` — shared Vitest base config
+- `@peoplevate/tsconfig` — shared `base.json` / `react.json` TypeScript configs
 
 ## Repository Layout
 
@@ -357,8 +364,10 @@ apps/
   web/    @peoplevate/web — React 19 + Vite SPA
   e2e/    @peoplevate/e2e — Playwright end-to-end tests
 packages/
-  eslint-config/  @peoplevate/eslint-config — shared ESLint flat config
-  vitest-config/  @peoplevate/vitest-config — shared Vitest base config
+  contracts/     @peoplevate/contracts — shared wire contracts
+  eslint-config/ @peoplevate/eslint-config — shared ESLint flat config
+  vitest-config/ @peoplevate/vitest-config — shared Vitest base config
+  tsconfig/      @peoplevate/tsconfig — shared TypeScript configs
 docs/     engineering, deployment and compliance documentation
 ```
 

@@ -1,0 +1,60 @@
+{
+  "name": "@peoplevate/contracts",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "description": "Runtime-agnostic wire contracts shared by the Peoplevate API and web app: role and enum wire values, display labels, and API primitives.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orbivort/peoplevate.git",
+    "directory": "packages/contracts"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./roles": {
+      "types": "./dist/roles.d.ts",
+      "default": "./dist/roles.js"
+    },
+    "./enums": {
+      "types": "./dist/enums.d.ts",
+      "default": "./dist/enums.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "default": "./dist/api.js"
+    }
+  },
+  "engines": {
+    "node": "^24.19.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "clean": "rimraf dist tsconfig.tsbuildinfo",
+    "clean:all": "rimraf --verbose dist tsconfig.tsbuildinfo node_modules coverage"
+  },
+  "devDependencies": {
+    "@eslint/js": "catalog:",
+    "@peoplevate/eslint-config": "workspace:*",
+    "@peoplevate/vitest-config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "globals": "catalog:",
+    "rimraf": "^6.1.4",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vitest": "catalog:"
+  }
+}
