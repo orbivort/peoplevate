@@ -11,3 +11,4 @@
 
 # Move packages/{backend,frontend,e2e} to apps/{api,web,e2e} and split
 # packages/config into packages/{eslint-config,vitest-config} (git mv only).
+8a6a07f7c6062ef62fbde59225523c1e565c473e
