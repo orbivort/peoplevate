@@ -67,23 +67,23 @@
 #
 # Ecosystems:
 #   npm            — ONE entry at the workspace root. It covers the root manifest
-#                    and every package under packages/*, which is not a style
+#                    and every package under apps/* and packages/*, which is not a style
 #                    choice but the only mode that works: pnpm keeps a single
 #                    shared pnpm-lock.yaml at the root and resolves "catalog:"
 #                    specifiers through pnpm-workspace.yaml, and Dependabot only
 #                    performs that workspace-aware step when the update starts
 #                    at the root. A per-directory npm entry (e.g.
-#                    /packages/frontend) resolves the subpackage in isolation,
+#                    /apps/web) resolves the subpackage in isolation,
 #                    fails before it can write the lockfile, and still opens a
 #                    manifest-only PR — which CI rejects under
 #                    `pnpm install --frozen-lockfile` with
 #                    ERR_PNPM_OUTDATED_LOCKFILE. Do not reintroduce
-#                    /packages/* npm entries.
-#   docker         — backend/frontend Dockerfiles. Base images are pinned to
+#                    /apps/* or /packages/* npm entries.
+#   docker         — api/web Dockerfiles. Base images are pinned to
 #                    literal tags, so every one of them is machine-trackable; the
 #                    Node tag is the exception and is ignored (see above), which
 #                    leaves nginx as the only image Dependabot may move in the
-#                    frontend file.
+#                    web file.
 #   docker-compose — the root compose stack (postgres).
 #   github-actions — workflows in .github/workflows and the composite actions in
 #                    .github/actions.
@@ -153,7 +153,7 @@ updates:
           - version-update:semver-patch
 
   - package-ecosystem: docker
-    directory: '/packages/backend'
+    directory: '/apps/api'
     schedule:
       interval: weekly
       day: monday
@@ -166,7 +166,7 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      backend-base-image:
+      api-base-image:
         applies-to: version-updates
         patterns:
           - '*'
@@ -185,7 +185,7 @@ updates:
           - version-update:semver-patch
 
   - package-ecosystem: docker
-    directory: '/packages/frontend'
+    directory: '/apps/web'
     schedule:
       interval: weekly
       day: monday
@@ -198,7 +198,7 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      frontend-base-image:
+      web-base-image:
         applies-to: version-updates
         patterns:
           - '*'

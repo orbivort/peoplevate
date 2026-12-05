@@ -5,7 +5,7 @@
  * seeded E2E database, then runs the Playwright suite against them.
  *
  * Responsibilities:
- *   1. Resolve E2E env (packages/e2e/.env or process env, with local defaults).
+ *   1. Resolve E2E env (apps/e2e/.env or process env, with local defaults).
  *   2. Drop + recreate the E2E database for a clean slate.
  *   3. Apply Prisma migrations, then run the backend seed (demo accounts).
  *   4. Start the backend (DATABASE_URL = E2E DB) and the frontend (no mock).
@@ -29,10 +29,10 @@ import pg from 'pg';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const e2eRoot = resolve(__dirname, '..');
 const repoRoot = resolve(e2eRoot, '../..');
-const backendRoot = resolve(repoRoot, 'packages/backend');
-const frontendRoot = resolve(repoRoot, 'packages/frontend');
+const backendRoot = resolve(repoRoot, 'apps/api');
+const frontendRoot = resolve(repoRoot, 'apps/web');
 
-// Load packages/e2e/.env if present (dotenv never overrides real env vars).
+// Load apps/e2e/.env if present (dotenv never overrides real env vars).
 loadDotEnv({ path: resolve(e2eRoot, '.env') });
 
 const FRONTEND_URL = process.env.E2E_BASE_URL;
@@ -137,7 +137,7 @@ function startBackend() {
     DATABASE_URL: DB_URL,
     CORS_ORIGIN: FRONTEND_URL,
   };
-  return spawn('pnpm', ['--filter', '@peoplevate/backend', 'dev'], {
+  return spawn('pnpm', ['--filter', '@peoplevate/api', 'dev'], {
     stdio: 'inherit',
     cwd: repoRoot,
     env,
@@ -156,7 +156,7 @@ function startFrontend() {
     // the server comes up on the wrong port while E2E_BASE_URL points elsewhere.
     VITE_DEV_PORT: FRONTEND_PORT,
   };
-  return spawn('pnpm', ['--filter', '@peoplevate/frontend', 'dev'], {
+  return spawn('pnpm', ['--filter', '@peoplevate/web', 'dev'], {
     stdio: 'inherit',
     cwd: repoRoot,
     env,

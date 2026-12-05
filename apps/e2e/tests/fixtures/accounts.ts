@@ -1,5 +1,5 @@
 /**
- * Demo accounts created by `packages/backend/prisma/seed.ts`. These are the
+ * Demo accounts created by `apps/api/prisma/seed.ts`. These are the
  * only credentials guaranteed to exist after a fresh seed of the E2E database.
  *
  * Keep in sync with the seed script's log output. They power the cross-role

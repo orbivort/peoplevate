@@ -66,7 +66,7 @@ jobs:
           # keeping it consistent avoids surprises if the build ever gains
           # backend env validation.
           EMAIL_MODE: mock
-        run: pnpm --filter @peoplevate/frontend build
+        run: pnpm --filter @peoplevate/web build
 
       - name: Inject Cloudflare Web Analytics
         if: vars.CF_ANALYTICS_TOKEN != ''
@@ -75,7 +75,7 @@ jobs:
           CF_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
         run: |
           const fs = require('fs');
-          const path = './packages/frontend/dist/index.html';
+          const path = './apps/web/dist/index.html';
           const html = fs.readFileSync(path, 'utf8');
           const snippet = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${process.env.CF_TOKEN}"}'></script>`;
           if (html.includes(snippet)) {
@@ -92,7 +92,7 @@ jobs:
 
       - name: Add security headers
         run: |
-          cd packages/frontend/dist
+          cd apps/web/dist
           cat > _headers << 'EOF'
           /*
             X-Frame-Options: DENY
@@ -111,7 +111,7 @@ jobs:
         #   git ls-remote https://github.com/actions/upload-pages-artifact.git v3
         uses: actions/upload-pages-artifact@v5
         with:
-          path: packages/frontend/dist
+          path: apps/web/dist
 
   deploy:
     name: Deploy to GitHub Pages

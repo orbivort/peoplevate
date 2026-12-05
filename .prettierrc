@@ -11,7 +11,7 @@
   "bracketSameLine": false,
   "embeddedLanguageFormatting": "auto",
   "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "packages/frontend/src/index.css",
+  "tailwindStylesheet": "apps/web/src/index.css",
   "overrides": [
     {
       "files": "*.{ts,tsx,js,jsx}",

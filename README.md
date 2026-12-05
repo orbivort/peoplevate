@@ -323,7 +323,7 @@ To report a vulnerability, see our [SECURITY.md](./SECURITY.md) policy.
 
 ## Tech Stack
 
-### Backend (`packages/backend`)
+### Backend (`apps/api`)
 
 [![Node.js](https://img.shields.io/badge/Node.js-%5E24-339933?logo=nodedotjs&logoColor=white&style=flat-square)](./package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white&style=flat-square)](./package.json)
@@ -334,17 +334,17 @@ To report a vulnerability, see our [SECURITY.md](./SECURITY.md) policy.
   rate limiting, multer, nodemailer, **winston** logging, **node-cron**
 - Testing: **Vitest** + **supertest** (unit + integration)
 
-### Frontend (`packages/frontend`)
+### Frontend (`apps/web`)
 
 - **React 19** · **TypeScript** · **Vite 8** · **Tailwind CSS v4**
 - **Radix UI** primitives, **framer-motion**, **Formik**, **React Router 8**
 - Testing: **Vitest** + **Testing Library**; **MSW** for API mocking
 
-### End-to-end (`packages/e2e`)
+### End-to-end (`apps/e2e`)
 
 - **Playwright** driven through a real browser against a real backend and seeded database
 
-### Shared configs (`packages/config`)
+### Shared configs (`packages/eslint-config`, `packages/vitest-config`)
 
 - `@peoplevate/eslint-config` — shared ESLint flat config
 - `@peoplevate/vitest-config` — shared Vitest base config
@@ -352,12 +352,14 @@ To report a vulnerability, see our [SECURITY.md](./SECURITY.md) policy.
 ## Repository Layout
 
 ```
+apps/
+  api/    @peoplevate/api — Express 5 + Prisma 7 API (ESM)
+  web/    @peoplevate/web — React 19 + Vite SPA
+  e2e/    @peoplevate/e2e — Playwright end-to-end tests
 packages/
-  backend/   @peoplevate/backend  — Express 5 + Prisma 7 API (ESM)
-  frontend/  @peoplevate/frontend — React 19 + Vite SPA
-  e2e/       @peoplevate/e2e      — Playwright end-to-end tests
-  config/    shared eslint-config + vitest-config
-docs/        engineering, deployment and compliance documentation
+  eslint-config/  @peoplevate/eslint-config — shared ESLint flat config
+  vitest-config/  @peoplevate/vitest-config — shared Vitest base config
+docs/     engineering, deployment and compliance documentation
 ```
 
 ## Project Status

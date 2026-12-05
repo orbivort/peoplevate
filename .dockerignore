@@ -16,6 +16,7 @@
 # Dependencies
 node_modules
 .pnpm-store
+apps/*/node_modules
 packages/*/node_modules
 
 # Build outputs
@@ -23,6 +24,9 @@ dist
 build
 coverage
 *.tsbuildinfo
+apps/*/dist
+apps/*/build
+apps/*/coverage
 packages/*/dist
 packages/*/build
 packages/*/coverage
@@ -31,12 +35,17 @@ packages/*/coverage
 .env
 .env.*
 !.env.example
-!.env.docker.example
 
 # Tooling / local config (not required to build or run the image)
 .nvmrc
 .prettierrc
 .prettierignore
+apps/*/eslint.config.js
+apps/*/.stylelintrc.json
+apps/*/.stylelintignore
+apps/*/vitest.config.ts
+apps/*/vitest.integration.config.ts
+apps/*/tsconfig.test.json
 packages/*/eslint.config.js
 packages/*/.stylelintrc.json
 packages/*/.stylelintignore
@@ -68,9 +77,12 @@ AGENTS.md
 .github
 
 # Docker itself (avoid recursive context).
-# NOTE: nginx.conf must NOT be excluded — the frontend Dockerfile COPYs it in.
+# NOTE: nginx.conf must NOT be excluded — the web Dockerfile COPYs it in.
 Dockerfile
 docker-compose.yml
+docker-compose.dev.yml
+apps/*/Dockerfile
+apps/*/.dockerignore
 packages/*/Dockerfile
 packages/*/.dockerignore
 .dockerignore

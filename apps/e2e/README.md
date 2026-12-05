@@ -38,7 +38,7 @@ actually clicks.
   ```bash
   pnpm test:e2e:install
   ```
-- Backend env secrets are reused from `packages/backend/.env` (the orchestration
+- Backend env secrets are reused from `apps/api/.env` (the orchestration
   passes them through to the spawned backend).
 
 ## Run
@@ -48,7 +48,7 @@ actually clicks.
 pnpm test:e2e
 ```
 
-### Configuration (`packages/e2e/.env`, all optional)
+### Configuration (`apps/e2e/.env`, all optional)
 
 | Variable            | Default                                                                          |
 | ------------------- | -------------------------------------------------------------------------------- |

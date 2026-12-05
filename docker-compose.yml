@@ -48,7 +48,7 @@ services:
   backend:
     build:
       context: .
-      dockerfile: packages/backend/Dockerfile
+      dockerfile: apps/api/Dockerfile
     container_name: peoplevate-backend
     restart: unless-stopped
     depends_on:
@@ -84,13 +84,13 @@ services:
 
       # File uploads (documents). The path is inside the backend container and
       # is backed by the `uploads` volume declared below.
-      UPLOAD_DIR: /workspace/packages/backend/uploads
+      UPLOAD_DIR: /workspace/apps/api/uploads
       MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-25}
 
       # Logs (email.log etc.). Backed by the `logs` volume below so email-send
       # activity survives container restarts. Override the path via .env if you
       # mount a host directory instead.
-      LOG_DIR: /workspace/packages/backend/logs
+      LOG_DIR: /workspace/apps/api/logs
 
       # GDPR / retention.
       TERMINATED_RECORD_RETENTION_YEARS: ${TERMINATED_RECORD_RETENTION_YEARS:-7}
@@ -100,9 +100,9 @@ services:
       #  etc. are auto-forwarded here; add any you customise.)
     volumes:
       # Persistent uploaded documents (contracts, IDs, passports, ...).
-      - uploads:/workspace/packages/backend/uploads
+      - uploads:/workspace/apps/api/uploads
       # Persistent log files (email.log and any future file-based logs).
-      - logs:/workspace/packages/backend/logs
+      - logs:/workspace/apps/api/logs
     # No host port by default: the frontend Nginx proxies /api internally.
     # Expose only if you want the API reachable directly (e.g. for monitoring).
     expose:
@@ -121,7 +121,7 @@ services:
   frontend:
     build:
       context: .
-      dockerfile: packages/frontend/Dockerfile
+      dockerfile: apps/web/Dockerfile
     container_name: peoplevate-frontend
     restart: unless-stopped
     depends_on:

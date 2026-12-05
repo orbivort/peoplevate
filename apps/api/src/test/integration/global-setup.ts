@@ -2,12 +2,12 @@
  * Global setup for the backend integration test suite.
  *
  * Runs against a single local PostgreSQL database named `peoplevate_test`
- * (as declared in `packages/backend/.env.test`), applying the Prisma migrations
+ * (as declared in `apps/api/.env.test`), applying the Prisma migrations
  * before the suite starts. No Docker containers are used.
  *
  * The connection string is resolved in this order:
  *   1. `INTEGRATION_DATABASE_URL` — explicit override, if set.
- *   2. `DATABASE_URL` from `packages/backend/.env.test` (the default local DB).
+ *   2. `DATABASE_URL` from `apps/api/.env.test` (the default local DB).
  *
  * The resolved URL is written to a JSON file that the per-worker setup
  * (`setup.ts`) reads so `src/config/env.ts` can resolve `DATABASE_URL` before
@@ -59,7 +59,7 @@ function removeConnectionFile(): void {
  *
  * Precedence:
  *   1. `INTEGRATION_DATABASE_URL` (explicit override for CI/custom setups).
- *   2. `DATABASE_URL` loaded from `packages/backend/.env.test`.
+ *   2. `DATABASE_URL` loaded from `apps/api/.env.test`.
  */
 export function resolveLocalDatabaseUrl(): string {
   const override = process.env.INTEGRATION_DATABASE_URL;
@@ -67,7 +67,7 @@ export function resolveLocalDatabaseUrl(): string {
   if (!url) {
     throw new Error(
       'Could not resolve an integration test database URL. Set INTEGRATION_DATABASE_URL ' +
-        'or DATABASE_URL in packages/backend/.env.test.',
+        'or DATABASE_URL in apps/api/.env.test.',
     );
   }
   return url;

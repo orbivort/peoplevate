@@ -30,7 +30,7 @@ pnpm install
 Copy the example file and populate every required value:
 
 ```bash
-cp packages/backend/.env.example packages/backend/.env
+cp apps/api/.env.example apps/api/.env
 ```
 
 Required variables (validated by zod at startup — the server exits on invalid values):
@@ -41,7 +41,7 @@ Required variables (validated by zod at startup — the server exits on invalid 
 | `JWT_SECRET`           | **At least 32 characters.** Used to sign access/refresh tokens.           |
 | `FIELD_ENCRYPTION_KEY` | **At least 32 characters.** AES key that encrypts PII and salary at rest. |
 
-Important production variables (see `packages/backend/src/config/env.ts` for all options):
+Important production variables (see `apps/api/src/config/env.ts` for all options):
 
 | Variable                                                            | Default                 | Description                                                         |
 | ------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------- |
@@ -57,7 +57,7 @@ Important production variables (see `packages/backend/src/config/env.ts` for all
 ### Frontend
 
 ```bash
-cp packages/frontend/.env.example packages/frontend/.env.local
+cp apps/web/.env.example apps/web/.env.local
 ```
 
 | Variable        | Default | Description                                                      |
@@ -104,8 +104,8 @@ immediately.
 pnpm build
 ```
 
-This builds the backend (`packages/backend/dist`) and the frontend static assets
-(`packages/frontend/dist`).
+This builds the API (`apps/api/dist`) and the web static assets
+(`apps/web/dist`).
 
 ---
 
@@ -116,7 +116,7 @@ This builds the backend (`packages/backend/dist`) and the frontend static assets
 Run the compiled server with `NODE_ENV=production`:
 
 ```bash
-cd packages/backend
+cd apps/api
 NODE_ENV=production node dist/index.js
 ```
 
@@ -124,7 +124,7 @@ Use a process manager (e.g. systemd, PM2) to keep the process alive and restart 
 
 ### Frontend
 
-Serve the static files from `packages/frontend/dist` with a web server such as Nginx or
+Serve the static files from `apps/web/dist` with a web server such as Nginx or
 serve the SPA with a Node static server. The SPA uses client-side routing, so configure
 fallback to `index.html` for unknown paths (so routes like `/app/employees/1` work on
 refresh).

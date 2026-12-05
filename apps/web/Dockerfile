@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1.7
 #
-# Peoplevate frontend — React 19 + Vite SPA.
+# Peoplevate web — React 19 + Vite SPA.
 #
 # Multi-stage build:
-#   stage deps  : installs frontend dependencies (pnpm workspace member)
+#   stage deps  : installs web dependencies (pnpm workspace member)
 #   stage build : compiles TS + bundles static assets with Vite (dist/)
 #   stage web   : minimal Nginx image serving the static build and proxying /api
 #
@@ -17,34 +17,35 @@ ENV PATH=$PNPM_HOME:$PATH
 WORKDIR /workspace
 
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
-COPY packages/frontend/package.json packages/frontend/package.json
-COPY packages/config packages/config
-RUN pnpm install --filter @peoplevate/frontend --frozen-lockfile
+COPY apps/web/package.json apps/web/package.json
+COPY packages/eslint-config packages/eslint-config
+COPY packages/vitest-config packages/vitest-config
+RUN pnpm install --filter @peoplevate/web --frozen-lockfile
 
 # ---------------------------------------------------------------- build ------
 FROM deps AS build
 WORKDIR /workspace
-COPY packages/frontend/tsconfig.json packages/frontend/tsconfig.json
-COPY packages/frontend/index.html packages/frontend/index.html
-COPY packages/frontend/vite.config.ts packages/frontend/vite.config.ts
-COPY packages/frontend/public packages/frontend/public
-COPY packages/frontend/src packages/frontend/src
+COPY apps/web/tsconfig.json apps/web/tsconfig.json
+COPY apps/web/index.html apps/web/index.html
+COPY apps/web/vite.config.ts apps/web/vite.config.ts
+COPY apps/web/public apps/web/public
+COPY apps/web/src apps/web/src
 
-# Real API mode: the SPA must talk to the backend at the same origin. Because
-# Nginx proxies /api to the backend service, VITE_API_BASE stays empty (same
+# Real API mode: the SPA must talk to the API at the same origin. Because
+# Nginx proxies /api to the API service, VITE_API_BASE stays empty (same
 # origin). Source maps are disabled in production unless explicitly requested.
 ARG VITE_USE_MOCK=false
 ENV VITE_USE_MOCK=${VITE_USE_MOCK}
 
-RUN pnpm --filter @peoplevate/frontend build
+RUN pnpm --filter @peoplevate/web build
 
 # ----------------------------------------------------------------- web -------
 FROM nginx:1.29-alpine AS web
-# Default conf served by nginx:1.27-alpine; remove the demo page.
+# Remove the demo page shipped by the nginx base image.
 RUN rm -f /etc/nginx/conf.d/default.conf
 # Build context is the monorepo root, so the nginx.conf path is fully qualified.
-COPY packages/frontend/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /workspace/packages/frontend/dist /usr/share/nginx/html
+COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /workspace/apps/web/dist /usr/share/nginx/html
 
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \

@@ -114,7 +114,7 @@ It opens pull requests on a weekly schedule for four ecosystems:
 | ---------------- | --------------------------------------------------------------------- |
 | `npm` (pnpm)     | Root + all workspace packages, via the shared `pnpm-lock.yaml`        |
 | `github-actions` | Workflows in `.github/workflows/` and composite actions in `.github/actions/` |
-| `docker`         | Base images in `packages/backend/Dockerfile` and `packages/frontend/Dockerfile` |
+| `docker`         | Base images in `apps/api/Dockerfile` and `apps/web/Dockerfile`        |
 | `docker-compose` | Service images in `docker-compose.yml`                                |
 
 Conventions:
@@ -159,8 +159,8 @@ The workflow:
 
 1. Computes the next version and fails early if the tag already exists.
 2. Bumps the `version` field in the release manifests — the root
-   `package.json`, `packages/backend/package.json`, and
-   `packages/frontend/package.json` — kept in lockstep with the git tag. The
+   `package.json`, `apps/api/package.json`, and
+   `apps/web/package.json` — kept in lockstep with the git tag. The
    other workspace packages (`@peoplevate/e2e`, `@peoplevate/eslint-config`,
    `@peoplevate/vitest-config`) are versionless internal tooling.
 3. Updates `CHANGELOG.md` with a

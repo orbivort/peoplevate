@@ -48,4 +48,4 @@ runs:
       # so provide a resolvable URL here (no live database is needed to generate).
       env:
         DATABASE_URL: postgresql://peoplevate:peoplevate@localhost:5432/peoplevate_ci?schema=public
-      run: pnpm --filter @peoplevate/backend db:generate
+      run: pnpm --filter @peoplevate/api db:generate

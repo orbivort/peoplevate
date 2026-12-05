@@ -1,7 +1,7 @@
 /**
  * Backend test setup.
  *
- * Primary test environment is provided by `packages/backend/.env.test`, which
+ * Primary test environment is provided by `apps/api/.env.test`, which
  * Vitest loads via the `envFile` option in `vitest.config.ts`. The fallbacks
  * below are defensive only: they ensure `src/config/env.ts` never exits the
  * worker even if the env file is missing, and they keep argon2/password tests

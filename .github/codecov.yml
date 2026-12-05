@@ -12,19 +12,19 @@ coverage:
   # Vitest already strips these before writing lcov.info, but this is defense-
   # in-depth so Codecov's view can never drift from the intended scope, even if
   # a package's `coverage.include` is widened later. Keep these in lockstep with
-  # packages/frontend/vitest.config.ts and packages/backend/vitest.config.ts.
+  # apps/web/vitest.config.ts and apps/api/vitest.config.ts.
   ignore:
     # Shared: test files and test setup directories in both packages.
     - "**/*.{test,spec}.{ts,tsx}"
     - "**/test/**"
-    # Backend (packages/backend/vitest.config.ts): entry point and generated code.
-    - "packages/backend/src/index.ts"
-    - "packages/backend/src/generated/**"
-    # Frontend (packages/frontend/vitest.config.ts): entry points and type-only files.
-    - "packages/frontend/src/main.tsx"
-    - "packages/frontend/src/router.tsx"
-    - "packages/frontend/src/vite-env.d.ts"
-    - "packages/frontend/src/types/**"
+    # Backend (apps/api/vitest.config.ts): entry point and generated code.
+    - "apps/api/src/index.ts"
+    - "apps/api/src/generated/**"
+    # Frontend (apps/web/vitest.config.ts): entry points and type-only files.
+    - "apps/web/src/main.tsx"
+    - "apps/web/src/router.tsx"
+    - "apps/web/src/vite-env.d.ts"
+    - "apps/web/src/types/**"
   status:
     project:
       frontend:
@@ -41,7 +41,7 @@ coverage:
       default:
         # Keep the patch floor at/under the current frontend baseline so PRs are
         # not blocked while coverage matures; raise in lockstep with the Vitest
-        # thresholds in packages/*/vitest.config.ts.
+        # thresholds in apps/*/vitest.config.ts.
         target: 80%
 
 flag_management:

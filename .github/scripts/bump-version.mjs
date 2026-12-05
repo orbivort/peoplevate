@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Bump the "version" field in the release manifests to the given version: the
- * root package.json plus the backend and frontend application packages.
+ * root package.json plus the API and web application packages.
  *
  * The Peoplevate monorepo ships as a single coordinated release, so these
  * three manifests are kept in lockstep with the git tag (release-please
@@ -36,8 +36,8 @@ if (!version || !/^\d+\.\d+\.\d+(?:[-+].+)?$/.test(version)) {
  */
 const manifestPaths = [
   'package.json',
-  'packages/backend/package.json',
-  'packages/frontend/package.json',
+  'apps/api/package.json',
+  'apps/web/package.json',
 ];
 
 for (const path of manifestPaths) {

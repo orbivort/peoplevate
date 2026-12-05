@@ -1,6 +1,6 @@
 packages:
+  - 'apps/*'
   - 'packages/*'
-  - 'packages/config/*'
 
 # Fail install/build when the local Node/pnpm version does not match the
 # `engines` field. In pnpm v11 this is configured here (not in .npmrc, where

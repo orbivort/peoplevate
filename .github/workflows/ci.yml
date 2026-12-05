@@ -17,18 +17,18 @@ jobs:
   # Validate code quality: typecheck, lint, formatting, and production build.
   # Split into a frontend/backend matrix to run in parallel and fail fast per package.
   validate:
-    name: Validate (${{ matrix.package }})
+    name: Validate (${{ matrix.dir }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
-          - package: frontend
-            filter: '@peoplevate/frontend'
+          - dir: web
+            filter: '@peoplevate/web'
             testTypecheckScript: typecheck:test
-          - package: backend
-            filter: '@peoplevate/backend'
+          - dir: api
+            filter: '@peoplevate/api'
             testTypecheckScript: test:typecheck
 
     steps:
@@ -54,7 +54,7 @@ jobs:
         run: pnpm --filter ${{ matrix.filter }} lint
 
       - name: Lint CSS (frontend only)
-        if: matrix.package == 'frontend'
+        if: matrix.dir == 'web'
         run: pnpm --filter ${{ matrix.filter }} lint:css
 
       - name: Build
@@ -80,7 +80,7 @@ jobs:
 
   # Run unit tests with coverage for each package and report to Codecov.
   test:
-    name: Test (${{ matrix.package }})
+    name: Test (${{ matrix.dir }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: [validate, format]
@@ -88,14 +88,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - package: frontend
-            filter: '@peoplevate/frontend'
+          - dir: web
+            filter: '@peoplevate/web'
             flag: frontend
-            coverage: packages/frontend/coverage
-          - package: backend
-            filter: '@peoplevate/backend'
+            coverage: apps/web/coverage
+          - dir: api
+            filter: '@peoplevate/api'
             flag: backend
-            coverage: packages/backend/coverage
+            coverage: apps/api/coverage
 
     env:
       # Backend tests only need a resolvable DATABASE_URL for Prisma's CLI
@@ -115,10 +115,10 @@ jobs:
       - name: Setup project
         uses: ./.github/actions/setup
 
-      - name: Run ${{ matrix.package }} tests with coverage
+      - name: Run ${{ matrix.dir }} tests with coverage
         run: pnpm --filter ${{ matrix.filter }} test:coverage
 
-      - name: Upload ${{ matrix.package }} coverage to Codecov
+      - name: Upload ${{ matrix.dir }} coverage to Codecov
         # Run on success or failure so coverage is still reported, but not on
         # cancelled runs.
         if: '!cancelled()'
@@ -139,17 +139,17 @@ jobs:
         #   git ls-remote https://github.com/actions/upload-artifact.git v6
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-${{ matrix.package }}
+          name: coverage-${{ matrix.dir }}
           path: ${{ matrix.coverage }}
           if-no-files-found: error
 
-  # Backend integration tests exercise the real HTTP + service + database stack
+  # API integration tests exercise the real HTTP + service + database stack
   # against the local `peoplevate_test` Postgres database. A PostgreSQL service
   # provides that database on the runner (no Docker daemon needed by the app).
   # Run them separately so unit-test coverage is not affected and failures
   # surface independently.
   integration:
-    name: Backend integration tests
+    name: API integration tests
     runs-on: ubuntu-latest
     timeout-minutes: 25
     needs: [validate, format]
@@ -188,8 +188,8 @@ jobs:
       - name: Setup project
         uses: ./.github/actions/setup
 
-      - name: Run backend integration tests
-        run: pnpm --filter @peoplevate/backend run test:integration
+      - name: Run API integration tests
+        run: pnpm --filter @peoplevate/api run test:integration
 
   # End-to-end tests drive a real browser against a real frontend + real backend
   # + seeded Postgres database, closing the seam that unit and integration tests
@@ -232,9 +232,9 @@ jobs:
       # Defense-in-depth: the backend spawn already sets EMAIL_MODE=mock in
       # run-e2e.mjs; keep the job-level value explicit so E2E never touches SMTP.
       EMAIL_MODE: mock
-      # The E2E DB seed (packages/backend/prisma/seed.ts) validates process.env
+      # The E2E DB seed (apps/api/prisma/seed.ts) validates process.env
       # via src/config/env.ts, which requires these two secrets. They are not
-      # committed in packages/backend/.env, so inject the same test-only values
+      # committed in apps/api/.env, so inject the same test-only values
       # the integration suite uses. run-e2e.mjs forwards them to the seed and
       # the spawned backend via process.env.
       JWT_SECRET: e2e-secret-that-is-at-least-32-characters-long!
@@ -265,6 +265,6 @@ jobs:
         with:
           name: playwright-report
           path: |
-            packages/e2e/playwright-report
-            packages/e2e/test-results
+            apps/e2e/playwright-report
+            apps/e2e/test-results
           if-no-files-found: ignore
