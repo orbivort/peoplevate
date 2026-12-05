@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Security
+
+- Remediate **8** dependency vulnerabilities (**1 critical**, **3 high**,
+  **4 moderate**):
+  - `cross-spawn` 7.0.6 → 7.1.2 — fixes three Windows command-injection issues:
+    command injection when spawning batch files
+    ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)),
+    argument injection via backslashes before a double quote
+    ([GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh)), and
+    command injection when the command is not a plain program name or path
+    ([GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f)). It is
+    pulled by `cross-env`, `eslint` and the Prisma CLI's `foreground-child`, all of
+    which declare `^7.0.6`, so the fix stays inside the declared range and is pinned
+    by a pnpm override
+  - `minimatch` 11.0.4 → 11.0.10 — fixes quadratic compile time for long wildcard
+    patterns ([GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw)),
+    an `escape()` output that matches more or less than the literal input
+    ([GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4)), and a
+    global pattern cache that retains large expansions and enables memory exhaustion
+    ([GHSA-hqmv-qgp3-jx75](https://github.com/advisories/GHSA-hqmv-qgp3-jx75)). It is
+    pulled by `eslint`, `@eslint/config-array`,
+    `@typescript-eslint/typescript-estree` and `rimraf > glob`, all of which declare
+    `^11.0.x`, so the fix stays inside the declared ranges and is pinned by a pnpm
+    override
+  - `glob` 14.0.3 → 14.0.7 — fixes `ignore` patterns that lack the `braceExpandMax`
+    limit applied to `pattern`
+    ([GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c)) and an
+    absolute `ignore` pattern that is silently bypassed when the `root`/`cwd` path
+    contains braces
+    ([GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)). It is
+    pulled by `rimraf`, which declares `^14.0.3`, so the fix stays inside the declared
+    range and is pinned by a pnpm override
+
 ## [1.1.3] - 2026-11-24
 
 ### Security
@@ -379,7 +414,7 @@ Key achievements of this release:
 
 ---
 
-[Unreleased]: https://github.com/orbivort/peoplevate/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/orbivort/peoplevate/compare/v1.1.3...HEAD
 
 [1.0.0]: https://github.com/orbivort/peoplevate/releases/tag/v1.0.0
 [1.0.1]: https://github.com/orbivort/peoplevate/compare/v1.0.0...v1.0.1
