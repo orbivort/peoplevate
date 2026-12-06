@@ -54,6 +54,7 @@ import {
 import { useAuth } from '@/contexts/auth-context';
 import { useDocuments, useEmployees } from '@/data/data-layer';
 import { employeeRepo } from '@/lib/api/repositories';
+import { toText } from '@/lib/text';
 import { cn, daysUntil, formatDate, formatRelative, initials, mask } from '@/lib/utils';
 import type { ChangeType, DocumentType } from '@/types';
 
@@ -92,18 +93,19 @@ export function EmployeeProfilePage() {
         if (cancelled) return;
         setLocalChanges(
           changes.map((c) => ({
-            id: String(c.id ?? ''),
+            id: toText(c.id),
             employeeId: employee.id,
-            changeType: String(
-              c.changeType ?? c.change_type ?? 'Status Change',
+            changeType: toText(
+              c.changeType ?? c.change_type,
+              'Status Change',
             ) as import('@/types').ChangeType,
-            oldValue: c.oldValue != null ? String(c.oldValue) : '',
-            newValue: c.newValue != null ? String(c.newValue) : '',
-            reason: c.reason != null ? String(c.reason) : '',
-            effectiveDate: String(c.effectiveDate ?? c.effective_date ?? ''),
-            recordedBy: String(c.recordedBy ?? c.recorded_by ?? ''),
-            recordedAt: String(c.createdAt ?? c.created_at ?? ''),
-            status: String(c.status ?? 'PENDING') as 'Applied' | 'Pending',
+            oldValue: toText(c.oldValue),
+            newValue: toText(c.newValue),
+            reason: toText(c.reason),
+            effectiveDate: toText(c.effectiveDate ?? c.effective_date),
+            recordedBy: toText(c.recordedBy ?? c.recorded_by),
+            recordedAt: toText(c.createdAt ?? c.created_at),
+            status: toText(c.status, 'PENDING') as 'Applied' | 'Pending',
           })),
         );
       } catch {

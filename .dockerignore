@@ -4,6 +4,8 @@
 # VCS
 .git
 .gitignore
+.gitattributes
+.git-blame-ignore-revs
 .svn
 .svnignore
 
@@ -27,21 +29,38 @@ coverage
 apps/*/dist
 apps/*/build
 apps/*/coverage
-# Prisma client generated at build time; never ship a developer's copy.
-apps/api/generated
 packages/*/dist
 packages/*/build
 packages/*/coverage
+# Vite/Vitest dependency caches.
+.vite
+.vitest
+apps/*/.vite
+apps/*/.vitest
+.turbo
+# Prisma client generated at build time; never ship a developer's copy.
+apps/api/generated
+
+# Test artifacts (not needed by either image).
+test-results
+playwright-report
+blob-report
+apps/e2e/test-results
+apps/e2e/playwright-report
+apps/e2e/blob-report
+apps/e2e/playwright/.cache
 
 # Environment / secrets (never copy into an image)
 .env
 .env.*
-!.env.example
+!.env*.example
 
 # Tooling / local config (not required to build or run the image)
 .nvmrc
+.editorconfig
 .prettierrc
 .prettierignore
+.codebuddy
 apps/*/eslint.config.js
 apps/*/.stylelintrc.json
 apps/*/.stylelintignore
@@ -55,14 +74,21 @@ packages/*/vitest.config.ts
 packages/*/vitest.integration.config.ts
 packages/*/tsconfig.test.json
 
-# Runtime / user data
+# Runtime / user data. The API writes uploads/ and logs/ inside its own package,
+# so the bare patterns below are not enough: repeated per level they stay in
+# step with the root .gitignore, which matches these directories at any depth.
 uploads
 storage
 logs
 temp
 tmp
-.vscode
-.codebuddy
+apps/*/uploads
+apps/*/storage
+apps/*/logs
+apps/*/temp
+apps/*/tmp
+apps/*/.env
+apps/*/.env.*
 
 # Docs & meta that are irrelevant to the build
 docs

@@ -14,6 +14,7 @@ import {
   adaptOffboardingRecord,
   adaptClearanceItem,
 } from './workflow-adapters';
+import { toText } from '../text';
 
 type BackendRecord = Record<string, unknown>;
 
@@ -225,10 +226,10 @@ export const performanceRepo = {
     );
     return (res.employees ?? []).map((e) => ({
       id: String(e.id),
-      firstName: String(e.first_name ?? ''),
-      lastName: String(e.last_name ?? ''),
-      email: String(e.email ?? ''),
-      probationEnd: String(e.probation_end ?? ''),
+      firstName: toText(e.first_name),
+      lastName: toText(e.last_name),
+      email: toText(e.email),
+      probationEnd: toText(e.probation_end),
     }));
   },
   openCycle: (id: string) => api.post<BackendRecord>(`/api/performance/cycles/${id}/open`),

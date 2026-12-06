@@ -28,18 +28,19 @@ import {
   toRequisitionStatusLabel,
   toReviewStatusLabel,
 } from '@peoplevate/contracts';
+import { toText } from '../text';
 
 type BackendRecord = Record<string, unknown>;
 
 function str(v: unknown): string {
-  return v == null ? '' : String(v);
+  return toText(v);
 }
 function num(v: unknown): number {
   const n = Number(v ?? 0);
   return Number.isFinite(n) ? n : 0;
 }
 function dt(v: unknown): string {
-  return v == null ? '' : String(v);
+  return toText(v);
 }
 
 function fullName(raw: BackendRecord): string {

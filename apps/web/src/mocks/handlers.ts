@@ -12,6 +12,7 @@
 import { http, HttpResponse, delay, type JsonBodyType } from 'msw';
 import { getStore, resetStore, insert, updateById, removeById } from './store';
 import { timesheetHandlers } from './timesheet-handlers';
+import { toText } from '@/lib/text';
 
 /** Simulated network latency (ms). Set to 0 to disable. */
 const LATENCY_MS = 300;
@@ -149,11 +150,11 @@ export const handlers = [
         name: candidate?.name ?? '',
         requisition: candidate?.requisition ?? { title: '' },
       },
-      scheduled_at: body.scheduledAt != null ? String(body.scheduledAt) : new Date().toISOString(),
+      scheduled_at: body.scheduledAt != null ? toText(body.scheduledAt) : new Date().toISOString(),
       duration_min: Number(body.durationMin ?? 30),
       interviewer_ids: Array.isArray(body.interviewers) ? (body.interviewers as string[]) : [],
-      location: body.location != null ? String(body.location) : '',
-      notes: body.notes != null ? String(body.notes) : '',
+      location: body.location != null ? toText(body.location) : '',
+      notes: body.notes != null ? toText(body.notes) : '',
       status: 'SCHEDULED',
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
@@ -168,7 +169,7 @@ export const handlers = [
       const interviewId = String(params.interviewId);
       const body = (await request.json()) as Record<string, unknown>;
       const updated = updateById(getStore().interviews, interviewId, {
-        status: String(body.status ?? 'SCHEDULED'),
+        status: toText(body.status ?? 'SCHEDULED'),
         updated_at: new Date().toISOString(),
       });
       if (!updated) return HttpResponse.json({ error: 'Interview not found' }, { status: 404 });
@@ -302,8 +303,8 @@ export const handlers = [
   http.put('/api/attendance/holidays', async ({ request }) => {
     await simulateLatency();
     const body = (await request.json()) as Record<string, unknown>;
-    const date = String(body.date ?? '');
-    const name = String(body.name ?? '');
+    const date = toText(body.date);
+    const name = toText(body.name);
     // Upsert by name + date to avoid duplicates on repeated saves.
     const existing = getStore().holidays.find(
       (h) => h.name === name && h.date.slice(0, 10) === date.slice(0, 10),
@@ -313,7 +314,7 @@ export const handlers = [
         name,
         date: `${date}T00:00:00.000Z`,
         year: Number(body.year ?? new Date(date).getFullYear()),
-        type: String(body.type ?? 'STATUTORY'),
+        type: toText(body.type ?? 'STATUTORY'),
         recurring: Boolean(body.recurring),
       });
       return json(updated);
@@ -323,7 +324,7 @@ export const handlers = [
       name,
       date: `${date}T00:00:00.000Z`,
       year: Number(body.year ?? new Date(date).getFullYear()),
-      type: String(body.type ?? 'STATUTORY'),
+      type: toText(body.type ?? 'STATUTORY'),
       recurring: Boolean(body.recurring),
     };
     insert(getStore().holidays, record as never);
@@ -368,8 +369,8 @@ export const handlers = [
     for (const record of getStore().offboardingRecords) {
       const item = record.clearance_items.find((c) => c.id === id);
       if (!item) continue;
-      item.status = String(body.status ?? item.status) as typeof item.status;
-      if (body.waived_reason != null) item.waived_reason = String(body.waived_reason);
+      item.status = toText(body.status ?? item.status) as typeof item.status;
+      if (body.waived_reason != null) item.waived_reason = toText(body.waived_reason);
       if (body.waived_reason != null) item.completed_at = new Date().toISOString();
       updated = item;
       break;
@@ -380,16 +381,16 @@ export const handlers = [
   http.post('/api/offboarding/terminations', async ({ request }) => {
     await simulateLatency();
     const body = (await request.json()) as Record<string, unknown>;
-    const employeeId = String(body.employee_id ?? '');
+    const employeeId = toText(body.employee_id);
     const employee = getStore().employees.find((e) => e.id === employeeId);
     if (!employee) return HttpResponse.json({ error: 'Employee not found' }, { status: 404 });
-    const lastWorkingDay = String(body.effective_date ?? new Date().toISOString());
+    const lastWorkingDay = toText(body.effective_date, new Date().toISOString());
     const record = {
       id: crypto.randomUUID(),
       employee_id: employee.id,
       employee: { id: employee.id, first_name: employee.firstName, last_name: employee.lastName },
-      separation_type: String(body.separation_type ?? 'RESIGNATION'),
-      reason: body.reason != null ? String(body.reason) : '',
+      separation_type: toText(body.separation_type, 'RESIGNATION'),
+      reason: toText(body.reason),
       last_working_day: `${lastWorkingDay.slice(0, 10)}T00:00:00.000Z`,
       status: 'INITIATED',
       initiated_by: 'Emily Doe',
@@ -416,13 +417,13 @@ export const handlers = [
     const body = (await request.json()) as Record<string, unknown>;
     const employee = getStore().employees.find((e) => e.id === 'e-006');
     if (!employee) return HttpResponse.json({ error: 'Employee not found' }, { status: 404 });
-    const lastWorkingDay = String(body.lastWorkingDay ?? new Date().toISOString());
+    const lastWorkingDay = toText(body.lastWorkingDay, new Date().toISOString());
     const record = {
       id: crypto.randomUUID(),
       employee_id: employee.id,
       employee: { id: employee.id, first_name: employee.firstName, last_name: employee.lastName },
       separation_type: 'RESIGNATION',
-      reason: body.reason != null ? String(body.reason) : '',
+      reason: toText(body.reason),
       last_working_day: `${lastWorkingDay.slice(0, 10)}T00:00:00.000Z`,
       status: 'INITIATED',
       initiated_by: `${employee.firstName} ${employee.lastName}`,

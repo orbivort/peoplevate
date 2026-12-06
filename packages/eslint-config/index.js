@@ -32,12 +32,26 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 export default tseslint.config(
   {
+    // Global ignores. `**/` keeps the patterns valid from any package
+    // directory, because ESLint resolves `ignores` against the working
+    // directory, not against this file. The set mirrors the build, cache and
+    // test artifacts listed in the root `.gitignore`; ESLint 10 removed
+    // `.eslintignore`, so this block is the single authoritative equivalent.
     ignores: [
-      'dist',
-      'coverage',
-      'node_modules',
+      '**/dist/**',
+      '**/build/**',
+      '**/coverage/**',
+      '**/.next/**',
+      '**/out/**',
+      '**/.vite/**',
+      '**/.vitest/**',
+      '**/test-results/**',
+      '**/playwright-report/**',
+      '**/blob-report/**',
+      '**/playwright/.cache/**',
+      '**/node_modules/**',
       // Prisma's generated client is not hand-written source.
-      'generated',
+      '**/generated/**',
     ],
   },
   js.configs.recommended,

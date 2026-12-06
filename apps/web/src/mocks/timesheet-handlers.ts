@@ -20,6 +20,7 @@ import type {
   TimesheetEntry,
   TimesheetStatus,
 } from '@/types/timesheet';
+import { toText } from '@/lib/text';
 
 const LATENCY_MS = 300;
 
@@ -429,7 +430,7 @@ export const timesheetHandlers = [
   http.post('/api/projects', async ({ request }) => {
     await simulateLatency();
     const body = (await request.json()) as Record<string, unknown>;
-    const code = String(body.code ?? '');
+    const code = toText(body.code);
     if (!code || !body.name) return badRequest('code and name are required');
     if (getStore().timesheetProjects.some((p) => p.code === code)) {
       return conflict(`Project code ${code} already exists`, 'CODE_CONFLICT');
@@ -438,7 +439,7 @@ export const timesheetHandlers = [
     const project: Project = {
       id: crypto.randomUUID(),
       code,
-      name: String(body.name),
+      name: toText(body.name),
       description: (body.description as string | null) ?? null,
       client: (body.client as string | null) ?? null,
       isBillable: Boolean(body.isBillable ?? false),
@@ -457,8 +458,8 @@ export const timesheetHandlers = [
     await simulateLatency();
     const body = (await request.json()) as Record<string, unknown>;
     const updated = updateById(getStore().timesheetProjects, String(params.id), {
-      ...(body.code !== undefined ? { code: String(body.code) } : {}),
-      ...(body.name !== undefined ? { name: String(body.name) } : {}),
+      ...(body.code !== undefined ? { code: toText(body.code) } : {}),
+      ...(body.name !== undefined ? { name: toText(body.name) } : {}),
       ...(body.description !== undefined ? { description: body.description as string | null } : {}),
       ...(body.client !== undefined ? { client: body.client as string | null } : {}),
       ...(body.isBillable !== undefined ? { isBillable: Boolean(body.isBillable) } : {}),

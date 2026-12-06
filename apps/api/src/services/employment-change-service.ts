@@ -91,6 +91,21 @@ export async function applyPendingChange(changeId: string): Promise<void> {
 
 // ── Helpers ──────────────────────────────────
 
+/** Coerces a loosely typed change-payload value into text for encryption. */
+function toText(value: unknown): string {
+  if (value == null) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
+    return String(value);
+  }
+  if (typeof value !== 'object') return '';
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return '';
+  }
+}
+
 async function applyChange(
   employeeId: string,
   changeType: ChangeType,
@@ -107,7 +122,7 @@ async function applyChange(
       if (data.departmentId) updateData.department_id = data.departmentId;
       if (data.salary != null) {
         const { encrypt } = await import('../utils/crypto.js');
-        updateData.salary_encrypted = encrypt(String(data.salary));
+        updateData.salary_encrypted = encrypt(toText(data.salary));
       }
       break;
     case ChangeType.TRANSFER:
@@ -120,7 +135,7 @@ async function applyChange(
     case ChangeType.SALARY_ADJUSTMENT:
       if (data.salary != null) {
         const { encrypt } = await import('../utils/crypto.js');
-        updateData.salary_encrypted = encrypt(String(data.salary));
+        updateData.salary_encrypted = encrypt(toText(data.salary));
       }
       break;
     case ChangeType.STATUS_CHANGE:

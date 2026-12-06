@@ -18,5 +18,5 @@
     "**/generated": true,
     "pnpm-lock.yaml": true
   },
-  "genie.editCode.defaultDiffViewMode": "inline-review"
+  "genie.editCode.defaultDiffViewMode": "side-by-side"
 }

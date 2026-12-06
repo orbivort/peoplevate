@@ -20,6 +20,7 @@ import {
   toRoleLabel,
   toUserStatusLabel,
 } from '@peoplevate/contracts';
+import { toText } from '../text';
 
 /**
  * Adapters that translate the backend's snake_case API payloads into the
@@ -59,8 +60,8 @@ export function adaptPosition(raw: BackendRecord): Position {
     name: String(raw.name),
     grade: (raw.grade as string | null) ?? undefined,
     description: (raw.description as string | null) ?? undefined,
-    departmentId: String(dept.id ?? raw.department_id ?? ''),
-    departmentName: String(dept.name ?? ''),
+    departmentId: toText(dept.id ?? raw.department_id),
+    departmentName: toText(dept.name),
     employeeCount: Number(raw.employeeCount ?? raw.employee_count ?? 0),
     createdAt: (raw.created_at as string) ?? new Date().toISOString(),
   };
@@ -80,23 +81,23 @@ export function adaptEmployee(raw: BackendRecord): Employee {
 
   return {
     id: String(raw.id),
-    employeeNo: String(raw.employeeNo ?? raw.employee_no ?? ''),
-    firstName: String(raw.firstName ?? raw.first_name ?? ''),
-    lastName: String(raw.lastName ?? raw.last_name ?? ''),
+    employeeNo: toText(raw.employeeNo ?? raw.employee_no),
+    firstName: toText(raw.firstName ?? raw.first_name),
+    lastName: toText(raw.lastName ?? raw.last_name),
     dateOfBirth: (raw.dateOfBirth as string) ?? (raw.date_of_birth as string) ?? '',
     gender: toGenderLabel(raw.gender as string),
     nationalId: (raw.nationalId as string) ?? '',
-    email: String(raw.email ?? ''),
+    email: toText(raw.email),
     phone: (raw.phone as string | null) ?? '',
     address: (raw.address as string | null) ?? '',
     emergencyContactName: (raw.emergencyContactName as string) ?? '',
     emergencyContactRelationship: (raw.emergencyContactRelationship as string) ?? '',
     emergencyContactPhone: (raw.emergencyContactPhone as string) ?? '',
-    departmentId: String(dept.id ?? raw.department_id ?? ''),
-    departmentName: String(dept.name ?? ''),
-    positionId: String(pos.id ?? raw.position_id ?? ''),
-    positionName: String(pos.name ?? ''),
-    managerId: mgr?.id ? String(mgr.id) : null,
+    departmentId: toText(dept.id ?? raw.department_id),
+    departmentName: toText(dept.name),
+    positionId: toText(pos.id ?? raw.position_id),
+    positionName: toText(pos.name),
+    managerId: mgr?.id ? toText(mgr.id) : null,
     managerName: mgr?.id
       ? formatName(mgr.first_name as string | undefined, mgr.last_name as string | undefined)
       : null,
@@ -121,7 +122,7 @@ export function adaptUser(raw: BackendRecord): User {
     email: String(raw.email),
     role: toRoleLabel(raw.role as string),
     status: toUserStatusLabel(raw.status as string),
-    employeeId: emp?.id != null ? String(emp.id) : undefined,
+    employeeId: emp?.id != null ? toText(emp.id) : undefined,
   };
 }
 
@@ -130,9 +131,9 @@ export function adaptDocument(raw: BackendRecord): EmployeeDocument {
     id: String(raw.id),
     employeeId: (raw.employeeId as string) ?? (raw.employee_id as string) ?? '',
     type: (raw.type as EmployeeDocument['type']) ?? 'Other',
-    originalFilename: String(raw.originalFilename ?? raw.original_filename ?? ''),
+    originalFilename: toText(raw.originalFilename ?? raw.original_filename),
     fileSize: Number(raw.fileSize ?? raw.file_size ?? 0),
-    mimeType: String(raw.mimeType ?? raw.mime_type ?? ''),
+    mimeType: toText(raw.mimeType ?? raw.mime_type),
     uploadedBy: (raw.uploadedBy as string) ?? (raw.uploaded_by as string) ?? '',
     uploadedAt:
       (raw.uploadedAt as string) ??
@@ -147,22 +148,20 @@ export function adaptAuditLog(raw: BackendRecord): AuditLogEntry {
   const rawChanges = Array.isArray(raw.changes) ? (raw.changes as Record<string, unknown>[]) : [];
   return {
     id: String(raw.id),
-    actorId: String(raw.actor_id ?? raw.actorId ?? ''),
-    actorName: String(raw.actor_name ?? raw.actorName ?? ''),
+    actorId: toText(raw.actor_id ?? raw.actorId),
+    actorName: toText(raw.actor_name ?? raw.actorName),
     action: (raw.action as AuditLogEntry['action']) ?? 'UPDATE',
-    entity: String(raw.entity ?? ''),
-    entityLabel: String(
-      raw.entity_label ?? raw.entityLabel ?? humanizeEntity(String(raw.entity ?? '')),
-    ),
-    entityId: String(raw.entity_id ?? raw.entityId ?? ''),
+    entity: toText(raw.entity),
+    entityLabel: toText(raw.entity_label ?? raw.entityLabel ?? humanizeEntity(toText(raw.entity))),
+    entityId: toText(raw.entity_id ?? raw.entityId),
     changes: rawChanges.map((c) => ({
-      field: String(c.field ?? ''),
-      label: String(c.label ?? c.field ?? ''),
-      old: c.old != null ? String(c.old) : null,
-      new: c.new != null ? String(c.new) : null,
+      field: toText(c.field),
+      label: toText(c.label ?? c.field),
+      old: c.old != null ? toText(c.old) : null,
+      new: c.new != null ? toText(c.new) : null,
       sensitive: Boolean(c.sensitive),
     })),
-    status: String(raw.status ?? 'Success'),
+    status: toText(raw.status ?? 'Success'),
     timestamp: (raw.timestamp as string) ?? new Date().toISOString(),
   };
 }
@@ -182,7 +181,7 @@ function humanizeEntity(entity: string): string {
 }
 
 export function adaptExpiryAlert(raw: BackendRecord): ExpiryAlert {
-  const severity = String(raw.severity ?? '').toLowerCase();
+  const severity = toText(raw.severity).toLowerCase();
   return {
     id: String(raw.id),
     documentId: (raw.document_id as string) ?? '',
@@ -205,11 +204,9 @@ function snake(raw: BackendRecord, snakeKey: string, camelKey?: string): string 
 export function adaptRetentionPolicy(raw: BackendRecord): RetentionPolicy {
   return {
     id: String(raw.id),
-    dataCategory: String(
-      raw.dataCategory ?? raw.data_category ?? '',
-    ) as RetentionPolicy['dataCategory'],
+    dataCategory: toText(raw.dataCategory ?? raw.data_category) as RetentionPolicy['dataCategory'],
     retentionYears: Number(raw.retentionYears ?? raw.retention_years ?? 0),
-    action: String(raw.action ?? '') as RetentionPolicy['action'],
+    action: toText(raw.action) as RetentionPolicy['action'],
     description: (raw.description as string | null | undefined) ?? null,
     isDefault: Boolean(raw.isDefault ?? raw.is_default ?? false),
     createdAt: (snake(raw, 'created_at') as string) ?? new Date().toISOString(),
@@ -220,15 +217,15 @@ export function adaptRetentionPolicy(raw: BackendRecord): RetentionPolicy {
 export function adaptDsar(raw: BackendRecord): DataSubjectAccessRequest {
   return {
     id: String(raw.id),
-    requestType: String(
-      raw.requestType ?? raw.request_type ?? '',
+    requestType: toText(
+      raw.requestType ?? raw.request_type,
     ) as DataSubjectAccessRequest['requestType'],
-    status: String(raw.status ?? '') as DataSubjectAccessRequest['status'],
+    status: toText(raw.status) as DataSubjectAccessRequest['status'],
     dataSubjectUserId:
       (raw.dataSubjectUserId as string | null) ??
       (raw.data_subject_user_id as string | null) ??
       null,
-    dataSubjectEmail: String(raw.dataSubjectEmail ?? raw.data_subject_email ?? ''),
+    dataSubjectEmail: toText(raw.dataSubjectEmail ?? raw.data_subject_email),
     description: (raw.description as string | null) ?? null,
     identityVerifiedBy:
       (raw.identityVerifiedBy as string | null) ??
@@ -252,11 +249,11 @@ export function adaptDsar(raw: BackendRecord): DataSubjectAccessRequest {
 export function adaptBreach(raw: BackendRecord): DataBreach {
   return {
     id: String(raw.id),
-    title: String(raw.title ?? ''),
-    description: String(raw.description ?? ''),
+    title: toText(raw.title),
+    description: toText(raw.description),
     detectionAt:
       (raw.detectionAt as string) ?? (raw.detection_at as string) ?? new Date().toISOString(),
-    severity: String(raw.severity ?? '') as DataBreach['severity'],
+    severity: toText(raw.severity) as DataBreach['severity'],
     isHighRisk: Boolean(raw.isHighRisk ?? raw.is_high_risk ?? false),
     dataCategoriesAffected: Array.isArray(
       raw.dataCategoriesAffected ?? raw.data_categories_affected,
@@ -264,8 +261,8 @@ export function adaptBreach(raw: BackendRecord): DataBreach {
       ? ((raw.dataCategoriesAffected ?? raw.data_categories_affected) as string[])
       : [],
     affectedSubjectsCount: Number(raw.affectedSubjectsCount ?? raw.affected_subjects_count ?? 0),
-    containmentStatus: String(
-      raw.containmentStatus ?? raw.containment_status ?? '',
+    containmentStatus: toText(
+      raw.containmentStatus ?? raw.containment_status,
     ) as DataBreach['containmentStatus'],
     rootCause: (raw.rootCause as string | null) ?? (raw.root_cause as string | null) ?? null,
     resolution: (raw.resolution as string | null) ?? null,
@@ -304,16 +301,16 @@ export function adaptConsent(raw: BackendRecord): ConsentRecord {
       (raw.dataSubjectUserId as string | null) ??
       (raw.data_subject_user_id as string | null) ??
       null,
-    dataSubjectEmail: String(raw.dataSubjectEmail ?? raw.data_subject_email ?? ''),
-    processingPurpose: String(raw.processingPurpose ?? raw.processing_purpose ?? ''),
-    consentText: String(raw.consentText ?? raw.consent_text ?? ''),
-    noticeVersion: String(raw.noticeVersion ?? raw.notice_version ?? ''),
-    mechanism: String(raw.mechanism ?? '') as ConsentRecord['mechanism'],
+    dataSubjectEmail: toText(raw.dataSubjectEmail ?? raw.data_subject_email),
+    processingPurpose: toText(raw.processingPurpose ?? raw.processing_purpose),
+    consentText: toText(raw.consentText ?? raw.consent_text),
+    noticeVersion: toText(raw.noticeVersion ?? raw.notice_version),
+    mechanism: toText(raw.mechanism) as ConsentRecord['mechanism'],
     ipAddressTruncated:
       (raw.ipAddressTruncated as string | null) ??
       (raw.ip_address_truncated as string | null) ??
       null,
-    status: String(raw.status ?? '') as ConsentRecord['status'],
+    status: toText(raw.status) as ConsentRecord['status'],
     withdrawsConsentId:
       (raw.withdrawsConsentId as string | null) ??
       (raw.withdraws_consent_id as string | null) ??
@@ -332,10 +329,10 @@ export function adaptConsent(raw: BackendRecord): ConsentRecord {
 export function adaptKeyVersion(raw: BackendRecord): EncryptionKeyVersion {
   return {
     id: String(raw.id),
-    keyId: String(raw.keyId ?? raw.key_id ?? ''),
-    purpose: String(raw.purpose ?? '') as EncryptionKeyVersion['purpose'],
-    algorithm: String(raw.algorithm ?? 'AES-256-GCM'),
-    status: String(raw.status ?? '') as EncryptionKeyVersion['status'],
+    keyId: toText(raw.keyId ?? raw.key_id),
+    purpose: toText(raw.purpose) as EncryptionKeyVersion['purpose'],
+    algorithm: toText(raw.algorithm ?? 'AES-256-GCM'),
+    status: toText(raw.status) as EncryptionKeyVersion['status'],
     createdAt: (snake(raw, 'created_at') as string) ?? new Date().toISOString(),
     activatedAt: (raw.activatedAt as string | null) ?? (raw.activated_at as string | null) ?? null,
     retiredAt: (raw.retiredAt as string | null) ?? (raw.retired_at as string | null) ?? null,
@@ -345,12 +342,12 @@ export function adaptKeyVersion(raw: BackendRecord): EncryptionKeyVersion {
 export function adaptAnomalyAlert(raw: BackendRecord): AnomalyAlert {
   return {
     id: String(raw.id),
-    alertType: String(raw.alertType ?? raw.alert_type ?? '') as AnomalyAlert['alertType'],
-    entityType: String(raw.entityType ?? raw.entity_type ?? ''),
-    entityId: String(raw.entityId ?? raw.entity_id ?? ''),
-    severity: String(raw.severity ?? ''),
+    alertType: toText(raw.alertType ?? raw.alert_type) as AnomalyAlert['alertType'],
+    entityType: toText(raw.entityType ?? raw.entity_type),
+    entityId: toText(raw.entityId ?? raw.entity_id),
+    severity: toText(raw.severity),
     details: (raw.details as Record<string, unknown>) ?? {},
-    status: String(raw.status ?? '') as AnomalyAlert['status'],
+    status: toText(raw.status) as AnomalyAlert['status'],
     reviewedBy: (raw.reviewedBy as string | null) ?? (raw.reviewed_by_id as string | null) ?? null,
     reviewedAt: (raw.reviewedAt as string | null) ?? (raw.reviewed_at as string | null) ?? null,
     dismissalReason:

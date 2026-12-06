@@ -76,16 +76,16 @@ Important production variables (see `apps/api/src/config/env.ts` for all options
 
 The web app reads the same root `.env`; no separate `.env.local` is needed.
 
-| Variable                                  | Default                 | Description                                                      |
-| ----------------------------------------- | ----------------------- | ---------------------------------------------------------------- |
-| `VITE_USE_MOCK`                           | `false` in the template | Set to `false` to use the real API instead of bundled mock data. |
-| `VITE_API_BASE`                           | —                       | Optional override for the API base URL.                          |
-| `VITE_API_PROXY_TARGET` / `VITE_DEV_PORT` | `:4000` / `5173`        | Dev-server proxy target and port.                                |
-| `VITE_PREVIEW_PORT`                       | `4173`                  | Port for `vite preview`, which proxies `/api` like the dev server. |
-| `VITE_ALLOWED_HOSTS`                      | —                       | Extra hostnames the dev server accepts (comma-separated).        |
+| Variable                                  | Default                 | Description                                                              |
+| ----------------------------------------- | ----------------------- | ------------------------------------------------------------------------ |
+| `VITE_USE_MOCK`                           | `false` in the template | Set to `false` to use the real API instead of bundled mock data.         |
+| `VITE_API_BASE`                           | —                       | Optional override for the API base URL.                                  |
+| `VITE_API_PROXY_TARGET` / `VITE_DEV_PORT` | `:4000` / `5173`        | Dev-server proxy target and port.                                        |
+| `VITE_PREVIEW_PORT`                       | `4173`                  | Port for `vite preview`, which proxies `/api` like the dev server.       |
+| `VITE_ALLOWED_HOSTS`                      | —                       | Extra hostnames the dev server accepts (comma-separated).                |
 | `VITE_BASE_PATH`                          | `/`                     | Sub-path for static hosting (GitHub Pages). The Docker image serves `/`. |
-| `VITE_SOURCEMAP`                          | `false`                 | Emit source maps for production builds (without `sourcesContent`). |
-| `VITE_USE_POLLING`                        | `false`                 | Use polling file watching (Docker bind mounts on Windows/macOS). |
+| `VITE_SOURCEMAP`                          | `false`                 | Emit source maps for production builds (without `sourcesContent`).       |
+| `VITE_USE_POLLING`                        | `false`                 | Use polling file watching (Docker bind mounts on Windows/macOS).         |
 
 ### Secrets & Security
 

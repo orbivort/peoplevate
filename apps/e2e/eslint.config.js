@@ -12,13 +12,10 @@ import baseConfig from '@peoplevate/eslint-config';
  * expected here.
  *
  * Playwright writes `test-results/`, `playwright-report/` and `blob-report/`
- * next to the tests; those are generated artifacts, not source.
+ * next to the tests; the shared base already ignores those artifacts.
  */
 export default tseslint.config(
   ...baseConfig,
-  {
-    ignores: ['test-results', 'playwright-report', 'blob-report', 'playwright/.cache'],
-  },
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
