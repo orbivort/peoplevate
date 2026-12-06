@@ -9,9 +9,13 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Minimal privileges: read-only access to repository contents is all we need.
+# Minimal privileges: read access to the repository plus the one scope the
+# change-detection job needs. `dorny/paths-filter` lists pull-request files
+# through the REST API, and a token without `pull-requests: read` fails that job
+# on every PR (the action only falls back to git when no token is supplied).
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   # Detect which parts of the monorepo changed. Expensive jobs (integration,
