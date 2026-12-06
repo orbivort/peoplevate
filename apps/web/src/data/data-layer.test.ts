@@ -217,14 +217,14 @@ describe('data-layer mappers', () => {
     expect(toBackendRole('HR Manager')).toBe('HR_MANAGER');
     expect(toBackendRole('Manager')).toBe('MANAGER');
     expect(toBackendRole('Employee')).toBe('EMPLOYEE');
-    expect(toBackendRole('Weird' as never)).toBe('EMPLOYEE');
+    expect(toBackendRole('Weird')).toBe('EMPLOYEE');
   });
 
   it('toBackendStatus maps statuses', () => {
     expect(toBackendStatus('active')).toBe('ACTIVE');
     expect(toBackendStatus('deactivated')).toBe('DEACTIVATED');
     expect(toBackendStatus('pending_setup')).toBe('PENDING_SETUP');
-    expect(toBackendStatus('weird' as never)).toBe('ACTIVE');
+    expect(toBackendStatus('weird')).toBe('ACTIVE');
   });
 
   it('mapRole and toBackendRole round-trip every known role', () => {

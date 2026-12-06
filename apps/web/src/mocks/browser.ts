@@ -28,7 +28,7 @@ function mockWorkerUrl(): string {
 /** Starts the worker and waits until it is ready. */
 export async function startMockWorker(): Promise<void> {
   await worker.start({
-    onUnhandledRequest: 'bypass',
+    onUnhandledFrame: 'bypass',
     serviceWorker: { url: mockWorkerUrl() },
   });
 }

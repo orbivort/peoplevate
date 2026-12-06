@@ -6,7 +6,7 @@ import { server } from '@/mocks/server';
 
 // Start the MSW test server so tests that exercise the network layer are
 // intercepted and answered from the in-memory mock store.
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   server.resetHandlers();
   cleanup();

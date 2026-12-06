@@ -82,8 +82,8 @@
     "ci": "pnpm contracts:build && pnpm typecheck && pnpm test:typecheck && pnpm lint && pnpm lint:css && pnpm format:check && pnpm test:coverage"
   },
   "devDependencies": {
-    "concurrently": "^10.0.7",
-    "prettier": "^3.10.1",
+    "concurrently": "^10.1.0",
+    "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "rimraf": "^6.1.4"
   }

@@ -85,7 +85,7 @@ export function adaptEmployee(raw: BackendRecord): Employee {
     firstName: toText(raw.firstName ?? raw.first_name),
     lastName: toText(raw.lastName ?? raw.last_name),
     dateOfBirth: (raw.dateOfBirth as string) ?? (raw.date_of_birth as string) ?? '',
-    gender: toGenderLabel(raw.gender as string),
+    gender: toGenderLabel(toText(raw.gender)),
     nationalId: (raw.nationalId as string) ?? '',
     email: toText(raw.email),
     phone: (raw.phone as string | null) ?? '',
@@ -106,7 +106,7 @@ export function adaptEmployee(raw: BackendRecord): Employee {
       (raw.employmentType as string) ?? (raw.employment_type as string),
     ),
     salary,
-    status: toEmploymentStatusLabel(raw.status as string),
+    status: toEmploymentStatusLabel(toText(raw.status)),
     deactivationDate:
       (raw.deactivationDate as string | null) ?? (raw.deactivation_date as string | null) ?? null,
     avatarUrl: (raw.avatarUrl as string | undefined) ?? (raw.avatar_url as string | undefined),
@@ -120,8 +120,8 @@ export function adaptUser(raw: BackendRecord): User {
   return {
     id: String(raw.id),
     email: String(raw.email),
-    role: toRoleLabel(raw.role as string),
-    status: toUserStatusLabel(raw.status as string),
+    role: toRoleLabel(toText(raw.role)),
+    status: toUserStatusLabel(toText(raw.status)),
     employeeId: emp?.id != null ? toText(emp.id) : undefined,
   };
 }
