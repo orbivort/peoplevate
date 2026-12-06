@@ -42,8 +42,8 @@ export async function createBreach(params: {
   await logAuditEvent({
     actorId: params.actorId,
     actorName: params.actorName,
-    action: 'CREATE' as never,
-    entity: 'BREACH' as never,
+    action: 'CREATE',
+    entity: 'BREACH',
     entityId: breach.id,
     newValue: { title: breach.title, severity: breach.severity },
   });
@@ -110,8 +110,8 @@ export async function updateBreach(
   await logAuditEvent({
     actorId,
     actorName,
-    action: 'UPDATE' as never,
-    entity: 'BREACH' as never,
+    action: 'UPDATE',
+    entity: 'BREACH',
     entityId: breachId,
     newValue: updates,
   });
@@ -160,8 +160,8 @@ export async function recordBreachNotification(
   await logAuditEvent({
     actorId,
     actorName,
-    action: 'CREATE' as never,
-    entity: 'BREACH' as never,
+    action: 'CREATE',
+    entity: 'BREACH',
     entityId: breachId,
     newValue: { notificationType: params.notificationType, method: params.method },
   });

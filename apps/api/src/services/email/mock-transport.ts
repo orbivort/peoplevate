@@ -9,9 +9,14 @@ import type { EmailTransport, MailPayload } from './transport.js';
  * over SMTP.
  */
 export class MockTransport implements EmailTransport {
-  constructor(private readonly target: Mailbox) {}
+  private readonly target: Mailbox;
 
-  async deliver(payload: MailPayload): Promise<void> {
+  constructor(target: Mailbox) {
+    this.target = target;
+  }
+
+  deliver(payload: MailPayload): Promise<void> {
     this.target.push(payload);
+    return Promise.resolve();
   }
 }

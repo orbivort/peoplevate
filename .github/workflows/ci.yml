@@ -65,6 +65,7 @@ jobs:
               - 'apps/web/nginx.conf'
               - 'docker-compose.yml'
               - 'docker-compose.dev.yml'
+              - 'docker-compose.db.yml'
               - '.dockerignore'
               - '.env.example'
               - 'pnpm-lock.yaml'
@@ -83,7 +84,9 @@ jobs:
         run: pnpm --filter "...[origin/main]" list --depth -1
 
   # Validate code quality: typecheck, lint, formatting, and production build.
-  # Split into a frontend/backend matrix to run in parallel and fail fast per package.
+  # Split into a per-package matrix to run in parallel and fail fast per package.
+  # Every workspace package that owns checks is listed, including the shared
+  # tooling packages, so a broken config cannot slip through unnoticed.
   validate:
     name: Validate (${{ matrix.dir }})
     runs-on: ubuntu-latest
@@ -94,12 +97,42 @@ jobs:
         include:
           - dir: web
             filter: '@peoplevate/web'
-            image: frontend
+            typecheckScript: typecheck
             testTypecheckScript: typecheck:test
+            buildScript: build
           - dir: api
             filter: '@peoplevate/api'
-            image: backend
+            typecheckScript: typecheck
             testTypecheckScript: test:typecheck
+            buildScript: build
+          - dir: e2e
+            filter: '@peoplevate/e2e'
+            # The E2E tsconfig includes the specs and the Playwright config, so a
+            # single `typecheck` covers both; there is no separate test tsconfig.
+            typecheckScript: typecheck
+            testTypecheckScript: ''
+            # The suite has no build artifact — it drives the real servers.
+            buildScript: ''
+          - dir: contracts
+            filter: '@peoplevate/contracts'
+            # Wire contracts are consumed through their compiled dist/, so a
+            # broken contract breaks both apps downstream; validate them alone.
+            typecheckScript: typecheck
+            testTypecheckScript: ''
+            buildScript: build
+          - dir: eslint-config
+            filter: '@peoplevate/eslint-config'
+            # Shared flat config: plain JS with no tsconfig and no build output,
+            # so only `lint` applies (it is what every other package lints with).
+            typecheckScript: ''
+            testTypecheckScript: ''
+            buildScript: ''
+          - dir: vitest-config
+            filter: '@peoplevate/vitest-config'
+            # Shared Vitest base config: plain JS plus a hand-written .d.ts.
+            typecheckScript: ''
+            testTypecheckScript: ''
+            buildScript: ''
 
     steps:
       - name: Checkout code
@@ -112,11 +145,15 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Typecheck (app)
-        run: pnpm --filter ${{ matrix.filter }} typecheck
+        # The tooling packages are plain JS and ship no tsconfig.
+        if: matrix.typecheckScript != ''
+        run: pnpm --filter ${{ matrix.filter }} ${{ matrix.typecheckScript }}
 
       - name: Typecheck (tests)
         # Script name differs between packages (frontend: typecheck:test,
-        # backend: test:typecheck).
+        # backend: test:typecheck). The E2E suite leaves it empty because its
+        # main tsconfig already includes the specs.
+        if: matrix.testTypecheckScript != ''
         run: pnpm --filter ${{ matrix.filter }} ${{ matrix.testTypecheckScript }}
 
       - name: Lint
@@ -127,7 +164,9 @@ jobs:
         run: pnpm --filter ${{ matrix.filter }} lint:css
 
       - name: Build
-        run: pnpm --filter ${{ matrix.filter }} build
+        # Apps that deploy emit a build artifact; the E2E suite does not.
+        if: matrix.buildScript != ''
+        run: pnpm --filter ${{ matrix.filter }} ${{ matrix.buildScript }}
 
   # Root-level checks that apply across the whole monorepo (formatting and
   # shared config) run once, not per package.
@@ -373,6 +412,9 @@ jobs:
 
       - name: Validate development Compose config
         run: docker compose -f docker-compose.yml -f docker-compose.dev.yml config >/dev/null
+
+      - name: Validate development database Compose config
+        run: docker compose -f docker-compose.db.yml config >/dev/null
 
       - name: Set up Docker Buildx
         # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.

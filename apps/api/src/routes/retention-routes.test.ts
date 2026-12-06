@@ -7,11 +7,7 @@ vi.mock('../config/prisma.js', () => ({
 }));
 
 const authState = vi.hoisted(() => ({
-  user: { userId: 'u-1', email: 'admin@example.com', role: 'ADMIN' } as {
-    userId: string;
-    email: string;
-    role: string;
-  },
+  user: { userId: 'u-1', email: 'admin@example.com', role: 'ADMIN' },
 }));
 
 vi.mock('../middleware/auth.js', () => ({
@@ -90,7 +86,7 @@ describe('retention-routes (GDPR RBAC)', () => {
       anonymized: 0,
       skipped: 0,
       errors: [],
-    } as never);
+    });
     mocked.placeLegalHold.mockResolvedValue({ id: 'lh-1' } as never);
     mocked.releaseLegalHold.mockResolvedValue({ id: 'lh-1' } as never);
   });

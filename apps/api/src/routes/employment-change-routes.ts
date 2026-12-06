@@ -24,7 +24,7 @@ employmentChangeRoutes.get(
   requireHRorManager,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       if (user.role === 'MANAGER') {
         const selfEmployee = await prisma.employee.findUnique({
           where: { user_id: user.userId },
@@ -54,7 +54,7 @@ employmentChangeRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = recordSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
 
       let isDirectReport = false;
       if (user.role === 'MANAGER') {

@@ -16,7 +16,6 @@ import {
 } from '#prisma';
 import { prisma } from '../src/config/prisma.js';
 import { hashPassword } from '../src/utils/password.js';
-import { generateToken, hashToken } from '../src/utils/token.js';
 
 // Find-or-create helpers used by entities whose @@unique key includes a nullable
 // column (Department.[name, parent_id] and LeaveType.[name, deleted_at]). Prisma

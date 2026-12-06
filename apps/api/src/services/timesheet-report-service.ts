@@ -192,7 +192,7 @@ export async function getSummaryReport(filters: TimesheetReportFilters): Promise
           projectName: project.name,
           client: project.client,
           isBillable: project.is_billable,
-          totalHours: round2(toHours(g._sum.hours as DecimalLike | null | undefined)),
+          totalHours: round2(toHours(g._sum.hours)),
           entryCount: g._count,
         };
       })
@@ -249,10 +249,8 @@ export async function getSummaryReport(filters: TimesheetReportFilters): Promise
           employeeName: `${employee.first_name} ${employee.last_name}`.trim(),
           departmentId: employee.department?.id ?? null,
           departmentName: employee.department?.name ?? null,
-          totalHours: round2(toHours(g._sum.hours as DecimalLike | null | undefined)),
-          billableHours: round2(
-            toHours(billableByEmployee.get(g.employee_id) as DecimalLike | null | undefined),
-          ),
+          totalHours: round2(toHours(g._sum.hours)),
+          billableHours: round2(toHours(billableByEmployee.get(g.employee_id))),
           entryCount: g._count,
         };
       })
@@ -290,9 +288,7 @@ export async function getSummaryReport(filters: TimesheetReportFilters): Promise
       entryCount: 0,
     };
     bucket.employeeIds.add(g.employee_id);
-    bucket.totalHours = round2(
-      bucket.totalHours + toHours(g._sum.hours as DecimalLike | null | undefined),
-    );
+    bucket.totalHours = round2(bucket.totalHours + toHours(g._sum.hours));
     bucket.entryCount += g._count;
     departments.set(key, bucket);
   }

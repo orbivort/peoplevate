@@ -59,16 +59,16 @@ function handlerFor(expression: string): () => Promise<void> {
 describe('startCronJobs', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(autoCreateProbationCycles).mockResolvedValue({ created: 0 } as never);
+    vi.mocked(autoCreateProbationCycles).mockResolvedValue({ created: 0 });
     vi.mocked(executePurge).mockResolvedValue({
       purged: 0,
       anonymized: 0,
       skipped: 0,
       errors: [],
-    } as never);
+    });
     vi.mocked(purgeOldIpAddresses).mockResolvedValue(0);
-    vi.mocked(checkBreachEscalations).mockResolvedValue(undefined as never);
-    vi.mocked(checkDsarSla).mockResolvedValue(undefined as never);
+    vi.mocked(checkBreachEscalations).mockResolvedValue(undefined);
+    vi.mocked(checkDsarSla).mockResolvedValue(undefined);
   });
 
   it('registers all seven scheduled jobs', () => {
@@ -95,7 +95,7 @@ describe('startCronJobs', () => {
     startCronJobs();
     const handler = handlerFor(expression);
 
-    vi.mocked(job).mockResolvedValue(undefined as never);
+    vi.mocked(job).mockResolvedValue(undefined);
     await handler();
     expect(vi.mocked(job)).toHaveBeenCalledOnce();
 
@@ -106,7 +106,7 @@ describe('startCronJobs', () => {
 
   it('logs the number of probation cycles created', async () => {
     startCronJobs();
-    vi.mocked(autoCreateProbationCycles).mockResolvedValue({ created: 3 } as never);
+    vi.mocked(autoCreateProbationCycles).mockResolvedValue({ created: 3 });
 
     await handlerFor('0 5 * * *')();
 
@@ -134,7 +134,7 @@ describe('startCronJobs', () => {
       anonymized: 2,
       skipped: 1,
       errors: ['boom'],
-    } as never);
+    });
     vi.mocked(purgeOldIpAddresses).mockResolvedValue(3);
 
     await handlerFor('0 4 * * *')();

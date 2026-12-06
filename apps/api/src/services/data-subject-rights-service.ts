@@ -277,8 +277,8 @@ export async function eraseSubjectData(
   await logAuditEvent({
     actorId,
     actorName,
-    action: 'PURGE' as never,
-    entity: 'DATA_SUBJECT_RIGHTS' as never,
+    action: 'PURGE',
+    entity: 'DATA_SUBJECT_RIGHTS',
     entityId: subjectUserId,
     newValue: {
       action: 'ERASURE',
@@ -302,8 +302,8 @@ export async function exportSubjectData(
   await logAuditEvent({
     actorId,
     actorName,
-    action: 'EXPORT' as never,
-    entity: 'DATA_SUBJECT_RIGHTS' as never,
+    action: 'EXPORT',
+    entity: 'DATA_SUBJECT_RIGHTS',
     entityId: subjectUserId,
     newValue: { format },
   });
@@ -322,7 +322,7 @@ export async function exportSubjectData(
         }
       }
     };
-    flatten(subjectData as Record<string, unknown>, 'all');
+    flatten(subjectData, 'all');
     return { data: rows, format: 'csv' };
   }
 
@@ -330,14 +330,17 @@ export async function exportSubjectData(
 }
 
 /** Get the active data subject for a user (self or admin-specified). */
-export async function resolveSubjectUserId(
+export function resolveSubjectUserId(
   targetUserId: string,
   requesterId: string,
   requesterRole: string,
 ): Promise<string> {
-  // Admin/HR can access any subject; others can only access their own
+  // Admin/HR can access any subject; others can only access their own.
+  // Reject instead of throwing so the failure arrives through the returned
+  // promise, as the declared `Promise<string>` contract promises — a synchronous
+  // throw would bypass callers that attach `.catch()`/`.rejects` handlers.
   if (targetUserId !== requesterId && !['ADMIN', 'HR_MANAGER'].includes(requesterRole)) {
-    throw new HttpError(403, 'You can only access your own data');
+    return Promise.reject(new HttpError(403, 'You can only access your own data'));
   }
-  return targetUserId;
+  return Promise.resolve(targetUserId);
 }

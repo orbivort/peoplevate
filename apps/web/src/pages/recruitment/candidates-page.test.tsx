@@ -255,7 +255,7 @@ describe('CandidatesPage', () => {
     render(<CandidatesPage />);
     await user.click(await screen.findByRole('button', { name: /convert to employee/i }));
     await screen.findByRole('dialog');
-    const positionSelect = screen.getByDisplayValue('Select position') as HTMLSelectElement;
+    const positionSelect = screen.getByDisplayValue<HTMLSelectElement>('Select position');
     fireEvent.change(positionSelect, { target: { value: 'p1' } });
     await user.click(screen.getByRole('button', { name: /create employee/i }));
     await waitFor(() =>

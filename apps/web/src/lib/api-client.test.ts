@@ -140,7 +140,7 @@ describe('api-client', () => {
         throw new Error('not json');
       },
       text: async () => 'Internal Server Error',
-    } as Response);
+    });
     await expect(api.get('/api/boom')).rejects.toThrow('Request failed');
   });
 

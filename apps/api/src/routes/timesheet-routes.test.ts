@@ -97,7 +97,7 @@ describe('timesheet-routes', () => {
       total: 0,
       page: 1,
       pageSize: 20,
-    } as never);
+    });
     mocked.getCurrentTimesheet.mockResolvedValue(DETAIL as never);
     mocked.listPendingTimesheets.mockResolvedValue([] as never);
     mocked.getTimesheetById.mockResolvedValue(DETAIL as never);

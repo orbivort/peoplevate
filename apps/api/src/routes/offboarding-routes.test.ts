@@ -60,14 +60,14 @@ describe('offboarding-routes', () => {
     vi.clearAllMocks();
     authUser.role = 'HR_MANAGER';
     authUser.employeeId = 'emp-1';
-    mocked.submitResignation.mockResolvedValue({ id: 'off-1' } as never);
-    mocked.initiateTermination.mockResolvedValue({ id: 'off-1' } as never);
+    mocked.submitResignation.mockResolvedValue({ id: 'off-1' });
+    mocked.initiateTermination.mockResolvedValue({ id: 'off-1' });
     mocked.listOffboardingRecords.mockResolvedValue([] as never);
-    mocked.getOffboardingRecord.mockResolvedValue({ id: 'off-1' } as never);
+    mocked.getOffboardingRecord.mockResolvedValue({ id: 'off-1' });
     mocked.listClearanceItems.mockResolvedValue([] as never);
-    mocked.updateClearanceItem.mockResolvedValue({ id: 'item-1' } as never);
-    mocked.closeOffboarding.mockResolvedValue({ id: 'off-1' } as never);
-    mocked.conductExitInterview.mockResolvedValue({ id: 'ei-1' } as never);
+    mocked.updateClearanceItem.mockResolvedValue({ id: 'item-1' });
+    mocked.closeOffboarding.mockResolvedValue({ id: 'off-1' });
+    mocked.conductExitInterview.mockResolvedValue({ id: 'ei-1' });
   });
 
   describe('POST /api/offboarding/resignations', () => {

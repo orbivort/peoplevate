@@ -34,7 +34,7 @@ const rejectSchema = z.object({
 
 timesheetRoutes.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     if (!user.employeeId) {
       res.status(400).json({ error: 'No employee profile linked to your account' });
       return;
@@ -57,7 +57,7 @@ timesheetRoutes.get('/', async (req: Request, res: Response, next: NextFunction)
 
 timesheetRoutes.get('/current', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     if (!user.employeeId) {
       res.status(400).json({ error: 'No employee profile linked to your account' });
       return;
@@ -82,7 +82,7 @@ timesheetRoutes.get(
   requireHRorManager,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const pending = await timesheets.listPendingTimesheets({
         managerEmployeeId: user.employeeId ?? undefined,
         role: user.role,
@@ -99,7 +99,7 @@ timesheetRoutes.get(
 
 timesheetRoutes.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const timesheet = await timesheets.getTimesheetById({
       timesheetId: String(req.params.id),
       requestingUser: {
@@ -119,7 +119,7 @@ timesheetRoutes.get('/:id', async (req: Request, res: Response, next: NextFuncti
 
 timesheetRoutes.post('/:id/submit', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     if (!user.employeeId) {
       res.status(400).json({ error: 'No employee profile linked to your account' });
       return;
@@ -142,7 +142,7 @@ timesheetRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = approveSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const timesheet = await timesheets.approveTimesheet({
         timesheetId: String(req.params.id),
         approverId: user.userId,
@@ -164,7 +164,7 @@ timesheetRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = rejectSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       if (!user.employeeId) {
         res.status(400).json({ error: 'No employee profile linked to your account' });
         return;

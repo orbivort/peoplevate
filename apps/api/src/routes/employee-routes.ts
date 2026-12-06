@@ -108,7 +108,7 @@ const avatarUpload = multer({
 employeeRoutes.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { search, status, departmentId } = req.query as Record<string, string | undefined>;
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const employees = await employeeService.listEmployees({
       role: user.role,
       userId: user.userId,
@@ -125,7 +125,7 @@ employeeRoutes.get('/', async (req: Request, res: Response, next: NextFunction) 
 
 employeeRoutes.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const employee = await employeeService.getEmployee(
       String(req.params.id),
       user.role,
@@ -140,7 +140,7 @@ employeeRoutes.get('/:id', async (req: Request, res: Response, next: NextFunctio
 employeeRoutes.post('/', requireHR, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = createSchema.parse(req.body);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const result = await withAuditContext(prisma, user.userId, user.email, () =>
       employeeService.createEmployee(data),
     );
@@ -153,7 +153,7 @@ employeeRoutes.post('/', requireHR, async (req: Request, res: Response, next: Ne
 employeeRoutes.put('/:id/self', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = selfUpdateSchema.parse(req.body);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
 
     await withAuditContext(prisma, user.userId, user.email, () =>
       employeeService.selfUpdateEmployee({
@@ -173,7 +173,7 @@ employeeRoutes.put('/:id/self', async (req: Request, res: Response, next: NextFu
 
 employeeRoutes.get('/:id/avatar', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const result = await employeeService.getAvatarPath({
       employeeId: String(req.params.id),
       userId: user.userId,
@@ -205,7 +205,7 @@ employeeRoutes.post(
         return;
       }
 
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
 
       try {
         await withAuditContext(prisma, user.userId, user.email, () =>
@@ -219,7 +219,7 @@ employeeRoutes.post(
         );
         res.json({
           message: 'Avatar uploaded',
-          avatarUrl: `/api/employees/${req.params.id}/avatar`,
+          avatarUrl: `/api/employees/${String(req.params.id)}/avatar`,
         });
       } catch (err) {
         // Clean up the uploaded file on error
@@ -238,7 +238,7 @@ employeeRoutes.post(
 
 employeeRoutes.delete('/:id/avatar', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
 
     await withAuditContext(prisma, user.userId, user.email, () =>
       employeeService.removeAvatar({
@@ -259,7 +259,7 @@ employeeRoutes.put(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = updateSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
 
       if (user.role === 'MANAGER') {
         const selfEmployee = await prisma.employee.findUnique({
@@ -299,7 +299,7 @@ employeeRoutes.patch(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = statusTransitionSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       await withAuditContext(prisma, user.userId, user.email, () =>
         employeeService.transitionStatus({
           employeeId: String(req.params.id),

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Lint-only program: type-aware rules need the tests in a project, which
+    // the build config excludes.
+    "noEmit": true
+  },
+  "include": ["src", "vite.config.ts", "vitest.config.ts"],
+  "exclude": []
+}

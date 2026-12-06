@@ -6,7 +6,8 @@
  *
  * Note: modules imported here are only loaded after the per-worker setup has
  * set `DATABASE_URL`, so `src/config/env.ts` and `src/config/prisma.ts` connect
- * to the local `peoplevate_test` database.
+ * to the dedicated `peoplevate_test` database served by the development
+ * PostgreSQL container (`pnpm db:up`).
  */
 import request from 'supertest';
 import type { Express } from 'express';

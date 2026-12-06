@@ -19,6 +19,9 @@
     "test:report": "playwright show-report",
     "install:browsers": "playwright install",
     "e2e": "node scripts/run-e2e.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "clean": "rimraf test-results playwright-report",
     "clean:all": "rimraf --verbose test-results playwright-report node_modules"
   },
@@ -28,8 +31,13 @@
     "pg": "catalog:"
   },
   "devDependencies": {
+    "@eslint/js": "catalog:",
+    "@peoplevate/eslint-config": "workspace:*",
     "@peoplevate/tsconfig": "workspace:*",
     "@types/node": "catalog:",
-    "typescript": "catalog:"
+    "eslint": "catalog:",
+    "globals": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:"
   }
 }

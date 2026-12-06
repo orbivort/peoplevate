@@ -78,14 +78,14 @@ describe('performance-routes', () => {
     authUser.employeeId = 'emp-1';
     mocked.listEvaluationCycles.mockResolvedValue([] as never);
     mocked.listSoonToExpireProbationEmployees.mockResolvedValue([] as never);
-    mocked.createEvaluationCycle.mockResolvedValue({ id: 'cyc-1' } as never);
-    mocked.openEvaluationCycle.mockResolvedValue({ id: 'cyc-1' } as never);
-    mocked.closeEvaluationCycle.mockResolvedValue({ id: 'cyc-1' } as never);
+    mocked.createEvaluationCycle.mockResolvedValue({ id: 'cyc-1' });
+    mocked.openEvaluationCycle.mockResolvedValue({ id: 'cyc-1' });
+    mocked.closeEvaluationCycle.mockResolvedValue({ id: 'cyc-1' });
     mocked.getMyReviews.mockResolvedValue([] as never);
-    mocked.submitSelfEvaluation.mockResolvedValue({ id: 'rev-1' } as never);
-    mocked.submitManagerEvaluation.mockResolvedValue({ id: 'rev-1' } as never);
-    mocked.finalizeReview.mockResolvedValue({ id: 'rev-1' } as never);
-    mocked.addRebuttal.mockResolvedValue({ id: 'rev-1' } as never);
+    mocked.submitSelfEvaluation.mockResolvedValue({ id: 'rev-1' });
+    mocked.submitManagerEvaluation.mockResolvedValue({ id: 'rev-1' });
+    mocked.finalizeReview.mockResolvedValue({ id: 'rev-1' });
+    mocked.addRebuttal.mockResolvedValue({ id: 'rev-1' });
   });
 
   describe('GET /api/performance/cycles', () => {

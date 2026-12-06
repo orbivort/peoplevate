@@ -3,7 +3,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { prisma } from '../config/prisma.js';
 import { authenticate, getAuthUser } from '../middleware/auth.js';
 import { requireRoles } from '../middleware/rbac.js';
-import { AuditAction, AuditEntity, UserRole } from '#prisma';
+import { AuditEntity, UserRole } from '#prisma';
 import { summarizeAuditRow } from '../services/audit-service.js';
 
 export const auditLogRoutes: Router = Router();
@@ -54,7 +54,7 @@ auditLogRoutes.get(
         string,
         string | undefined
       >;
-      const actor = getAuthUser(req)!;
+      const actor = getAuthUser(req);
 
       const page = parsePage(req.query.page as string | undefined);
       const pageSize = parsePageSize(req.query.pageSize as string | undefined);
@@ -64,11 +64,11 @@ auditLogRoutes.get(
       if (actor.role === UserRole.HR_MANAGER) {
         where.entity = { in: [AuditEntity.EMPLOYEES, AuditEntity.DOCUMENTS] };
       } else if (entity) {
-        where.entity = entity as AuditEntity;
+        where.entity = entity;
       }
 
       if (action) {
-        where.action = action as AuditAction;
+        where.action = action;
       }
 
       // Free-text search and the actor (user) filter are independent AND'd

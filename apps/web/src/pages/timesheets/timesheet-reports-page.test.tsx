@@ -107,11 +107,11 @@ describe('TimesheetReportsPage', () => {
     expect(screen.getByLabelText('To *')).toBeInTheDocument();
 
     await waitFor(() => {
-      const employeeSelect = screen.getByLabelText('Employee') as HTMLSelectElement;
+      const employeeSelect = screen.getByLabelText<HTMLSelectElement>('Employee');
       expect([...employeeSelect.options].some((o) => o.text.includes('Charlie Doe'))).toBe(true);
-      const departmentSelect = screen.getByLabelText('Department') as HTMLSelectElement;
+      const departmentSelect = screen.getByLabelText<HTMLSelectElement>('Department');
       expect([...departmentSelect.options].some((o) => o.text === 'Engineering')).toBe(true);
-      const projectSelect = screen.getByLabelText('Project') as HTMLSelectElement;
+      const projectSelect = screen.getByLabelText<HTMLSelectElement>('Project');
       expect([...projectSelect.options].some((o) => o.text.includes('ERP-001'))).toBe(true);
     });
   });

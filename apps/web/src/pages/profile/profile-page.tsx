@@ -22,7 +22,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/auth-context';
 import { employeeRepo } from '@/lib/api/repositories';
 import { isRealBackend } from '@/data/data-layer';
-import type { Employee } from '@/types';
 
 function formatDate(dateStr: string): string {
   if (!dateStr) return '—';
@@ -188,7 +187,7 @@ export function ProfilePage() {
         emergencyContactName: emergencyName,
         emergencyContactRelationship: emergencyRelationship,
         emergencyContactPhone: emergencyPhone,
-      } as Partial<Employee>);
+      });
 
       setToast({ type: 'success', message: 'Profile updated successfully.' });
       setEditMode(false);

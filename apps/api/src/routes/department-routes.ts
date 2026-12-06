@@ -42,7 +42,7 @@ departmentRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = createSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const dept = await withAuditContext(prisma, user.userId, user.email, () =>
         orgService.createDepartment(data),
       );
@@ -60,7 +60,7 @@ departmentRoutes.put(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = updateSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const dept = await withAuditContext(prisma, user.userId, user.email, () =>
         orgService.updateDepartment(String(req.params.id), {
           name: data.name,
@@ -81,7 +81,7 @@ departmentRoutes.delete(
   requireHR,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       await withAuditContext(prisma, user.userId, user.email, () =>
         orgService.deleteDepartment(String(req.params.id)),
       );

@@ -223,12 +223,14 @@ export function OffboardingPage() {
           const updatedItems = rec.clearanceItems.map((ci) => {
             if (ci.id !== itemId) return ci;
             const isComplete = ci.status === 'Complete';
+            // Typed local: an inline literal would widen to `string`.
+            const updatedStatus: ClearanceItem['status'] = isComplete ? 'Pending' : 'Complete';
             return {
               ...ci,
-              status: (isComplete ? 'Pending' : 'Complete') as ClearanceItem['status'],
+              status: updatedStatus,
               completedAt: isComplete ? null : new Date().toISOString(),
               signOffBy: isComplete ? undefined : 'Emily Doe',
-            } as ClearanceItem;
+            };
           });
           return { ...rec, clearanceItems: updatedItems };
         }),

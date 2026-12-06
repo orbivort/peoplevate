@@ -15,7 +15,7 @@ export function StatusBadge({
   status,
   className,
 }: {
-  status: Status | string;
+  status: Status | (string & {});
   className?: string;
 }) {
   const config = statusConfig[status as Status] ?? statusConfig['New Hire'];

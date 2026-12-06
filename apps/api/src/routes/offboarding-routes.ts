@@ -19,7 +19,7 @@ const resignationSchema = z.object({
 offboardingRoutes.post('/resignations', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = resignationSchema.parse(req.body);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     if (!user.employeeId) {
       res.status(400).json({ error: 'No employee profile linked to your account' });
       return;
@@ -48,7 +48,7 @@ const terminationSchema = z.object({
 offboardingRoutes.post('/terminations', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = terminationSchema.parse(req.body);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
 
     // Dismissal requires HR-only initiation
     if (
@@ -79,7 +79,7 @@ offboardingRoutes.post('/terminations', async (req: Request, res: Response, next
 
 offboardingRoutes.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const records = await offboarding.listOffboardingRecords({
       role: user.role,
       userId: user.userId,
@@ -121,7 +121,7 @@ offboardingRoutes.patch(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = updateItemSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(
         await offboarding.updateClearanceItem({
           id: String(req.params.id),
@@ -141,7 +141,7 @@ offboardingRoutes.post(
   requireHR,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(await offboarding.closeOffboarding(String(req.params.id), user.userId, user.role));
     } catch (err) {
       next(err);
@@ -162,7 +162,7 @@ offboardingRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = exitInterviewSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.status(201).json(
         await offboarding.conductExitInterview({
           offboardingId: String(req.params.id),

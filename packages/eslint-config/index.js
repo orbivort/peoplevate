@@ -1,8 +1,8 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
+import eslintConfigPrettier from 'eslint-config-prettier';
 import boundaries from 'eslint-plugin-boundaries';
-import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 /**
@@ -12,6 +12,16 @@ import tseslint from 'typescript-eslint';
  * architecture boundary policy so every package (apps and packages) stays
  * consistent and avoids duplicating boilerplate. Packages extend this via
  * `tseslint.config(...base, ...)`.
+ *
+ * Presets are spread as separate config objects and never merged through a
+ * single `extends` entry: `extends` inside a config object replaces each
+ * preset's own `files` scoping, which silently disables `no-undef` for
+ * JavaScript and applies TypeScript rules to `.js` files.
+ *
+ * Type-aware rules are enabled by `recommendedTypeChecked`. They need a
+ * TypeScript program, so every package with TypeScript must set
+ * `languageOptions.parserOptions.project` (and `tsconfigRootDir`) in its own
+ * config; packages without TypeScript never load the TypeScript parser.
  */
 
 /**
@@ -30,11 +40,23 @@ export default tseslint.config(
       'generated',
     ],
   },
+  js.configs.recommended,
+  // `recommendedTypeChecked` already contains `recommended`, and both are
+  // scoped to TypeScript files by the preset itself.
+  ...tseslint.configs.recommendedTypeChecked,
   {
-    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    // The type-checked preset is not scoped to TypeScript: its parser and rules
+    // apply to every file. Switch the type-aware rules back off for plain
+    // JavaScript, which has no program to read types from.
+    files: ['**/*.{js,jsx,mjs,cjs}'],
+    ...tseslint.configs.disableTypeChecked,
+  },
+  {
     files: ['**/*.{ts,tsx,js,jsx}'],
     languageOptions: {
-      ecmaVersion: 2024,
+      // Node 24 implements ES2025; keep this in step with `target` in
+      // `packages/tsconfig/base.json`.
+      ecmaVersion: 2025,
       sourceType: 'module',
     },
     rules: {
@@ -44,20 +66,61 @@ export default tseslint.config(
           argsIgnorePattern: '^_',
           varsIgnorePattern: '^_',
           caughtErrorsIgnorePattern: '^_',
+          // Match the `_` convention for skipped destructured slots and rest
+          // siblings, which TypeScript already ignores.
+          destructuredArrayIgnorePattern: '^_',
+          ignoreRestSiblings: true,
         },
       ],
     },
   },
   {
+    // Type-aware: must stay scoped to TypeScript, because the rule needs a
+    // program and JavaScript files have none.
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      // React event handlers are commonly async; React itself ignores the
+      // returned promise, and the rule's other checks (returns, arguments,
+      // variables) still apply.
+      '@typescript-eslint/no-misused-promises': [
+        'error',
+        { checksVoidReturn: { attributes: false } },
+      ],
+      // The adapter layer coerces loosely typed wire values (`unknown`) into
+      // strings. Narrowing those payload types is tracked separately; until
+      // then the rule reports the debt without blocking CI.
+      '@typescript-eslint/no-base-to-string': 'warn',
+    },
+  },
+  {
+    // Declaration files have no runtime program, so type-aware rules cannot
+    // run against them.
+    files: ['**/*.d.ts'],
+    ...tseslint.configs.disableTypeChecked,
+  },
+  {
+    // Tests use deliberately loose mocks (`any`) and assert on unbound methods.
+    // The type-aware rules that assume production code would only add noise.
+    files: ['**/*.{test,spec}.{ts,tsx}', '**/test/**', '**/tests/**', '**/mocks/**'],
+    rules: {
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+      '@typescript-eslint/unbound-method': 'off',
+      '@typescript-eslint/require-await': 'off',
+      '@typescript-eslint/no-misused-promises': 'off',
+    },
+  },
+  // Switch off every rule that can disagree with Prettier. It must come after
+  // the presets above so it can disable the stylistic rules they enable.
+  eslintConfigPrettier,
+  {
     files: ['**/*.{ts,tsx,js,jsx}'],
     plugins: { boundaries },
     settings: {
       'boundaries/root-path': repoRoot,
-      // The plugin delegates resolution to the import resolvers; TypeScript
-      // resolution is required for extensionless imports and `@/*` aliases.
-      'import/resolver': {
-        typescript: { alwaysTryTypes: true },
-      },
       'boundaries/elements': [
         // Independently runnable applications (api, web, e2e). Anchored at the
         // repository root so the patterns work from any package directory.
@@ -69,9 +132,11 @@ export default tseslint.config(
       ],
     },
     rules: {
-      // Dependency direction: apps may use packages, packages may never import
-      // an app. Unlisted combinations are rejected by `default: 'disallow'`;
-      // external npm packages are out of scope (`checkAllOrigins` defaults off).
+      // Dependency direction: apps may use shared packages, packages may never
+      // import an app, and apps may not import each other (they communicate
+      // over HTTP, not source imports). Unlisted combinations are rejected by
+      // `default: 'disallow'`; external npm packages are out of scope
+      // (`checkAllOrigins` defaults off).
       'boundaries/dependencies': [
         'error',
         {
@@ -79,7 +144,7 @@ export default tseslint.config(
           policies: [
             {
               from: { element: { type: 'app' } },
-              allow: { to: { element: { type: ['app', 'contracts', 'tooling'] } } },
+              allow: { to: { element: { type: ['contracts', 'tooling'] } } },
             },
             {
               from: { element: { type: 'contracts' } },

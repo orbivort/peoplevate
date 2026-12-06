@@ -34,14 +34,14 @@ describe('mock store', () => {
   it('updateById patches an existing record', () => {
     const store = getStore();
     const target = store.departments[0];
-    const updated = updateById(store.departments, target.id, { name: 'Renamed' } as never);
+    const updated = updateById(store.departments, target.id, { name: 'Renamed' });
     expect(updated).toBeDefined();
     expect(updated?.name).toBe('Renamed');
   });
 
   it('updateById returns undefined for a missing id', () => {
     const store = getStore();
-    expect(updateById(store.departments, 'missing', { name: 'x' } as never)).toBeUndefined();
+    expect(updateById(store.departments, 'missing', { name: 'x' })).toBeUndefined();
   });
 
   it('removeById deletes a record', () => {

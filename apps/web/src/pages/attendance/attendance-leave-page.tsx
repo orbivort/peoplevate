@@ -364,7 +364,7 @@ export function AttendanceLeavePage() {
           clockIn: a.clockIn,
           clockOut: a.clockOut,
           totalHours: a.totalHours,
-          status: a.status as AttendanceStatus,
+          status: a.status,
           ipAddress: a.ipAddress,
         }));
         setAttendanceRecords(records);
@@ -379,7 +379,7 @@ export function AttendanceLeavePage() {
         if (!cancelled) setLoading(false);
       }
     };
-    load();
+    void load();
     return () => {
       cancelled = true;
     };
@@ -414,8 +414,8 @@ export function AttendanceLeavePage() {
     return liveBalances
       .filter((lb) => lb.employeeId === employee.id)
       .sort((a, b) => {
-        const ia = myBalanceOrder.indexOf(a.leaveType as LeaveType);
-        const ib = myBalanceOrder.indexOf(b.leaveType as LeaveType);
+        const ia = myBalanceOrder.indexOf(a.leaveType);
+        const ib = myBalanceOrder.indexOf(b.leaveType);
         return (ia === -1 ? myBalanceOrder.length : ia) - (ib === -1 ? myBalanceOrder.length : ib);
       });
   }, [liveBalances, employee]);
@@ -453,7 +453,7 @@ export function AttendanceLeavePage() {
   // column order: Annual – Personal – Sick – Unpaid.
   const uniqueLeaveTypes = useMemo(() => {
     const balanceColumnOrder: LeaveType[] = ['Annual', 'Personal', 'Sick', 'Unpaid'];
-    const seen = new Set(visibleBalances.map((lb) => lb.leaveType as LeaveType));
+    const seen = new Set(visibleBalances.map((lb) => lb.leaveType));
     return balanceColumnOrder.filter((lt) => seen.has(lt));
   }, [visibleBalances]);
 
@@ -1086,7 +1086,7 @@ export function AttendanceLeavePage() {
                               <span
                                 className={cn(
                                   'inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase',
-                                  leaveTypeColors[lt as LeaveType],
+                                  leaveTypeColors[lt],
                                 )}
                               >
                                 {lt}
@@ -1149,7 +1149,7 @@ export function AttendanceLeavePage() {
 
                               {/* Per leave-type mini columns: entitlement / available */}
                               {uniqueLeaveTypes.map((lt) => {
-                                const lb = byType[lt as LeaveType];
+                                const lb = byType[lt];
                                 const available = lb ? Math.max(lb.available, 0) : 0;
                                 const notProvisioned = !lb || lb.entitlement === 0;
                                 const probation = lb?.probation;

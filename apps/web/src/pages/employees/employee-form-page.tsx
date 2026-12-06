@@ -273,11 +273,11 @@ export function EmployeeFormPage() {
 
       if (isEdit) {
         await updateEmployee(id!, payload);
-        navigate(`/app/employees/${id}`, { replace: true });
+        await navigate(`/app/employees/${id}`, { replace: true });
       } else {
         const result = await createEmployee(payload);
         // Navigate to the newly created employee's profile.
-        navigate(`/app/employees/${result.id}`, { replace: true });
+        await navigate(`/app/employees/${result.id}`, { replace: true });
       }
     } catch (err) {
       if (err instanceof ApiError) {

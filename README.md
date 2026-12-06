@@ -52,13 +52,13 @@ Most open-source HR software is an **assembly**: modules, add-ons and plugins fo
 integrate, configure and secure yourself. Peoplevate takes the opposite approach — **the whole
 employee lifecycle in one data model, with compliance built in rather than bolted on.**
 
-|                                 | Peoplevate                                                                                                                                                                                                                                                    |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Lifecycle continuity**        | One employee record, continuously, from job requisition → offer → onboarding → attendance, timesheets & leave → performance review → offboarding & settlement. Every stage is a workflow with an approval path and an audit trail, not a standalone table.     |
-| **Compliance by default**       | AES-256-GCM field encryption for PII and salary, GDPR data-subject rights with SLA tracking, retention policies with legal hold, a breach workflow with a 72-hour deadline, and consent evidence — in the base system, not a paid tier.                        |
-| **Provable access control**     | Four-tier RBAC (ADMIN / HR_MANAGER / MANAGER / EMPLOYEE) enforced on the API **and** the UI, with account lockout, argon2 password hashing and rotating refresh tokens with reuse detection.                                                                     |
-| **Auditable by design**         | Every create, update and delete is recorded — plus sensitive reads, downloads and exports — with anomaly detection for failed-login and bulk-download spikes. Salaries appear as `[redacted]` in the log, because plaintext is never stored.                    |
-| **Yours to run**                | Three containers, one `docker compose up`, migrations applied on start, persistent volumes and health checks on every service. No vendor and no multi-tenant data store — the database, the encrypted documents and the audit log stay on your infrastructure.  |
+|                             | Peoplevate                                                                                                                                                                                                                                                     |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lifecycle continuity**    | One employee record, continuously, from job requisition → offer → onboarding → attendance, timesheets & leave → performance review → offboarding & settlement. Every stage is a workflow with an approval path and an audit trail, not a standalone table.     |
+| **Compliance by default**   | AES-256-GCM field encryption for PII and salary, GDPR data-subject rights with SLA tracking, retention policies with legal hold, a breach workflow with a 72-hour deadline, and consent evidence — in the base system, not a paid tier.                        |
+| **Provable access control** | Four-tier RBAC (ADMIN / HR_MANAGER / MANAGER / EMPLOYEE) enforced on the API **and** the UI, with account lockout, argon2 password hashing and rotating refresh tokens with reuse detection.                                                                   |
+| **Auditable by design**     | Every create, update and delete is recorded — plus sensitive reads, downloads and exports — with anomaly detection for failed-login and bulk-download spikes. Salaries appear as `[redacted]` in the log, because plaintext is never stored.                   |
+| **Yours to run**            | Three containers, one `docker compose up`, migrations applied on start, persistent volumes and health checks on every service. No vendor and no multi-tenant data store — the database, the encrypted documents and the audit log stay on your infrastructure. |
 
 **Choose Peoplevate if** you self-host, you need to answer "where exactly is our employees'
 personal data, and who has seen it?", and you want the entire employee journey in one system.
@@ -156,10 +156,12 @@ It is built on three commitments:
 
 ## Prerequisites
 
-- **Docker Engine 24+** with Docker Compose v2 — recommended for self-hosting (see below)
+- **Docker Engine 24+** with Docker Compose v2 — runs the database container (and the full stack)
 - **Node.js** `^24` (local development)
 - **pnpm** `^11` (local development; the repo pins `pnpm@11.21.0` via `packageManager`)
-- **PostgreSQL** (>= 18 recommended) — only required for a non-Docker manual setup
+
+A locally installed PostgreSQL is not required. Development uses the `peoplevate-db` container,
+started by `pnpm db:up` or automatically by `pnpm dev`.
 
 ## Quick Start (Docker)
 
@@ -204,11 +206,11 @@ pnpm docker:dev:logs   # follow logs
 pnpm docker:dev:down   # stop the stack (named volumes are kept)
 ```
 
-| Service  | URL                                                       |
-| -------- | --------------------------------------------------------- |
-| Web      | <http://localhost:5173> (Vite, polling file watch)        |
-| API      | <http://localhost:4000> (health at `/health`)             |
-| Mailpit  | <http://localhost:8025> (SMTP for containers: `1025`)     |
+| Service | URL                                                   |
+| ------- | ----------------------------------------------------- |
+| Web     | <http://localhost:5173> (Vite, polling file watch)    |
+| API     | <http://localhost:4000> (health at `/health`)         |
+| Mailpit | <http://localhost:8025> (SMTP for containers: `1025`) |
 
 The stack shares the root `.env`; container-specific values (database host `db`, SMTP host
 `mailpit`, upload/log paths, `VITE_USE_POLLING=true`) are overridden in the overlay. The dev
@@ -235,42 +237,52 @@ cp .env.example .env
 #   Test suites read TEST_DATABASE_URL (default: peoplevate_test)
 #   VITE_USE_MOCK=false in .env points the web app at the real API
 
-# 3. Generate the Prisma client and create the schema
+# 3. Start the development database (PostgreSQL container)
+pnpm db:up          # skipped when already running; `pnpm dev` starts it too
+
+# 4. Generate the Prisma client and create the schema
 pnpm db:generate
 pnpm db:migrate     # or: pnpm db:push
 
-# 4. (Optional) Seed sample data
+# 5. (Optional) Seed sample data
 pnpm db:seed
 
-# 5. Run the development servers (backend :4000, frontend :5173)
+# 6. Run the development servers (backend :4000, frontend :5173)
 pnpm dev
 ```
 
 Open the frontend at <http://localhost:5173>. The backend API lives at
 <http://localhost:4000/api> with a health check at `/health`.
 
-> **Note:** `pnpm dev:web` / `pnpm dev:api` run each app individually. The frontend dev
-> server proxies `/api` to `:4000`.
+The database runs in the `peoplevate-db` container on `127.0.0.1:5432` (credentials and port come
+from `.env`). Its data persists in the `peoplevate-db-data` volume across restarts; use
+`pnpm db:down` to stop it and `pnpm db:reset` to recreate it from scratch.
+
+> **Note:** `pnpm dev:web` / `pnpm dev:api` run each app individually. `pnpm dev:api` also starts the
+> database container. The frontend dev server proxies `/api` to `:4000`.
 
 ## Common Scripts
 
 All scripts run from the repository root via pnpm.
 
-| Command                                                          | Description                                                                     |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `pnpm dev`                                                       | Run backend and frontend in watch mode                                          |
-| `pnpm build`                                                     | Build both apps                                                                 |
-| `pnpm typecheck`                                                 | Type-check both apps                                                            |
-| `pnpm lint` / `pnpm lint:css`                                    | Lint TS/TSX and CSS                                                             |
-| `pnpm format:check` / `pnpm format:write`                        | Check / apply Prettier formatting                                               |
-| `pnpm test`                                                      | Run frontend + backend unit tests                                               |
-| `pnpm test:coverage`                                             | Run unit tests with coverage                                                    |
-| `pnpm test:integration`                                          | Run backend integration tests against a local Postgres                          |
-| `pnpm test:e2e`                                                  | Run Playwright end-to-end tests (`pnpm test:e2e:install` once for browsers)     |
-| `pnpm test:typecheck`                                            | Type-check the test suites                                                      |
-| `pnpm db:*`                                                      | Prisma generate / migrate / push / seed / studio                                |
-| `pnpm audit`                                                     | Audit dependencies via the npm registry                                         |
-| `pnpm run ci`                                                        | Full CI pass: typecheck, test typecheck, lint, CSS lint, format check, coverage |
+| Command                                   | Description                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------------- |
+| `pnpm dev`                                | Run backend and frontend in watch mode                                          |
+| `pnpm build`                              | Build both apps                                                                 |
+| `pnpm typecheck`                          | Type-check both apps                                                            |
+| `pnpm lint` / `pnpm lint:css`             | Lint TS/TSX and CSS                                                             |
+| `pnpm format:check` / `pnpm format:write` | Check / apply Prettier formatting                                               |
+| `pnpm test`                               | Run frontend + backend unit tests                                               |
+| `pnpm test:coverage`                      | Run unit tests with coverage                                                    |
+| `pnpm test:integration`                   | Run backend integration tests against the Dockerized test database              |
+| `pnpm test:e2e`                           | Run Playwright end-to-end tests (`pnpm test:e2e:install` once for browsers)     |
+| `pnpm test:typecheck`                     | Type-check the test suites                                                      |
+| `pnpm db:*`                               | Prisma generate / migrate / push / seed / studio                                |
+| `pnpm db:up`                              | Start the development PostgreSQL container (and wait until healthy)             |
+| `pnpm db:logs` / `pnpm db:down`           | Follow container logs / stop it (data volume kept)                              |
+| `pnpm db:reset`                           | Stop the container and delete its data volume                                   |
+| `pnpm audit`                              | Audit dependencies via the npm registry                                         |
+| `pnpm run ci`                             | Full CI pass: typecheck, test typecheck, lint, CSS lint, format check, coverage |
 
 ## Environment Variables
 
@@ -281,15 +293,16 @@ so CI and one-off overrides do not require editing it.
 
 Required backend vars (validated by zod at startup, which fails fast on invalid values):
 
-- `DATABASE_URL` — PostgreSQL connection string for development/production
+- `DATABASE_URL` — PostgreSQL connection string; the default targets the Dockerized development
+  database (`pnpm db:up`) on `localhost:5432`
 - `JWT_SECRET` — at least 32 characters
 - `FIELD_ENCRYPTION_KEY` — at least 32 characters (AES-256 for PII/salary)
 
 Test and E2E databases:
 
 - `TEST_DATABASE_URL` — database used by the unit/integration suites (default
-  `peoplevate_test`). When `NODE_ENV=test` the API maps it onto `DATABASE_URL`; integration tests
-  refuse to run against a database named `peoplevate`.
+  `peoplevate_test`, created in the same development container). When `NODE_ENV=test` the API maps it
+  onto `DATABASE_URL`; integration tests refuse to run against a database named `peoplevate`.
 - `E2E_BASE_URL` / `E2E_API_URL` / `E2E_DB_URL` — Playwright targets and its disposable
   `peoplevate_e2e` database.
 
@@ -367,13 +380,13 @@ To report a vulnerability, see our [SECURITY.md](./SECURITY.md) policy.
 
 ## Documentation
 
-| Document                                             | Audience                               | Purpose                                                                             |
-| ---------------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
-| [Usage Guide](./docs/usage-guide.md)                 | All users, HR, managers, admins        | How each functional module works, role-based workflows and frontend routes          |
-| [Roles & Permissions](./docs/roles-permissions.md)   | Admins, HR managers, operators         | The RBAC role matrix and capability mapping across the system                       |
-| [API Overview](./docs/api-overview.md)               | API consumers, integrators, developers | REST endpoint reference for the backend API                                         |
-| [Architecture](./docs/architecture.md)               | Developers, DevOps, maintainers        | Repository map, dependency rule, env flow, and dev/production topologies             |
-| [Deployment](./docs/deployment.md)                   | Operators, DevOps, admins              | Production deployment, including the recommended Docker Compose stack               |
+| Document                                           | Audience                               | Purpose                                                                    |
+| -------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------- |
+| [Usage Guide](./docs/usage-guide.md)               | All users, HR, managers, admins        | How each functional module works, role-based workflows and frontend routes |
+| [Roles & Permissions](./docs/roles-permissions.md) | Admins, HR managers, operators         | The RBAC role matrix and capability mapping across the system              |
+| [API Overview](./docs/api-overview.md)             | API consumers, integrators, developers | REST endpoint reference for the backend API                                |
+| [Architecture](./docs/architecture.md)             | Developers, DevOps, maintainers        | Repository map, dependency rule, env flow, and dev/production topologies   |
+| [Deployment](./docs/deployment.md)                 | Operators, DevOps, admins              | Production deployment, including the recommended Docker Compose stack      |
 
 ## Tech Stack
 

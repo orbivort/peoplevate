@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 
 // Hoisted mutable mocks
 const useAuthMock = vi.fn();
-const paramsState = vi.hoisted(() => ({ id: 'e1' as string | undefined }));
+const paramsState = vi.hoisted(() => ({ id: 'e1' }));
 const listChangesMock = vi.fn();
 const recordChangeMock = vi.fn();
 const uploadDocumentMock = vi.hoisted(() => vi.fn());

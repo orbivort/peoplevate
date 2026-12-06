@@ -14,7 +14,7 @@ dsarRoutes.use(authenticate);
 // POST /api/dsar - submit a DSAR (self or Admin/HR on behalf)
 dsarRoutes.post('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const { requestType, dataSubjectEmail, description } = req.body as {
       requestType: DsarType;
       dataSubjectEmail: string;
@@ -24,7 +24,7 @@ dsarRoutes.post('/', async (req: Request, res: Response, next: NextFunction) => 
     const dsar = await prisma.dataSubjectAccessRequest.create({
       data: {
         request_type: requestType,
-        status: 'PENDING_VERIFICATION' as DsarStatus,
+        status: 'PENDING_VERIFICATION',
         data_subject_user_id: user.userId,
         data_subject_email: dataSubjectEmail,
         description: description ?? null,
@@ -34,8 +34,8 @@ dsarRoutes.post('/', async (req: Request, res: Response, next: NextFunction) => 
     await logAuditEvent({
       actorId: user.userId,
       actorName: user.email,
-      action: 'DSAR' as never,
-      entity: 'DATA_SUBJECT_RIGHTS' as never,
+      action: 'DSAR',
+      entity: 'DATA_SUBJECT_RIGHTS',
       entityId: dsar.id,
       newValue: { requestType, status: 'PENDING_VERIFICATION' },
     });
@@ -49,7 +49,7 @@ dsarRoutes.post('/', async (req: Request, res: Response, next: NextFunction) => 
 // GET /api/dsar - list DSARs (Admin/HR see all; self sees own only)
 dsarRoutes.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const { status } = req.query as { status?: DsarStatus };
 
     const where: Record<string, unknown> = {};
@@ -73,7 +73,7 @@ dsarRoutes.get('/', async (req: Request, res: Response, next: NextFunction) => {
 // GET /api/dsar/:id - get a single DSAR
 dsarRoutes.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const dsar = await prisma.dataSubjectAccessRequest.findUnique({
       where: { id: String(req.params.id) },
     });
@@ -101,7 +101,7 @@ dsarRoutes.patch(
   requireRoles(UserRole.ADMIN, UserRole.HR_MANAGER),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const { status, rejectionReason, assignedToId } = req.body as {
         status: DsarStatus;
         rejectionReason?: string;
@@ -144,8 +144,8 @@ dsarRoutes.patch(
       await logAuditEvent({
         actorId: user.userId,
         actorName: user.email,
-        action: 'DSAR' as never,
-        entity: 'DATA_SUBJECT_RIGHTS' as never,
+        action: 'DSAR',
+        entity: 'DATA_SUBJECT_RIGHTS',
         entityId: dsar.id,
         newValue: { status, previousStatus: existing.status },
       });

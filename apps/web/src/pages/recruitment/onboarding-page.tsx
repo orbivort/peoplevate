@@ -127,11 +127,13 @@ export function OnboardingPage() {
           const updatedTasks = r.tasks.map((t) => {
             if (t.id !== taskId) return t;
             const isComplete = t.status === 'Complete';
+            // Typed local: an inline literal would widen to `string`.
+            const updatedStatus: OnboardingTask['status'] = isComplete ? 'Pending' : 'Complete';
             return {
               ...t,
-              status: (isComplete ? 'Pending' : 'Complete') as OnboardingTask['status'],
+              status: updatedStatus,
               completedAt: isComplete ? null : new Date().toISOString(),
-            } as OnboardingTask;
+            };
           });
           const completed = updatedTasks.filter((t) => t.status === 'Complete').length;
           return {

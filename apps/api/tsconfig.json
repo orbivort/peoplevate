@@ -1,19 +1,14 @@
 {
   "extends": "@peoplevate/tsconfig/base.json",
   "compilerOptions": {
+    // The API runs through `tsx` (esbuild) and does not emit: the runtime entry
+    // point is `tsx src/index.ts` (see Dockerfile), so `build` is typecheck-only.
+    // `bundler` resolution matches that runtime resolver and, unlike `nodenext`,
+    // supports the `#prisma` imports map pointing at the generated `.ts` client.
     "module": "ES2022",
-    "useDefineForClassFields": true,
+    "moduleResolution": "bundler",
     "lib": ["ES2024"],
-    // Source lives in src/, the Prisma client in generated/. Compiling both from
-    // the package root keeps `#prisma` imports inside the program's rootDir.
-    "rootDir": ".",
-    "outDir": "./dist",
-    "esModuleInterop": true,
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "allowImportingTsExtensions": false,
-    "noEmit": false
+    "noEmit": true
   },
   "include": ["src/**/*.ts", "generated/**/*.ts"],
   "exclude": [

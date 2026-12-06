@@ -11,18 +11,16 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    // Load the repository-root env file so global-setup can resolve
-    // TEST_DATABASE_URL (falling back to DATABASE_URL) and the test secrets.
-    // Workers still get DATABASE_URL from the per-worker setup (see
-    // src/test/integration/setup.ts), which reads the URL resolved by
-    // global-setup (or INTEGRATION_DATABASE_URL).
-    envFile: '../../.env',
+    // `global-setup` imports `src/config/load-env.ts`, which loads the
+    // repository-root `.env` so the suite can resolve TEST_DATABASE_URL
+    // (falling back to DATABASE_URL) and the test secrets. Workers still get
+    // DATABASE_URL from the per-worker setup (see src/test/integration/setup.ts).
     globalSetup: ['./src/test/integration/global-setup.ts'],
     setupFiles: ['./src/test/integration/setup.ts'],
     include: ['src/test/integration/**/*.integration.test.ts'],
-    // A single local Postgres database is shared across the suite, so files must
-    // not run in parallel workers against the same schema. `fileParallelism:
-    // false` runs them serially; tests also reset the DB between cases.
+    // A single test database is shared across the suite, so files must not run
+    // in parallel workers against the same schema. `fileParallelism: false`
+    // runs them serially; tests also reset the DB between cases.
     fileParallelism: false,
     ...sharedTestOptions,
   },

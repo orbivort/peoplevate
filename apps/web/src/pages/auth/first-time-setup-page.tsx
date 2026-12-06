@@ -57,7 +57,7 @@ export function FirstTimeSetupPage() {
             onSubmit={async (_values, { setSubmitting }) => {
               await new Promise((r) => setTimeout(r, 800));
               setSubmitting(false);
-              navigate('/login');
+              await navigate('/login');
             }}
           >
             {({ isSubmitting, errors, touched, values }) => (

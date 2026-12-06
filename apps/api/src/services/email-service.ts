@@ -130,7 +130,7 @@ export function sendTimesheetStatusEmail(
   employeeName: string,
   periodLabel: string,
   status: 'submitted' | 'approved' | 'rejected',
-  comment?: string | undefined,
+  comment?: string,
 ): Promise<void> {
   const commentHtml = comment ? `<p><strong>Comment:</strong> ${escapeHtml(comment)}</p>` : '';
   const html = `

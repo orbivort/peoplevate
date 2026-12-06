@@ -829,7 +829,7 @@ describe('auth-service', () => {
   describe('deleteUser', () => {
     it('soft-deletes the user and revokes active refresh tokens', async () => {
       mockedUser.findUnique.mockResolvedValue({ ...baseUser } as never);
-      mockedRefreshToken.updateMany.mockResolvedValue({ count: 1 } as never);
+      mockedRefreshToken.updateMany.mockResolvedValue({ count: 1 });
       mockedUser.update.mockResolvedValue({} as never);
       mockedTransaction.mockResolvedValue([]);
 
@@ -886,7 +886,7 @@ describe('auth-service', () => {
       mockedValidatePasswordPolicy.mockReturnValue({ valid: true, errors: [] });
       mockedHashPassword.mockResolvedValue('new-hash');
       mockedUser.update.mockResolvedValue({} as never);
-      mockedRefreshToken.updateMany.mockResolvedValue({ count: 2 } as never);
+      mockedRefreshToken.updateMany.mockResolvedValue({ count: 2 });
       mockedLogAuditEvent.mockResolvedValue(undefined);
 
       await changePassword({
@@ -982,7 +982,7 @@ describe('auth-service', () => {
       mockedValidatePasswordPolicy.mockReturnValue({ valid: true, errors: [] });
       mockedHashPassword.mockResolvedValue('new-hash');
       mockedUser.update.mockResolvedValue({} as never);
-      mockedRefreshToken.updateMany.mockResolvedValue({ count: 3 } as never);
+      mockedRefreshToken.updateMany.mockResolvedValue({ count: 3 });
       mockedLogAuditEvent.mockResolvedValue(undefined);
 
       await changePassword({

@@ -114,7 +114,7 @@ function manyEntries(count: number): unknown[] {
 
 /** Find the entity filter <select> (the one containing the "employees" option). */
 function entitySelect(): HTMLSelectElement {
-  const selects = screen.getAllByTestId('select') as HTMLSelectElement[];
+  const selects = screen.getAllByTestId<HTMLSelectElement>('select');
   const entity = selects.find((s) => Array.from(s.options).some((o) => o.value === 'employees'));
   if (!entity) throw new Error('Entity filter select not found');
   return entity;
@@ -122,7 +122,7 @@ function entitySelect(): HTMLSelectElement {
 
 /** Find the page-size <select> (the one containing the "50" option). */
 function pageSizeSelect(): HTMLSelectElement {
-  const selects = screen.getAllByTestId('select') as HTMLSelectElement[];
+  const selects = screen.getAllByTestId<HTMLSelectElement>('select');
   const size = selects.find((s) => Array.from(s.options).some((o) => o.value === '50'));
   if (!size) throw new Error('Page size select not found');
   return size;

@@ -32,7 +32,7 @@ anomalyRoutes.get('/', async (req: Request, res: Response, next: NextFunction) =
 // PATCH /api/anomalies/:id/dismiss - dismiss an anomaly alert
 anomalyRoutes.patch('/:id/dismiss', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const { dismissalReason } = req.body as { dismissalReason: string };
 
     const alert = await prisma.anomalyAlert.update({
@@ -48,8 +48,8 @@ anomalyRoutes.patch('/:id/dismiss', async (req: Request, res: Response, next: Ne
     await logAuditEvent({
       actorId: user.userId,
       actorName: user.email,
-      action: 'UPDATE' as never,
-      entity: 'ANOMALIES' as never,
+      action: 'UPDATE',
+      entity: 'ANOMALIES',
       entityId: alert.id,
       newValue: { status: 'DISMISSED', reason: dismissalReason },
     });
@@ -63,7 +63,7 @@ anomalyRoutes.patch('/:id/dismiss', async (req: Request, res: Response, next: Ne
 // PATCH /api/anomalies/:id/review - mark as reviewed
 anomalyRoutes.patch('/:id/review', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const alert = await prisma.anomalyAlert.update({
       where: { id: String(req.params.id) },
       data: {

@@ -357,14 +357,14 @@ describe('attendance-service', () => {
 
   describe('deletePolicyGroup', () => {
     it('throws 404 when the group does not exist', async () => {
-      mocked.leavePolicyGroupFindFirst.mockResolvedValue(null as never);
+      mocked.leavePolicyGroupFindFirst.mockResolvedValue(null);
 
       await expectHttpError(deletePolicyGroup('missing'), 404);
     });
 
     it('soft-deletes the group and its entitlements', async () => {
       mocked.leavePolicyGroupFindFirst.mockResolvedValue({ id: 'pg1' } as never);
-      mocked.policyEntitlementUpdateMany.mockResolvedValue({ count: 2 } as never);
+      mocked.policyEntitlementUpdateMany.mockResolvedValue({ count: 2 });
       mocked.leavePolicyGroupUpdate.mockResolvedValue({ id: 'pg1' } as never);
 
       await deletePolicyGroup('pg1');
@@ -452,12 +452,12 @@ describe('attendance-service', () => {
   describe('getDailySummaries', () => {
     beforeEach(() => {
       // Sensible defaults: no holiday, no approved leave.
-      mocked.holidayFindFirst.mockResolvedValue(null as never);
-      mocked.leaveRequestFindFirst.mockResolvedValue(null as never);
+      mocked.holidayFindFirst.mockResolvedValue(null);
+      mocked.leaveRequestFindFirst.mockResolvedValue(null);
     });
 
     it('returns an empty list when an EMPLOYEE has no employee record', async () => {
-      mocked.employeeFindUnique.mockResolvedValue(null as never);
+      mocked.employeeFindUnique.mockResolvedValue(null);
 
       const result = await getDailySummaries({ role: 'EMPLOYEE', userId: 'u1' });
 
@@ -578,7 +578,7 @@ describe('attendance-service', () => {
     });
 
     it('returns an empty list when a MANAGER has no employee record', async () => {
-      mocked.employeeFindUnique.mockResolvedValue(null as never);
+      mocked.employeeFindUnique.mockResolvedValue(null);
 
       const result = await getDailySummaries({ role: 'MANAGER', userId: 'u1' });
 
@@ -941,7 +941,7 @@ describe('attendance-service', () => {
 
     it('creates a clock-in record and stores the ip address', async () => {
       mocked.leaveRequestFindFirst.mockResolvedValue(null);
-      mocked.attendanceRecordFindFirst.mockResolvedValue(null as never);
+      mocked.attendanceRecordFindFirst.mockResolvedValue(null);
       mocked.attendanceRecordCreate.mockResolvedValue({ id: 'rec-1' } as never);
 
       const result = (await clockInOut({
@@ -1017,7 +1017,7 @@ describe('attendance-service', () => {
     it('creates a balance when none exists yet', async () => {
       mocked.leaveTypeFindMany.mockResolvedValue([{ id: 'lt1', accrual_rate: 2 }] as never);
       mocked.employeeFindMany.mockResolvedValue([{ id: 'e1' }] as never);
-      mocked.leaveBalanceFindFirst.mockResolvedValue(null as never);
+      mocked.leaveBalanceFindFirst.mockResolvedValue(null);
       mocked.leaveBalanceCreate.mockResolvedValue({ id: 'lb-new' } as never);
 
       await runLeaveAccrual();

@@ -284,8 +284,9 @@ export function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
 
   const handleLogout = () => {
-    logout();
-    navigate('/login');
+    // Fire-and-forget: navigate immediately, matching the previous behaviour.
+    void logout();
+    void navigate('/login');
   };
 
   if (!user) return null;

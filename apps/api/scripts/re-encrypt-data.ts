@@ -7,7 +7,7 @@
 import '../src/config/load-env.js';
 import { promises as fs } from 'fs';
 import { prisma } from '../src/config/prisma.js';
-import { encrypt, decrypt, encryptWithKeyVersion, KeyStatus } from '../src/crypto-reexport.js';
+import { encrypt, decrypt, encryptWithKeyVersion } from '../src/crypto-reexport.js';
 import { getActiveKeyVersion } from '../src/services/key-management-service.js';
 
 /** Returns a fixed safe marker; never includes raw error content. */

@@ -7,9 +7,12 @@ environment. It is aimed at operators, DevOps engineers, and administrators.
 
 ## Prerequisites
 
+- **Docker Engine 24+** with Docker Compose v2 — runs the database for development and the
+  recommended production stack
 - **Node.js** `^24`
 - **pnpm** `^11` (the repo pins `pnpm@11.21.0` via `packageManager`)
-- **PostgreSQL** (>= 18 recommended)
+- **PostgreSQL** (>= 18) — only for a manual, non-Docker production deployment. Development and the
+  Compose stack run PostgreSQL in the `db` container.
 
 ---
 
@@ -92,6 +95,18 @@ The web app reads the same root `.env`; no separate `.env.local` is needed.
 ---
 
 ## 3. Set Up the Database
+
+### Local development
+
+No locally installed PostgreSQL is needed. `pnpm db:up` starts the `peoplevate-db` container
+defined in [`docker-compose.db.yml`](../docker-compose.db.yml) on `127.0.0.1:5432`, using the
+`POSTGRES_*` credentials from `.env`; `pnpm dev` starts it automatically. Data persists in the
+`peoplevate-db-data` volume across restarts, and `pnpm db:reset` recreates the database from
+scratch.
+
+### Manual / production database
+
+Point `DATABASE_URL` at your PostgreSQL instance, then apply the schema:
 
 ```bash
 # Generate the Prisma client from the schema
@@ -262,10 +277,10 @@ docker compose up -d --build
 
 This starts three services on an isolated bridge network:
 
-| Service    | Image base                              | Purpose                                 |
-| ---------- | --------------------------------------- | --------------------------------------- |
-| `db`       | `postgres:18-alpine`                    | Persistent PostgreSQL data store        |
-| `backend`  | `node:24.19.0-alpine`                   | Express 5 + Prisma 7 REST API           |
+| Service    | Image base                                | Purpose                                 |
+| ---------- | ----------------------------------------- | --------------------------------------- |
+| `db`       | `postgres:18-alpine`                      | Persistent PostgreSQL data store        |
+| `backend`  | `node:24.19.0-alpine`                     | Express 5 + Prisma 7 REST API           |
 | `frontend` | `nginxinc/nginx-unprivileged:1.29-alpine` | Serves the React SPA and proxies `/api` |
 
 The app is then reachable at `http://<server-host>` (port `${APP_PORT}`, default `80`).

@@ -6,7 +6,10 @@ import { InvalidTransitionError } from '../utils/state-machine.js';
 import { logger } from '../config/logger.js';
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
-  logger.error(err.message, { stack: err.stack });
+  // Express types the error as `any`; narrow once so the rest of the handler
+  // is type-safe.
+  const error = err as Error & { status?: number };
+  logger.error(error.message, { stack: error.stack });
 
   if (err instanceof ZodError) {
     return res.status(400).json({
@@ -19,7 +22,7 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return res.status(400).json({ error: err.message });
   }
 
-  if (err.name === 'UnauthorizedError') {
+  if (error.name === 'UnauthorizedError') {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
@@ -39,8 +42,8 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     });
   }
 
-  const status = (err as { status?: number }).status || 500;
-  const message = status === 500 ? 'Internal server error' : err.message || 'An error occurred';
+  const status = error.status ?? 500;
+  const message = status === 500 ? 'Internal server error' : error.message || 'An error occurred';
 
   return res.status(status).json({ error: message });
 };

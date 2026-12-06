@@ -9,12 +9,7 @@ vi.mock('../config/prisma.js', () => ({
 }));
 
 const authState = vi.hoisted(() => ({
-  user: { userId: 'u-1', email: 'admin@example.com', role: 'ADMIN', employeeId: 'emp-1' } as {
-    userId: string;
-    email: string;
-    role: string;
-    employeeId?: string | null;
-  },
+  user: { userId: 'u-1', email: 'admin@example.com', role: 'ADMIN', employeeId: 'emp-1' },
 }));
 
 vi.mock('../middleware/auth.js', () => ({
@@ -182,7 +177,7 @@ describe('data-subject-rights-routes', () => {
     it('erases data when called by ADMIN', async () => {
       setAuth({ userId: 'u-1', role: 'ADMIN' });
       const eraseResult = { erased: true, retainedRecords: [], filesDeleted: 0 };
-      mocked.eraseSubjectData.mockResolvedValue(eraseResult as never);
+      mocked.eraseSubjectData.mockResolvedValue(eraseResult);
 
       const res = await request(buildApp()).post('/api/data-subject-rights/erasure/u-5');
 
@@ -197,7 +192,7 @@ describe('data-subject-rights-routes', () => {
         erased: true,
         retainedRecords: ['x'],
         filesDeleted: 2,
-      } as never);
+      });
 
       const res = await request(buildApp()).post('/api/data-subject-rights/erasure/u-5');
 
@@ -251,7 +246,7 @@ describe('data-subject-rights-routes', () => {
       mocked.exportSubjectData.mockResolvedValue({
         data: sampleSubjectData,
         format: 'json',
-      } as never);
+      });
 
       const res = await request(buildApp()).get('/api/data-subject-rights/export/u-7');
 
@@ -271,7 +266,7 @@ describe('data-subject-rights-routes', () => {
       setAuth({ userId: 'u-1', role: 'ADMIN' });
       mocked.resolveSubjectUserId.mockResolvedValue('u-7');
       const csvRows = [{ module: 'all', field: 'email', value: 'x@example.com' }];
-      mocked.exportSubjectData.mockResolvedValue({ data: csvRows, format: 'csv' } as never);
+      mocked.exportSubjectData.mockResolvedValue({ data: csvRows, format: 'csv' });
 
       const res = await request(buildApp()).get('/api/data-subject-rights/export/u-7?format=csv');
 
@@ -294,7 +289,7 @@ describe('data-subject-rights-routes', () => {
       mocked.exportSubjectData.mockResolvedValue({
         data: sampleSubjectData,
         format: 'json',
-      } as never);
+      });
 
       const res = await request(buildApp()).get('/api/data-subject-rights/export/u-9');
 
@@ -338,7 +333,7 @@ describe('data-subject-rights-routes', () => {
       mocked.exportSubjectData.mockResolvedValue({
         data: sampleSubjectData,
         format: 'xml',
-      } as never);
+      });
 
       const res = await request(buildApp()).get('/api/data-subject-rights/export/u-7?format=xml');
 
@@ -359,7 +354,7 @@ describe('data-subject-rights-routes', () => {
       mocked.exportSubjectData.mockResolvedValue({
         data: sampleSubjectData,
         format: 'json',
-      } as never);
+      });
 
       const res = await request(buildApp()).get('/api/data-subject-rights/export/u-7');
 

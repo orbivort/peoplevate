@@ -13,7 +13,7 @@ recruitmentRoutes.use(authenticate);
 
 recruitmentRoutes.get('/requisitions', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const requisitions = await recruitment.listRequisitions({
       role: user.role,
       userId: user.userId,
@@ -40,7 +40,7 @@ recruitmentRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = createRequisitionSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const result = await recruitment.createRequisition({ ...data, createdBy: user.userId });
       res.status(201).json(result);
     } catch (err) {
@@ -103,7 +103,7 @@ recruitmentRoutes.get(
   requireHRorManager,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const candidates = await recruitment.listCandidates({
         requisitionId:
           typeof req.query.requisitionId === 'string' ? req.query.requisitionId : undefined,
@@ -133,7 +133,7 @@ recruitmentRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = createCandidateSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const result = await recruitment.createCandidate({
         ...data,
         source: data.source ?? CandidateSource.DIRECT,
@@ -159,7 +159,7 @@ recruitmentRoutes.patch(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = updateStageSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(
         await recruitment.updateCandidateStage({
           id: String(req.params.id),
@@ -203,7 +203,7 @@ recruitmentRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = createInterviewSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const result = await recruitment.createInterview({
         candidateId: String(req.params.id),
         ...data,
@@ -222,7 +222,7 @@ recruitmentRoutes.delete(
   requireHRorManager,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const result = await recruitment.deleteInterview({
         candidateId: String(req.params.id),
         interviewId: String(req.params.interviewId),
@@ -243,7 +243,7 @@ recruitmentRoutes.patch(
     try {
       const schema = z.object({ status: z.enum(['SCHEDULED', 'COMPLETED', 'CANCELLED']) });
       const { status } = schema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const result = await recruitment.updateInterviewStatus({
         candidateId: String(req.params.id),
         interviewId: String(req.params.interviewId),
@@ -273,7 +273,7 @@ recruitmentRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = createOfferSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const result = await recruitment.createOffer({
         candidateId: String(req.params.id),
         ...data,
@@ -293,7 +293,7 @@ recruitmentRoutes.get(
   requireHR,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const offers = await recruitment.listOffers({
         role: user.role,
         userId: user.userId,
@@ -312,7 +312,7 @@ recruitmentRoutes.post(
   requireHR,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(await recruitment.sendOffer(String(req.params.id), user.userId, user.email));
     } catch (err) {
       next(err);
@@ -337,7 +337,7 @@ recruitmentRoutes.delete(
   requireHR,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(await recruitment.deleteOffer(String(req.params.id), user.userId, user.email));
     } catch (err) {
       next(err);
@@ -360,7 +360,7 @@ recruitmentRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = convertSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const result = await recruitment.convertCandidateToEmployee({
         candidateId: String(req.params.id),
         ...data,
@@ -380,7 +380,7 @@ recruitmentRoutes.get(
   '/employees/:id/onboarding',
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json({
         tasks: await recruitment.listOnboardingTasks(String(req.params.id), user.userId, user.role),
       });
@@ -401,7 +401,7 @@ recruitmentRoutes.patch(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = updateTaskSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(
         await recruitment.updateOnboardingTask({
           id: String(req.params.id),

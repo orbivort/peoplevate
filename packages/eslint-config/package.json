@@ -16,7 +16,7 @@
     ".": "./index.js"
   },
   "dependencies": {
-    "eslint-import-resolver-typescript": "catalog:",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-boundaries": "catalog:"
   },
   "peerDependencies": {
@@ -29,6 +29,8 @@
     "node": "^24.19.0"
   },
   "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "clean": "rimraf dist build out coverage",
     "clean:all": "rimraf --verbose dist build out coverage node_modules"
   }

@@ -19,11 +19,11 @@ function buildRes(): Response & { statusCode?: number; body?: unknown } {
   res.status = vi.fn((code: number) => {
     res.statusCode = code;
     return res;
-  }) as unknown as Response['status'];
+  });
   res.json = vi.fn((payload: unknown) => {
     res.body = payload;
     return res;
-  }) as unknown as Response['json'];
+  });
   return res;
 }
 
@@ -60,7 +60,7 @@ describe('authenticate middleware', () => {
   });
 
   it('rejects an invalid or expired token', async () => {
-    mockedVerifyJwt.mockReturnValue(null as never);
+    mockedVerifyJwt.mockReturnValue(null);
     const res = buildRes();
 
     await authenticate(buildReq('Bearer bad-token'), res, next);
@@ -73,7 +73,7 @@ describe('authenticate middleware', () => {
 
   it('rejects when the user no longer exists', async () => {
     mockedVerifyJwt.mockReturnValue({ userId: 'u1' } as never);
-    mockedFindUnique.mockResolvedValue(null as never);
+    mockedFindUnique.mockResolvedValue(null);
     const res = buildRes();
 
     await authenticate(buildReq('Bearer good-token'), res, next);

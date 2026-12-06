@@ -40,7 +40,7 @@ const taskBodySchema = z.object({
 
 projectRoutes.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const query = listQuerySchema.parse(req.query);
     // includeInactive is reserved for HR_MANAGER/ADMIN.
     if (query.includeInactive && user.role !== 'HR_MANAGER' && user.role !== 'ADMIN') {
@@ -72,7 +72,7 @@ projectRoutes.get(
 projectRoutes.post('/', requireHR, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = projectBodySchema.parse(req.body);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     res
       .status(201)
       .json(await projects.createProject({ ...data, actorId: user.userId, actorName: user.email }));
@@ -84,7 +84,7 @@ projectRoutes.post('/', requireHR, async (req: Request, res: Response, next: Nex
 projectRoutes.patch('/:id', requireHR, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = projectBodySchema.partial().parse(req.body);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     res.json(
       await projects.updateProject({
         projectId: String(req.params.id),
@@ -100,7 +100,7 @@ projectRoutes.patch('/:id', requireHR, async (req: Request, res: Response, next:
 
 projectRoutes.delete('/:id', requireHR, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     res.json(
       await projects.deleteProject({
         projectId: String(req.params.id),
@@ -117,7 +117,7 @@ projectRoutes.delete('/:id', requireHR, async (req: Request, res: Response, next
 
 projectRoutes.get('/:id/tasks', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const query = listQuerySchema.parse(req.query);
     // includeInactive is reserved for HR_MANAGER/ADMIN (mirrors GET /).
     if (query.includeInactive && user.role !== 'HR_MANAGER' && user.role !== 'ADMIN') {
@@ -143,7 +143,7 @@ projectRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = taskBodySchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.status(201).json(
         await projects.createTask({
           projectId: String(req.params.id),
@@ -164,7 +164,7 @@ projectRoutes.patch(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = taskBodySchema.partial().parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(
         await projects.updateTask({
           taskId: String(req.params.taskId),
@@ -185,7 +185,7 @@ projectRoutes.delete(
   requireHR,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(
         await projects.deleteTask({
           taskId: String(req.params.taskId),

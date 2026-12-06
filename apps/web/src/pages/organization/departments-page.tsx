@@ -45,7 +45,8 @@ import { cn } from '@/lib/utils';
 interface DeptFormValues {
   name: string;
   description: string;
-  parentId: string | 'none';
+  /** `'none'` is the sentinel for "no parent department". */
+  parentId: string;
 }
 
 export function DepartmentsPage() {
@@ -403,7 +404,7 @@ export function DepartmentsPage() {
               <Label>Parent department</Label>
               <Select
                 value={form.parentId}
-                onValueChange={(v) => setForm((f) => ({ ...f, parentId: v as string | 'none' }))}
+                onValueChange={(v) => setForm((f) => ({ ...f, parentId: v }))}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="None (root department)" />

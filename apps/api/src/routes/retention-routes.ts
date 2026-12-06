@@ -64,7 +64,7 @@ retentionRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { dryRun } = req.query as { dryRun?: string };
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
 
       if (dryRun === 'true') {
         const candidates = await dryRunPurge();
@@ -90,7 +90,7 @@ retentionRoutes.post(
         entityId: string;
         reason: string;
       };
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const hold = await placeLegalHold({
         entityType,
         entityId,
@@ -111,7 +111,7 @@ retentionRoutes.delete(
   requireRoles(UserRole.ADMIN),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const hold = await releaseLegalHold(String(req.params.id), user.userId, user.email);
       res.json({ hold });
     } catch (err) {

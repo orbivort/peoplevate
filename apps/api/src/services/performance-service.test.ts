@@ -180,7 +180,7 @@ describe('performance-service', () => {
       mocked.evaluationCycleCreate.mockResolvedValue({ id: 'c1' } as never);
       mocked.performanceReviewCreate.mockResolvedValue({} as never);
 
-      const result = (await autoCreateProbationCycles()) as { created: number };
+      const result = await autoCreateProbationCycles();
 
       expect(result.created).toBe(1);
       expect(mocked.evaluationCycleCreate).toHaveBeenCalledWith({
@@ -201,7 +201,7 @@ describe('performance-service', () => {
       ] as never);
       mocked.performanceReviewFindFirst.mockResolvedValue({ id: 'existing' } as never);
 
-      const result = (await autoCreateProbationCycles()) as { created: number };
+      const result = await autoCreateProbationCycles();
       expect(result.created).toBe(0);
       expect(mocked.evaluationCycleCreate).not.toHaveBeenCalled();
     });
@@ -211,7 +211,7 @@ describe('performance-service', () => {
         { id: 'emp-1', first_name: 'J', last_name: 'D', email: 'j@example.com', hire_date: null },
       ] as never);
 
-      const result = (await autoCreateProbationCycles()) as { created: number };
+      const result = await autoCreateProbationCycles();
       expect(result.created).toBe(0);
       expect(mocked.performanceReviewFindFirst).not.toHaveBeenCalled();
     });
@@ -228,7 +228,7 @@ describe('performance-service', () => {
         },
       ] as never);
 
-      const result = (await autoCreateProbationCycles()) as { created: number };
+      const result = await autoCreateProbationCycles();
       expect(result.created).toBe(0);
       expect(mocked.performanceReviewFindFirst).not.toHaveBeenCalled();
     });
@@ -616,7 +616,7 @@ describe('performance-service', () => {
   describe('getMyReviews', () => {
     it('returns an empty list when the user has no employee record', async () => {
       mocked.employeeFindUnique.mockResolvedValue(null);
-      const result = (await getMyReviews({ role: 'EMPLOYEE', userId: 'u-1' })) as unknown[];
+      const result = await getMyReviews({ role: 'EMPLOYEE', userId: 'u-1' });
       expect(result).toEqual([]);
       expect(mocked.performanceReviewFindMany).not.toHaveBeenCalled();
     });

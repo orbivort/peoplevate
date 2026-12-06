@@ -281,7 +281,7 @@ export function CandidatesPage() {
     setError(null);
     setMovingCandidateId(candidate.id);
     try {
-      await recruitmentRepo.updateCandidateStage(candidate.id, stageToBackend[nextStage]!);
+      await recruitmentRepo.updateCandidateStage(candidate.id, stageToBackend[nextStage]);
       setCandidates((prev) =>
         prev.map((c) =>
           c.id === candidate.id
@@ -320,7 +320,7 @@ export function CandidatesPage() {
                 stageHistory: [
                   ...c.stageHistory,
                   {
-                    stage: 'Rejected' as CandidateStage,
+                    stage: 'Rejected',
                     at: new Date().toISOString(),
                     by: employee ? `${employee.firstName} ${employee.lastName}` : 'System',
                   },
@@ -379,7 +379,7 @@ export function CandidatesPage() {
 
   const finishConvert = () => {
     if (convertedEmployeeId) {
-      navigate(`/app/employees/${convertedEmployeeId}`);
+      void navigate(`/app/employees/${convertedEmployeeId}`);
     } else {
       setConvertDialogFor(null);
     }

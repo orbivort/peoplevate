@@ -253,9 +253,9 @@ describe('AccountSettingsPage', () => {
 
   it('clears password fields after a successful change', async () => {
     renderSettings();
-    const current = screen.getByPlaceholderText('Enter your current password') as HTMLInputElement;
-    const next = screen.getByPlaceholderText('Enter your new password') as HTMLInputElement;
-    const confirm = screen.getByPlaceholderText('Re-enter your new password') as HTMLInputElement;
+    const current = screen.getByPlaceholderText<HTMLInputElement>('Enter your current password');
+    const next = screen.getByPlaceholderText<HTMLInputElement>('Enter your new password');
+    const confirm = screen.getByPlaceholderText<HTMLInputElement>('Re-enter your new password');
 
     fillPasswordForm('OldPass123!', 'NewPass456@', 'NewPass456@');
     clickChangePasswordButton();
@@ -323,7 +323,7 @@ describe('AccountSettingsPage', () => {
     renderSettings({
       employee: { ...mockEmployee, avatarUrl: 'http://img/avatar.png' },
     });
-    const img = screen.getByAltText('Jane Doe') as HTMLImageElement;
+    const img = screen.getByAltText<HTMLImageElement>('Jane Doe');
     expect(img).toBeInTheDocument();
     expect(img.src).toContain('http://img/avatar.png');
   });

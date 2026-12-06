@@ -76,9 +76,9 @@ describe('retention-service', () => {
     it('creates a new policy when none exists', async () => {
       m.policyUpsert.mockResolvedValue({ id: 'rp' } as never);
       await upsertPolicy({
-        dataCategory: 'AUDIT_LOGS' as never,
+        dataCategory: 'AUDIT_LOGS',
         retentionYears: 5,
-        action: 'HARD_DELETE' as never,
+        action: 'HARD_DELETE',
       });
       expect(m.policyUpsert).toHaveBeenCalledWith({
         where: { data_category: 'AUDIT_LOGS' },
@@ -209,7 +209,7 @@ describe('retention-service', () => {
 
   describe('purgeOldIpAddresses', () => {
     it('nulls out old IP addresses and audits the change', async () => {
-      m.attendanceUpdateMany.mockResolvedValue({ count: 5 } as never);
+      m.attendanceUpdateMany.mockResolvedValue({ count: 5 });
       const result = await purgeOldIpAddresses();
       expect(result).toBe(5);
       expect(m.logAuditEvent).toHaveBeenCalledWith(
@@ -221,7 +221,7 @@ describe('retention-service', () => {
     });
 
     it('does not audit when nothing was purged', async () => {
-      m.attendanceUpdateMany.mockResolvedValue({ count: 0 } as never);
+      m.attendanceUpdateMany.mockResolvedValue({ count: 0 });
       await purgeOldIpAddresses();
       expect(m.logAuditEvent).not.toHaveBeenCalled();
     });

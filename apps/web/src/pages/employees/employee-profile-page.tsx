@@ -110,7 +110,9 @@ export function EmployeeProfilePage() {
         // Leave the list empty if the backend is unavailable.
       }
     };
-    queueMicrotask(() => load());
+    queueMicrotask(() => {
+      void load();
+    });
     return () => {
       cancelled = true;
     };

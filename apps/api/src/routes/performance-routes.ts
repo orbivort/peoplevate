@@ -13,7 +13,7 @@ performanceRoutes.use(authenticate);
 
 performanceRoutes.get('/cycles', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const cycles = await performance.listEvaluationCycles({
       status: typeof req.query.status === 'string' ? req.query.status : undefined,
       role: user.role,
@@ -91,7 +91,7 @@ performanceRoutes.post(
 
 performanceRoutes.get('/reviews', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     res.json({ reviews: await performance.getMyReviews({ role: user.role, userId: user.userId }) });
   } catch (err) {
     next(err);
@@ -107,7 +107,7 @@ performanceRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = selfEvalSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(
         await performance.submitSelfEvaluation({
           reviewId: String(req.params.id),
@@ -132,7 +132,7 @@ performanceRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = managerEvalSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(
         await performance.submitManagerEvaluation({
           reviewId: String(req.params.id),
@@ -159,7 +159,7 @@ performanceRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = finalizeSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(
         await performance.finalizeReview({
           reviewId: String(req.params.id),
@@ -183,7 +183,7 @@ performanceRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = rebuttalSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(
         await performance.addRebuttal({
           reviewId: String(req.params.id),

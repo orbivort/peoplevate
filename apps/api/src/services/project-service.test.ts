@@ -143,7 +143,7 @@ describe('project-service', () => {
 
   describe('createProject', () => {
     it('creates a project with mapped fields', async () => {
-      mocked.projectFindFirst.mockResolvedValue(null as never);
+      mocked.projectFindFirst.mockResolvedValue(null);
       mocked.projectCreate.mockResolvedValue(projectRow() as never);
 
       const project = await createProject({
@@ -186,7 +186,7 @@ describe('project-service', () => {
     });
 
     it('maps a P2002 unique violation from the DB to a 409', async () => {
-      mocked.projectFindFirst.mockResolvedValue(null as never);
+      mocked.projectFindFirst.mockResolvedValue(null);
       mocked.projectCreate.mockRejectedValue(
         Object.assign(new Error('Unique constraint failed'), { code: 'P2002' }),
       );
@@ -250,7 +250,7 @@ describe('project-service', () => {
     });
 
     it('throws 404 when the project does not exist', async () => {
-      mocked.projectFindFirst.mockResolvedValue(null as never);
+      mocked.projectFindFirst.mockResolvedValue(null);
 
       await expectHttpError(
         updateProject({ projectId: 'proj-x', name: 'X', actorId: 'u', actorName: 'n' }),
@@ -290,7 +290,7 @@ describe('project-service', () => {
 
   describe('deleteProject', () => {
     it('throws 404 when the project does not exist', async () => {
-      mocked.projectFindFirst.mockResolvedValue(null as never);
+      mocked.projectFindFirst.mockResolvedValue(null);
 
       await expectHttpError(
         deleteProject({ projectId: 'proj-x', actorId: 'u', actorName: 'n' }),
@@ -300,7 +300,7 @@ describe('project-service', () => {
 
     it('is blocked with 409 while entries reference the project or its tasks', async () => {
       mocked.projectFindFirst.mockResolvedValue({ id: 'proj-1' } as never);
-      mocked.entryCount.mockResolvedValue(3 as never);
+      mocked.entryCount.mockResolvedValue(3);
 
       await expectHttpError(
         deleteProject({ projectId: 'proj-1', actorId: 'u', actorName: 'n' }),
@@ -313,8 +313,8 @@ describe('project-service', () => {
 
     it('checks entries referencing the project directly or via its tasks', async () => {
       mocked.projectFindFirst.mockResolvedValue({ id: 'proj-1' } as never);
-      mocked.entryCount.mockResolvedValue(0 as never);
-      mocked.taskUpdateMany.mockResolvedValue({ count: 2 } as never);
+      mocked.entryCount.mockResolvedValue(0);
+      mocked.taskUpdateMany.mockResolvedValue({ count: 2 });
       mocked.projectUpdate.mockResolvedValue(projectRow() as never);
 
       await deleteProject({ projectId: 'proj-1', actorId: 'u', actorName: 'n' });
@@ -329,8 +329,8 @@ describe('project-service', () => {
 
     it('soft-deletes the project and its tasks, setting updated_at manually', async () => {
       mocked.projectFindFirst.mockResolvedValue({ id: 'proj-1' } as never);
-      mocked.entryCount.mockResolvedValue(0 as never);
-      mocked.taskUpdateMany.mockResolvedValue({ count: 2 } as never);
+      mocked.entryCount.mockResolvedValue(0);
+      mocked.taskUpdateMany.mockResolvedValue({ count: 2 });
       mocked.projectUpdate.mockResolvedValue(projectRow() as never);
 
       await deleteProject({ projectId: 'proj-1', actorId: 'u', actorName: 'n' });
@@ -371,7 +371,7 @@ describe('project-service', () => {
   describe('createTask', () => {
     it('creates a task within a project', async () => {
       mocked.projectFindFirst.mockResolvedValue({ id: 'proj-1' } as never);
-      mocked.taskFindFirst.mockResolvedValue(null as never);
+      mocked.taskFindFirst.mockResolvedValue(null);
       mocked.taskCreate.mockResolvedValue(taskRow() as never);
 
       const task = await createTask({
@@ -388,7 +388,7 @@ describe('project-service', () => {
     });
 
     it('throws 404 when the project does not exist', async () => {
-      mocked.projectFindFirst.mockResolvedValue(null as never);
+      mocked.projectFindFirst.mockResolvedValue(null);
 
       await expectHttpError(
         createTask({ projectId: 'proj-x', name: 'T', actorId: 'u', actorName: 'n' }),
@@ -424,7 +424,7 @@ describe('project-service', () => {
     it('renames and toggles activation', async () => {
       mocked.taskFindFirst
         .mockResolvedValueOnce(taskRow() as never) // load
-        .mockResolvedValue(null as never); // clash check finds nothing
+        .mockResolvedValue(null); // clash check finds nothing
       mocked.taskUpdate.mockResolvedValue(taskRow({ name: 'Dev', is_active: false }) as never);
 
       const task = await updateTask({
@@ -443,7 +443,7 @@ describe('project-service', () => {
     });
 
     it('throws 404 when the task does not exist', async () => {
-      mocked.taskFindFirst.mockResolvedValue(null as never);
+      mocked.taskFindFirst.mockResolvedValue(null);
 
       await expectHttpError(
         updateTask({ taskId: 'task-x', name: 'X', actorId: 'u', actorName: 'n' }),
@@ -466,14 +466,14 @@ describe('project-service', () => {
 
   describe('deleteTask', () => {
     it('throws 404 when the task does not exist', async () => {
-      mocked.taskFindFirst.mockResolvedValue(null as never);
+      mocked.taskFindFirst.mockResolvedValue(null);
 
       await expectHttpError(deleteTask({ taskId: 'task-x', actorId: 'u', actorName: 'n' }), 404);
     });
 
     it('is blocked with 409 while entries reference the task', async () => {
       mocked.taskFindFirst.mockResolvedValue({ id: 'task-1' } as never);
-      mocked.entryCount.mockResolvedValue(5 as never);
+      mocked.entryCount.mockResolvedValue(5);
 
       await expectHttpError(
         deleteTask({ taskId: 'task-1', actorId: 'u', actorName: 'n' }),
@@ -485,7 +485,7 @@ describe('project-service', () => {
 
     it('soft-deletes the task when unreferenced', async () => {
       mocked.taskFindFirst.mockResolvedValue({ id: 'task-1' } as never);
-      mocked.entryCount.mockResolvedValue(0 as never);
+      mocked.entryCount.mockResolvedValue(0);
       mocked.taskUpdate.mockResolvedValue(taskRow() as never);
 
       await deleteTask({ taskId: 'task-1', actorId: 'u', actorName: 'n' });

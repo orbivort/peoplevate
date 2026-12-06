@@ -206,14 +206,14 @@ describe('timesheet-service', () => {
     it('creates an entry and returns the owning timesheet detail', async () => {
       mocked.projectFindFirst.mockResolvedValue({ id: 'proj-1' } as never);
       mocked.timesheetFindFirst
-        .mockResolvedValueOnce(null as never) // get-or-create lookup
+        .mockResolvedValueOnce(null) // get-or-create lookup
         .mockResolvedValueOnce(detailFixture({ entries: [] }) as never); // detail fetch
       mocked.timesheetCreate.mockResolvedValue({
         id: 'ts-1',
         status: TimesheetStatus.DRAFT,
       } as never);
       mocked.entryAggregate.mockResolvedValue({ _sum: { hours: null } } as never);
-      mocked.entryFindFirst.mockResolvedValue(null as never);
+      mocked.entryFindFirst.mockResolvedValue(null);
       mocked.entryCreate.mockResolvedValue(entryRow() as never);
 
       const result = await createTimesheetEntry({
@@ -272,7 +272,7 @@ describe('timesheet-service', () => {
           }) as never,
         );
       mocked.entryAggregate.mockResolvedValue({ _sum: { hours: null } } as never);
-      mocked.entryFindFirst.mockResolvedValue(null as never);
+      mocked.entryFindFirst.mockResolvedValue(null);
       mocked.entryCreate.mockResolvedValue(entryRow() as never);
 
       const result = await createTimesheetEntry({
@@ -352,7 +352,7 @@ describe('timesheet-service', () => {
         .mockResolvedValueOnce({ id: 'ts-1', status: TimesheetStatus.DRAFT } as never)
         .mockResolvedValueOnce(detailFixture() as never);
       mocked.entryAggregate.mockResolvedValue({ _sum: { hours: null } } as never);
-      mocked.entryFindFirst.mockResolvedValue(null as never);
+      mocked.entryFindFirst.mockResolvedValue(null);
       mocked.entryCreate.mockResolvedValue(entryRow() as never);
 
       await createTimesheetEntry({
@@ -401,14 +401,14 @@ describe('timesheet-service', () => {
     it('accepts a date in the previous week and files it in that week', async () => {
       mocked.projectFindFirst.mockResolvedValue({ id: 'proj-1' } as never);
       mocked.timesheetFindFirst
-        .mockResolvedValueOnce(null as never) // get-or-create for previous week
+        .mockResolvedValueOnce(null) // get-or-create for previous week
         .mockResolvedValueOnce(detailFixture({ entries: [] }) as never);
       mocked.timesheetCreate.mockResolvedValue({
         id: 'ts-prev',
         status: TimesheetStatus.DRAFT,
       } as never);
       mocked.entryAggregate.mockResolvedValue({ _sum: { hours: null } } as never);
-      mocked.entryFindFirst.mockResolvedValue(null as never);
+      mocked.entryFindFirst.mockResolvedValue(null);
       mocked.entryCreate.mockResolvedValue(entryRow() as never);
 
       await createTimesheetEntry({
@@ -430,7 +430,7 @@ describe('timesheet-service', () => {
     });
 
     it('rejects an inactive or missing project', async () => {
-      mocked.projectFindFirst.mockResolvedValue(null as never);
+      mocked.projectFindFirst.mockResolvedValue(null);
 
       await expectHttpError(
         createTimesheetEntry({
@@ -448,7 +448,7 @@ describe('timesheet-service', () => {
 
     it('rejects a task that does not belong to the project', async () => {
       mocked.projectFindFirst.mockResolvedValue({ id: 'proj-1' } as never);
-      mocked.taskFindFirst.mockResolvedValue(null as never);
+      mocked.taskFindFirst.mockResolvedValue(null);
 
       await expectHttpError(
         createTimesheetEntry({
@@ -556,7 +556,7 @@ describe('timesheet-service', () => {
 
   describe('updateTimesheetEntry', () => {
     it('throws 404 when the entry does not exist', async () => {
-      mocked.entryFindFirst.mockResolvedValue(null as never);
+      mocked.entryFindFirst.mockResolvedValue(null);
 
       await expectHttpError(
         updateTimesheetEntry({
@@ -616,7 +616,7 @@ describe('timesheet-service', () => {
     it('updates fields and re-validates the day total excluding this entry', async () => {
       mocked.entryFindFirst
         .mockResolvedValueOnce(ownedEntry() as never) // load
-        .mockResolvedValueOnce(null as never); // overlap check
+        .mockResolvedValueOnce(null); // overlap check
       mocked.entryAggregate.mockResolvedValue({ _sum: { hours: 20 } } as never);
       mocked.entryUpdate.mockResolvedValue(entryRow() as never);
       mocked.timesheetFindFirst.mockResolvedValueOnce(detailFixture() as never);
@@ -666,7 +666,7 @@ describe('timesheet-service', () => {
 
     it('re-validates the project/task when the project changes', async () => {
       mocked.entryFindFirst.mockResolvedValueOnce(ownedEntry() as never);
-      mocked.projectFindFirst.mockResolvedValue(null as never);
+      mocked.projectFindFirst.mockResolvedValue(null);
 
       await expectHttpError(
         updateTimesheetEntry({
@@ -684,9 +684,9 @@ describe('timesheet-service', () => {
     it('moves the entry to another week timesheet when entryDate changes week', async () => {
       mocked.entryFindFirst
         .mockResolvedValueOnce(ownedEntry() as never) // load
-        .mockResolvedValueOnce(null as never); // overlap check
+        .mockResolvedValueOnce(null); // overlap check
       mocked.timesheetFindFirst
-        .mockResolvedValueOnce(null as never) // get-or-create for the new week
+        .mockResolvedValueOnce(null) // get-or-create for the new week
         .mockResolvedValueOnce(detailFixture({ id: 'ts-prev', entries: [] }) as never);
       mocked.timesheetCreate.mockResolvedValue({
         id: 'ts-prev',
@@ -768,7 +768,7 @@ describe('timesheet-service', () => {
   describe('getCurrentTimesheet', () => {
     it('get-or-creates the current week DRAFT timesheet', async () => {
       mocked.timesheetFindFirst
-        .mockResolvedValueOnce(null as never)
+        .mockResolvedValueOnce(null)
         .mockResolvedValueOnce(detailFixture({ entries: [] }) as never);
       mocked.timesheetCreate.mockResolvedValue({
         id: 'ts-1',
@@ -808,7 +808,7 @@ describe('timesheet-service', () => {
 
   describe('listTimesheets', () => {
     it('maps rows with computed totals from a grouped aggregation', async () => {
-      mocked.timesheetCount.mockResolvedValue(1 as never);
+      mocked.timesheetCount.mockResolvedValue(1);
       mocked.timesheetFindMany.mockResolvedValue([
         {
           id: 'ts-1',
@@ -838,7 +838,7 @@ describe('timesheet-service', () => {
     });
 
     it('filters by status and period week', async () => {
-      mocked.timesheetCount.mockResolvedValue(0 as never);
+      mocked.timesheetCount.mockResolvedValue(0);
       mocked.timesheetFindMany.mockResolvedValue([] as never);
 
       await listTimesheets({
@@ -874,7 +874,7 @@ describe('timesheet-service', () => {
     });
 
     it('throws 404 when the timesheet does not exist', async () => {
-      mocked.timesheetFindFirst.mockResolvedValueOnce(null as never);
+      mocked.timesheetFindFirst.mockResolvedValueOnce(null);
 
       await expectHttpError(
         getTimesheetById({ timesheetId: 'ts-x', requestingUser: { userId: 'u', role: 'ADMIN' } }),
@@ -944,7 +944,7 @@ describe('timesheet-service', () => {
     };
 
     it('throws 404 when the timesheet is missing', async () => {
-      mocked.timesheetFindFirst.mockResolvedValueOnce(null as never);
+      mocked.timesheetFindFirst.mockResolvedValueOnce(null);
 
       await expectHttpError(
         submitTimesheet({ timesheetId: 'ts-x', employeeId: EMP, actorId: 'u', actorName: 'n' }),
@@ -1151,7 +1151,7 @@ describe('timesheet-service', () => {
     });
 
     it('returns an empty list for a MANAGER without an employee record', async () => {
-      mocked.employeeFindUnique.mockResolvedValue(null as never);
+      mocked.employeeFindUnique.mockResolvedValue(null);
 
       const result = await listPendingTimesheets({ role: 'MANAGER', userId: 'user-x' });
 

@@ -73,7 +73,7 @@ userRoutes.get('/', async (req: Request, res: Response, next: NextFunction) => {
 userRoutes.post('/invite', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { email, role, employeeId } = inviteSchema.parse(req.body);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     await withAuditContext(prisma, user.userId, user.email, async () => {
       await authService.inviteUser({
         email,
@@ -92,7 +92,7 @@ userRoutes.post('/invite', async (req: Request, res: Response, next: NextFunctio
 userRoutes.patch('/:id/role', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { role } = roleChangeSchema.parse(req.body);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     await withAuditContext(prisma, user.userId, user.email, async () => {
       await authService.changeUserRole({
         userId: String(req.params.id),
@@ -109,7 +109,7 @@ userRoutes.patch('/:id/role', async (req: Request, res: Response, next: NextFunc
 userRoutes.patch('/:id/status', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { status } = statusChangeSchema.parse(req.body);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     await withAuditContext(prisma, user.userId, user.email, async () => {
       await authService.changeUserStatus({
         userId: String(req.params.id),
@@ -125,7 +125,7 @@ userRoutes.patch('/:id/status', async (req: Request, res: Response, next: NextFu
 
 userRoutes.post('/:id/reset-password', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     await authService.adminResetPassword({
       userId: String(req.params.id),
       actorId: user.userId,
@@ -138,7 +138,7 @@ userRoutes.post('/:id/reset-password', async (req: Request, res: Response, next:
 
 userRoutes.delete('/:id', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     await authService.deleteUser({
       userId: String(req.params.id),
       actorId: user.userId,

@@ -89,7 +89,7 @@ describe('employment-change-routes', () => {
         email: 'mgr@example.com',
         role: 'MANAGER',
         employeeId: 'mgr-emp',
-      } as never);
+      });
 
       mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-emp' });
       mocked.employeeFindFirst.mockResolvedValue({ manager_id: 'mgr-emp' });
@@ -108,7 +108,7 @@ describe('employment-change-routes', () => {
         email: 'mgr@example.com',
         role: 'MANAGER',
         employeeId: 'mgr-emp',
-      } as never);
+      });
 
       mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-emp' });
       mocked.employeeFindFirst.mockResolvedValue({ manager_id: 'someone-else' });
@@ -126,7 +126,7 @@ describe('employment-change-routes', () => {
         email: 'mgr@example.com',
         role: 'MANAGER',
         employeeId: 'mgr-emp',
-      } as never);
+      });
 
       mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-emp' });
       mocked.employeeFindFirst.mockResolvedValue(null);
@@ -143,7 +143,7 @@ describe('employment-change-routes', () => {
         email: 'mgr@example.com',
         role: 'MANAGER',
         employeeId: null,
-      } as never);
+      });
 
       mocked.employeeFindUnique.mockResolvedValue(null);
       mocked.employeeFindFirst.mockResolvedValue({ manager_id: 'mgr-emp' });
@@ -193,7 +193,7 @@ describe('employment-change-routes', () => {
         email: 'mgr@example.com',
         role: 'MANAGER',
         employeeId: 'mgr-emp',
-      } as never);
+      });
 
       mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-emp' });
       mocked.employeeFindFirst.mockResolvedValue({ manager_id: 'mgr-emp' });
@@ -218,7 +218,7 @@ describe('employment-change-routes', () => {
         email: 'mgr@example.com',
         role: 'MANAGER',
         employeeId: 'mgr-emp',
-      } as never);
+      });
 
       mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-emp' });
       mocked.employeeFindFirst.mockResolvedValue({ manager_id: 'other-mgr' });

@@ -315,7 +315,7 @@ describe('PerformancePage', () => {
     render(<PerformancePage />);
     await user.click(await screen.findByRole('button', { name: /create cycle/i }));
     await screen.findByRole('dialog');
-    const select = screen.getByRole('combobox') as HTMLSelectElement;
+    const select = screen.getByRole<HTMLSelectElement>('combobox');
     fireEvent.change(select, { target: { value: 'PROBATION' } });
     await waitFor(() => expect(listProbationEligibleMock).toHaveBeenCalled());
   });

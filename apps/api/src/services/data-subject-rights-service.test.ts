@@ -147,8 +147,8 @@ describe('data-subject-rights-service', () => {
       m.deleteEmployeeFiles.mockResolvedValue(3);
       m.employeeUpdate.mockResolvedValue({} as never);
       m.userUpdate.mockResolvedValue({} as never);
-      m.candidateUpdateMany.mockResolvedValue({ count: 0 } as never);
-      m.consentUpdateMany.mockResolvedValue({ count: 0 } as never);
+      m.candidateUpdateMany.mockResolvedValue({ count: 0 });
+      m.consentUpdateMany.mockResolvedValue({ count: 0 });
 
       const result = await eraseSubjectData('u-5', actor.actorId, actor.actorName);
 
@@ -172,8 +172,8 @@ describe('data-subject-rights-service', () => {
       m.legalHoldFindMany.mockResolvedValue([
         { entity_type: 'employees', entity_id: 'e-5', reason: 'Litigation' },
       ] as never);
-      m.candidateUpdateMany.mockResolvedValue({ count: 0 } as never);
-      m.consentUpdateMany.mockResolvedValue({ count: 0 } as never);
+      m.candidateUpdateMany.mockResolvedValue({ count: 0 });
+      m.consentUpdateMany.mockResolvedValue({ count: 0 });
 
       const result = await eraseSubjectData('u-5', actor.actorId, actor.actorName);
 

@@ -39,7 +39,8 @@ This project adheres to a [Code of Conduct](./CODE_OF_CONDUCT.md). By participat
 
 ## Development Setup
 
-Prerequisites: Node.js `^24`, pnpm `^11`, PostgreSQL.
+Prerequisites: Node.js `^24`, pnpm `^11`, and Docker (runs the development PostgreSQL container).
+A locally installed PostgreSQL is not required.
 
 ```bash
 pnpm install
@@ -48,6 +49,9 @@ pnpm install
 cp .env.example .env
 #   required: DATABASE_URL, JWT_SECRET (>= 32), FIELD_ENCRYPTION_KEY (>= 32)
 #   tests use TEST_DATABASE_URL (default peoplevate_test)
+
+# Start the development database container (pnpm dev also does this).
+pnpm db:up
 
 pnpm db:generate
 pnpm db:migrate
@@ -83,7 +87,7 @@ Run tests before considering work done.
 ```bash
 pnpm test                 # frontend + backend unit tests
 pnpm test:coverage        # with coverage
-pnpm test:integration     # backend integration tests (needs local Postgres)
+pnpm test:integration     # backend integration tests (run `pnpm db:up` first)
 pnpm test:typecheck       # type-check test files
 ```
 
@@ -121,12 +125,12 @@ type (e.g. `feat(api)!:`) or a `BREAKING CHANGE:` footer in the commit body.
 dependencies current through [`.github/dependabot.yml`](./.github/dependabot.yml).
 It opens pull requests on a weekly schedule for four ecosystems:
 
-| Ecosystem        | Scope                                                                 |
-| ---------------- | --------------------------------------------------------------------- |
-| `npm` (pnpm)     | Root + all workspace packages, via the shared `pnpm-lock.yaml`        |
+| Ecosystem        | Scope                                                                         |
+| ---------------- | ----------------------------------------------------------------------------- |
+| `npm` (pnpm)     | Root + all workspace packages, via the shared `pnpm-lock.yaml`                |
 | `github-actions` | Workflows in `.github/workflows/` and composite actions in `.github/actions/` |
-| `docker`         | Base images in `apps/api/Dockerfile` and `apps/web/Dockerfile`        |
-| `docker-compose` | Service images in `docker-compose.yml`                                |
+| `docker`         | Base images in `apps/api/Dockerfile` and `apps/web/Dockerfile`                |
+| `docker-compose` | Service images in `docker-compose.yml`                                        |
 
 Conventions:
 
@@ -233,7 +237,7 @@ If that run fails, **Publish Release** can be re-run by hand: _Actions → Publi
 Release → Run workflow_ takes the version to publish (e.g. `1.0.3` or `v1.0.3`).
 Run it on `main` (or on the interrupted release commit); the metadata guard
 rejects a version that `package.json`/`CHANGELOG.md` on that ref do not match.
-Re-running the *failed run* from the UI is not equivalent: it replays the
+Re-running the _failed run_ from the UI is not equivalent: it replays the
 workflow file as it existed at that run's commit, so a fix pushed to `main`
 afterwards only takes effect through a freshly started run.
 

@@ -12,6 +12,8 @@ out/
 # ---- Test / coverage --------------------------------------------------------
 coverage/
 .coverage/
+playwright-report/
+test-results/
 # Vitest 5 artifact root (attachments, blob reports, html/json/junit output).
 .vitest/
 *.lcov
@@ -23,7 +25,8 @@ coverage/
 # overrides of any kind stay untracked; .env.example is the one committed file.
 .env
 .env.*
-!.env.example
+!.env*.example
+*.local
 
 # ---- Runtime / user data ----------------------------------------------------
 uploads/
@@ -49,7 +52,10 @@ tsconfig.tsbuildinfo
 
 # ---- IDE / OS ---------------------------------------------------------------
 .idea/
-.vscode/
+# Shared editor settings are committed; everything else in .vscode/ stays local.
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 *.suo
 *.ntvs*
 *.njsproj
@@ -58,12 +64,23 @@ tsconfig.tsbuildinfo
 .DS_Store
 Thumbs.db
 Desktop.ini
+.codex/
+.claude/
+.cursor/
+.windsurf/
+.continue/
+.gemini/
+.roo/
+.kiro/
+.openhands/
+.specstory/
+.codebuddy/
+.trae/
+.qoder/
+openspec/
 
 # ---- local workspace---------------------------------------------------------
 .svn
-AGENTS.md
-.codebuddy/
-openspec/
 
 # ---- Misc -------------------------------------------------------------------
 *.tgz
@@ -72,3 +89,52 @@ openspec/
 npm-debug.log*
 *.orig
 *.rej
+
+# ---- Backups and database dumps --------------------------------------------
+backups/
+*.dump
+
+# ---- Logs ------------------------------------------------------------------
+*.log
+*.log.*
+
+# ---- Tool caches -----------------------------------------------------------
+# Present whenever the linters run with --cache (no script passes the flag yet,
+# but the files must never be committable). Prettier's cache lives under
+# node_modules/.cache and is already covered by the rule above.
+.eslintcache
+.stylelintcache
+
+# ---- OS metadata -----------------------------------------------------------
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ---- Miscellaneous local artifacts ------------------------------------------
+# Merge/patch leftovers, packed tarballs and stray run state. None belong in the
+# repository, and none are worth an "untracked file" in a review diff.
+*.orig
+*.rej
+*.tgz
+*.pid
+.pnpm-store/
+.nyc_output/
+blob-report/
+
+# -----------------------------------------------------------------------------
+# Database & ORM
+# -----------------------------------------------------------------------------
+# Prisma generated client (generator output = ../src/generated/prisma). The whole
+# src/generated tree is ignored so git, ESLint, Prettier and Docker agree on the
+# scope; nothing hand-written belongs there.
+**/src/generated/
+# Defensive: no generator writes here today (the client goes to
+# apps/api/src/generated/prisma), but a stray `prisma/generated` output must never
+# become committable if one is ever configured.
+**/prisma/generated/
+
+# NOTE: prisma/migrations/migration_lock.toml is intentionally NOT ignored.
+# Prisma keeps it in the migration history (it detects datasource provider
+# changes), and the file itself states it must be added to version control.

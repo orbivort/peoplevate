@@ -40,7 +40,7 @@ positionRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = createSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const pos = await withAuditContext(prisma, user.userId, user.email, () =>
         orgService.createPosition(data),
       );
@@ -58,7 +58,7 @@ positionRoutes.put(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = updateSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const pos = await withAuditContext(prisma, user.userId, user.email, () =>
         orgService.updatePosition(String(req.params.id), data),
       );
@@ -75,7 +75,7 @@ positionRoutes.delete(
   requireHR,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       await withAuditContext(prisma, user.userId, user.email, () =>
         orgService.deletePosition(String(req.params.id)),
       );

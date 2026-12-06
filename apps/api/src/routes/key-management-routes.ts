@@ -62,7 +62,7 @@ keyManagementRoutes.post(
           .status(400)
           .json({ error: 'Invalid purpose. Must be DATA_ENCRYPTION or TOKEN_SIGNING.' });
       }
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const newVersion = await rotateKey(purpose, user.userId, user.email);
       res.status(201).json({
         message:

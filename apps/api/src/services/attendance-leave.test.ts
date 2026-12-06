@@ -147,7 +147,7 @@ describe('attendance-service leave workflow', () => {
     });
 
     it('throws 404 when the leave type does not exist', async () => {
-      m.leaveTypeFindFirst.mockResolvedValue(null as never);
+      m.leaveTypeFindFirst.mockResolvedValue(null);
 
       await expectHttpError(
         submitLeaveRequest({
@@ -161,7 +161,7 @@ describe('attendance-service leave workflow', () => {
 
     it('creates a request with computed days and no overlap warning', async () => {
       m.leaveTypeFindFirst.mockResolvedValue({ id: 'lt1' } as never);
-      m.reqFindFirst.mockResolvedValue(null as never);
+      m.reqFindFirst.mockResolvedValue(null);
 
       const result = (await submitLeaveRequest({
         ...base,
@@ -196,7 +196,7 @@ describe('attendance-service leave workflow', () => {
 
   describe('approveLeaveRequest', () => {
     it('throws 404 when the request is missing', async () => {
-      m.reqFindFirst.mockResolvedValue(null as never);
+      m.reqFindFirst.mockResolvedValue(null);
 
       await expectHttpError(
         approveLeaveRequest({ leaveRequestId: 'x', approverId: 'u1', approverRole: 'ADMIN' }),
@@ -344,7 +344,7 @@ describe('attendance-service leave workflow', () => {
       m.reqFindFirst.mockResolvedValue(
         buildRequest({ status: LeaveRequestStatus.PENDING_HR_APPROVAL }) as never,
       );
-      m.entitlementFindFirst.mockResolvedValue(null as never);
+      m.entitlementFindFirst.mockResolvedValue(null);
       m.reqAggregate.mockResolvedValue({ _sum: { days: null } } as never);
 
       await expectHttpError(
@@ -371,7 +371,7 @@ describe('attendance-service leave workflow', () => {
     });
 
     it('throws 404 when the request is missing', async () => {
-      m.reqFindFirst.mockResolvedValue(null as never);
+      m.reqFindFirst.mockResolvedValue(null);
 
       await expectHttpError(
         rejectLeaveRequest({ leaveRequestId: 'x', approverId: 'u1', approverRole: 'ADMIN' }),
@@ -475,7 +475,7 @@ describe('attendance-service leave workflow', () => {
     });
 
     it('returns an empty list when an EMPLOYEE has no employee record', async () => {
-      m.empFindUnique.mockResolvedValue(null as never);
+      m.empFindUnique.mockResolvedValue(null);
 
       expect(await listLeaveRequests({ role: 'EMPLOYEE', userId: 'u1' })).toEqual([]);
       expect(m.reqFindMany).not.toHaveBeenCalled();
@@ -492,7 +492,7 @@ describe('attendance-service leave workflow', () => {
     });
 
     it('returns an empty list when a MANAGER has no employee record', async () => {
-      m.empFindUnique.mockResolvedValue(null as never);
+      m.empFindUnique.mockResolvedValue(null);
 
       expect(await listLeaveRequests({ role: 'MANAGER', userId: 'u1' })).toEqual([]);
     });

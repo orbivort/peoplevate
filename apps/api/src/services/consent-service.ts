@@ -55,8 +55,8 @@ export async function recordConsent(params: {
   await logAuditEvent({
     actorId: params.actorId,
     actorName: params.actorName,
-    action: 'CONSENT' as never,
-    entity: 'CONSENT' as never,
+    action: 'CONSENT',
+    entity: 'CONSENT',
     entityId: consent.id,
     newValue: { purpose: params.processingPurpose, status: 'GIVEN' },
   });
@@ -104,8 +104,8 @@ export async function withdrawConsent(params: {
   await logAuditEvent({
     actorId: params.actorId,
     actorName: params.actorName,
-    action: 'CONSENT' as never,
-    entity: 'CONSENT' as never,
+    action: 'CONSENT',
+    entity: 'CONSENT',
     entityId: withdrawal.id,
     newValue: {
       purpose: original.processing_purpose,

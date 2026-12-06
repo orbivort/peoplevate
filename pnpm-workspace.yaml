@@ -4,8 +4,21 @@ packages:
 
 # Fail install/build when the local Node/pnpm version does not match the
 # `engines` field. In pnpm v11 this is configured here (not in .npmrc, where
-# pnpm-specific settings are ignored).
+# pnpm-specific settings are ignored). The npm-style `engine-strict` key in
+# package.json is ignored by pnpm and has been removed.
 engineStrict: true
+
+# Fail `pnpm install` when a dependency has a build script that is not reviewed
+# below (ERR_PNPM_IGNORED_BUILDS). This is pnpm v11's default; it is pinned
+# explicitly because the `allowBuilds` block below is only a real gate while it
+# is on — with it off, unreviewed builds degrade to a warning.
+strictDepBuilds: true
+
+# Only resolve package versions published at least a day ago (minutes), so a
+# compromised release is usually yanked before it can be installed. This is
+# pnpm v11's default; it is pinned explicitly because the
+# `minimumReleaseAgeExclude` entry below only makes sense alongside it.
+minimumReleaseAge: 1440
 
 # Control which dependencies may run postinstall/lifecycle scripts.
 # In pnpm v11, `allowBuilds` is the ONLY supported build-setting key; the legacy
@@ -170,4 +183,6 @@ catalog:
   globals: ^17.14.0
 
 minimumReleaseAgeExclude:
+  # 3.3.18 was published to fix GHSA-2v37-7h3g-55p8; the override below pins it,
+  # so it must be exempt from the one-day quarantine or installs fail.
   - nanoid@3.3.18

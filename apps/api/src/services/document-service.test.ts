@@ -144,7 +144,7 @@ describe('document-service', () => {
     it('persists the document record for an on-disk file', async () => {
       hoisted.readFile.mockResolvedValue(Buffer.from('pdf-bytes'));
       hoisted.writeFile.mockResolvedValue(undefined);
-      hoisted.getActiveKeyVersion.mockResolvedValue({ key_id: 'data-encryption-v1' } as never);
+      hoisted.getActiveKeyVersion.mockResolvedValue({ key_id: 'data-encryption-v1' });
       hoisted.encryptWithKeyVersion.mockReturnValue({
         ciphertext: Buffer.from('encrypted'),
         keyVersionId: 'data-encryption-v1',

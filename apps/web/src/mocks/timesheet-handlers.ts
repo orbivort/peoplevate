@@ -466,7 +466,7 @@ export const timesheetHandlers = [
       ...(body.endDate !== undefined ? { endDate: body.endDate as string | null } : {}),
       ...(body.isActive !== undefined ? { isActive: Boolean(body.isActive) } : {}),
       updatedAt: new Date().toISOString(),
-    } as Partial<Project>);
+    });
     if (!updated) return notFound('Project not found');
     return json({ project: updated });
   }),

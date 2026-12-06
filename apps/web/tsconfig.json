@@ -2,7 +2,6 @@
   "extends": "@peoplevate/tsconfig/react.json",
   "compilerOptions": {
     "module": "ESNext",
-    "useDefineForClassFields": true,
     "erasableSyntaxOnly": true,
     "paths": {
       "@/*": ["./src/*"]

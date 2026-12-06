@@ -18,7 +18,7 @@ const clockSchema = z.object({
 attendanceRoutes.post('/clock', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = clockSchema.parse(req.body);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     if (!user.employeeId) {
       res.status(400).json({ error: 'No employee profile linked to your account' });
       return;
@@ -40,7 +40,7 @@ attendanceRoutes.post('/clock', async (req: Request, res: Response, next: NextFu
 
 attendanceRoutes.get('/summary', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const summaries = await attendance.getDailySummaries({
       employeeId: typeof req.query.employeeId === 'string' ? req.query.employeeId : undefined,
       date: typeof req.query.date === 'string' ? req.query.date : undefined,
@@ -197,7 +197,7 @@ attendanceRoutes.put(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = assignmentSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(
         await attendance.setEmployeeAssignment({
           employeeId: data.employeeId,
@@ -278,7 +278,7 @@ attendanceRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = leaveRequestSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       if (!user.employeeId) {
         res.status(400).json({ error: 'No employee profile linked to your account' });
         return;
@@ -299,7 +299,7 @@ attendanceRoutes.post(
 
 attendanceRoutes.get('/leave-requests', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const requests = await attendance.listLeaveRequests({
       employeeId: typeof req.query.employeeId === 'string' ? req.query.employeeId : undefined,
       status: typeof req.query.status === 'string' ? req.query.status : undefined,
@@ -321,7 +321,7 @@ attendanceRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = approveSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(
         await attendance.approveLeaveRequest({
           leaveRequestId: String(req.params.id),
@@ -341,7 +341,7 @@ attendanceRoutes.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const data = approveSchema.parse(req.body);
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       res.json(
         await attendance.rejectLeaveRequest({
           leaveRequestId: String(req.params.id),
@@ -360,7 +360,7 @@ attendanceRoutes.post(
 
 attendanceRoutes.get('/leave-balance', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const balances = await attendance.getLeaveBalance({
       employeeId: typeof req.query.employeeId === 'string' ? req.query.employeeId : undefined,
       role: user.role,

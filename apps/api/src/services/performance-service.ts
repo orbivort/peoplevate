@@ -149,7 +149,7 @@ export async function listEvaluationCycles(params: {
   // Non-HR users should not see DRAFT cycles
   const isHR = params.role === 'ADMIN' || params.role === 'HR_MANAGER';
   if (!isHR) {
-    where.status = { in: ['OPEN', 'CLOSED'] } as Record<string, unknown>;
+    where.status = { in: ['OPEN', 'CLOSED'] };
   }
 
   if (params.status) where.status = params.status;
@@ -247,7 +247,7 @@ export async function openEvaluationCycle(id: string): Promise<unknown> {
     // Notify only the cycle's enrolled participants (probation candidates for
     // PROBATION cycles, all active employees otherwise).
     const participants = await getCycleParticipants({
-      type: cycle.type as EvaluationType,
+      type: cycle.type,
       periodStart: cycle.period_start,
       periodEnd: cycle.period_end,
     });

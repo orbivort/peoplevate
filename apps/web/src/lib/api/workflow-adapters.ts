@@ -175,17 +175,19 @@ export function adaptLeaveRequest(raw: BackendRecord): LeaveRequest {
   const emp = (raw.employee as BackendRecord | null) ?? {};
   const lt = (raw.leave_type as BackendRecord | null) ?? {};
   const approvals = Array.isArray(raw.approvals)
-    ? raw.approvals.map((a: BackendRecord) => ({
-        level: num(a.level),
-        approver: str(a.approver_id),
-        decision: (str(a.action) === 'APPROVE'
-          ? 'Approved'
-          : str(a.action) === 'REJECT'
-            ? 'Rejected'
-            : 'Pending') as LeaveRequest['approvals'][number]['decision'],
-        comment: a.comment != null ? str(a.comment) : undefined,
-        at: dt(a.created_at),
-      }))
+    ? raw.approvals.map((a: BackendRecord) => {
+        const action = str(a.action);
+        // Typed local: an inline literal would widen to `string`.
+        const decision: LeaveRequest['approvals'][number]['decision'] =
+          action === 'APPROVE' ? 'Approved' : action === 'REJECT' ? 'Rejected' : 'Pending';
+        return {
+          level: num(a.level),
+          approver: str(a.approver_id),
+          decision,
+          comment: a.comment != null ? str(a.comment) : undefined,
+          at: dt(a.created_at),
+        };
+      })
     : [];
   return {
     id: str(raw.id),
@@ -425,7 +427,7 @@ export function adaptExitInterview(raw: BackendRecord): ExitInterview {
     conductedBy: str(raw.conducted_by),
     conductedAt: raw.conducted_at != null ? dt(raw.conducted_at) : '',
     declined: Boolean(raw.declined),
-    responses: Array.isArray(raw.responses) ? raw.responses : [],
+    responses: Array.isArray(raw.responses) ? (raw.responses as ExitInterview['responses']) : [],
   };
 }
 
@@ -435,7 +437,9 @@ export function adaptSettlement(raw: BackendRecord): FinalSettlement {
     lastWorkingDay: dt(raw.last_working_day),
     leaveEncashmentDays: num(raw.leave_encashment_days),
     leaveEncashmentAmount: num(raw.leave_encashment_amount),
-    pendingDues: Array.isArray(raw.pending_dues) ? raw.pending_dues : [],
+    pendingDues: Array.isArray(raw.pending_dues)
+      ? (raw.pending_dues as FinalSettlement['pendingDues'])
+      : [],
     totalAmount: num(raw.total_amount),
     outstandingFlagged: Boolean(raw.outstanding_flagged),
   };

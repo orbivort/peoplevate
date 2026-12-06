@@ -1,11 +1,12 @@
 /**
  * Backend test setup.
  *
- * The single repository-root `.env` is loaded by Vitest via `envFile` in
- * `vitest.config.ts`, so it can carry production-oriented values. The
- * assignments below deliberately override the test-sensitive ones (hashing cost,
- * password policy, test database) so the suite stays fast and hermetic no
- * matter what a developer has in `.env`. Secrets keep `??=` fallbacks.
+ * The single repository-root `.env` is loaded by `src/config/load-env.ts` (the
+ * import below runs it as a side effect), so it can carry production-oriented
+ * values. The assignments below deliberately override the test-sensitive ones
+ * (hashing cost, password policy, test database) so the suite stays fast and
+ * hermetic no matter what a developer has in `.env`. Secrets keep `??=`
+ * fallbacks.
  */
 import { useTestDatabase } from '../config/load-env.js';
 

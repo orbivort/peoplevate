@@ -75,8 +75,8 @@ export async function rotateKey(purpose: KeyPurpose, actorId: string, actorName:
   await logAuditEvent({
     actorId,
     actorName,
-    action: 'CREATE' as never,
-    entity: 'KEYS' as never,
+    action: 'CREATE',
+    entity: 'KEYS',
     entityId: result.id,
     newValue: { keyId: result.key_id, purpose: result.purpose },
   });

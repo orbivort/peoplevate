@@ -245,7 +245,7 @@ describe('dsar-routes', () => {
     });
 
     it('returns 404 when the DSAR does not exist', async () => {
-      mocked.prismaFindUnique.mockResolvedValue(null as never);
+      mocked.prismaFindUnique.mockResolvedValue(null);
 
       const res = await request(buildApp()).get('/api/dsar/missing');
 
@@ -290,7 +290,7 @@ describe('dsar-routes', () => {
     });
 
     it('returns 404 when the DSAR does not exist', async () => {
-      mocked.prismaFindUnique.mockResolvedValue(null as never);
+      mocked.prismaFindUnique.mockResolvedValue(null);
 
       const res = await request(buildApp())
         .patch('/api/dsar/d-1/status')

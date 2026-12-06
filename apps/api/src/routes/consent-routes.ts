@@ -16,7 +16,7 @@ consentRoutes.use(authenticate);
 // GET /api/consent - list consent records (self or Admin/HR for any subject)
 consentRoutes.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const { dataSubjectUserId, dataSubjectEmail } = req.query as {
       dataSubjectUserId?: string;
       dataSubjectEmail?: string;
@@ -40,7 +40,7 @@ consentRoutes.get('/', async (req: Request, res: Response, next: NextFunction) =
 consentRoutes.get('/:id', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const consent = await getConsent(String(req.params.id));
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     if (
       user.role !== UserRole.ADMIN &&
       user.role !== UserRole.HR_MANAGER &&
@@ -58,7 +58,7 @@ consentRoutes.get('/:id', async (req: Request, res: Response, next: NextFunction
 // POST /api/consent - record a new consent
 consentRoutes.post('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const { dataSubjectEmail, processingPurpose, consentText, noticeVersion, mechanism } =
       req.body as {
         dataSubjectEmail: string;
@@ -86,7 +86,7 @@ consentRoutes.post('/', async (req: Request, res: Response, next: NextFunction) 
 // POST /api/consent/withdraw - withdraw consent
 consentRoutes.post('/withdraw', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const { originalConsentId, lawfulBasisOverride } = req.body as {
       originalConsentId: string;
       lawfulBasisOverride?: string;

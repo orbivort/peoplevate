@@ -141,12 +141,7 @@ function dateKey(date: Date): string {
 }
 
 function isPrismaErrorCode(err: unknown, code: string): boolean {
-  return (
-    typeof err === 'object' &&
-    err !== null &&
-    'code' in err &&
-    (err as { code: unknown }).code === code
-  );
+  return typeof err === 'object' && err !== null && 'code' in err && err.code === code;
 }
 
 /**
@@ -241,7 +236,7 @@ async function assertDayTotalWithinCap(
     where: where as never,
     _sum: { hours: true },
   });
-  const existing = toHours(dayTotal._sum.hours as DecimalLike | null);
+  const existing = toHours(dayTotal._sum.hours);
   if (round2(existing + hours) > 24) {
     throw new HttpError(
       409,
@@ -668,7 +663,7 @@ export async function listTimesheets(params: {
         periodEnd: r.period_end,
         status: r.status,
         submittedAt: r.submitted_at,
-        weeklyTotalHours: round2(toHours(t?._sum.hours as DecimalLike | null | undefined)),
+        weeklyTotalHours: round2(toHours(t?._sum.hours)),
         entryCount: t?._count ?? 0,
       };
     }),
@@ -829,7 +824,7 @@ export async function listPendingTimesheets(params: {
       periodEnd: r.period_end,
       status: r.status,
       submittedAt: r.submitted_at,
-      weeklyTotalHours: round2(toHours(t?._sum.hours as DecimalLike | null | undefined)),
+      weeklyTotalHours: round2(toHours(t?._sum.hours)),
       entryCount: t?._count ?? 0,
     };
   });

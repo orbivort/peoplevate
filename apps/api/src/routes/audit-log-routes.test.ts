@@ -180,7 +180,7 @@ describe('audit-log-routes', () => {
         userId: 'u-1',
         email: 'admin@example.com',
         role: 'ADMIN',
-      } as never);
+      });
       const gdprEntities = ['data-subject-rights', 'breach', 'consent', 'retention', 'keys'];
 
       for (const entity of gdprEntities) {
@@ -196,7 +196,7 @@ describe('audit-log-routes', () => {
         userId: 'u-1',
         email: 'jane@example.com',
         role: 'HR_MANAGER',
-      } as never);
+      });
       await request(buildApp()).get('/api/audit-log?action=DOWNLOAD');
 
       expect(mocked.findMany).toHaveBeenCalledWith({

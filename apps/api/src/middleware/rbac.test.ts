@@ -15,11 +15,11 @@ function buildRes(): Response & { statusCode?: number; body?: unknown } {
   res.status = vi.fn((code: number) => {
     res.statusCode = code;
     return res;
-  }) as unknown as Response['status'];
+  });
   res.json = vi.fn((payload: unknown) => {
     res.body = payload;
     return res;
-  }) as unknown as Response['json'];
+  });
   return res;
 }
 

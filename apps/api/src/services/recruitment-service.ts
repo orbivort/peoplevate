@@ -4,7 +4,6 @@ import { assertTransition } from '../utils/state-machine.js';
 import { createEmployee } from './employee-service.js';
 import { sendOfferLetterEmail } from './email-service.js';
 import { HttpError } from '../utils/http-error.js';
-import type { Prisma } from '#prisma';
 import {
   RequisitionStatus,
   CandidateStage,
@@ -342,8 +341,8 @@ export async function updateCandidateStage(params: {
         action: 'UPDATE',
         entity: 'CANDIDATES',
         entity_id: params.id,
-        old_value: { stage: candidate.stage } as Prisma.InputJsonValue,
-        new_value: { stage: params.to } as Prisma.InputJsonValue,
+        old_value: { stage: candidate.stage },
+        new_value: { stage: params.to },
       },
     });
     return updated;

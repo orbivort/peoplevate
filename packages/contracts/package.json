@@ -48,6 +48,7 @@
   "devDependencies": {
     "@eslint/js": "catalog:",
     "@peoplevate/eslint-config": "workspace:*",
+    "@peoplevate/tsconfig": "workspace:*",
     "@peoplevate/vitest-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",

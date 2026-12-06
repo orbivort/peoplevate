@@ -109,7 +109,9 @@ export function startCronJobs(): void {
  */
 export function stopCronJobs(): void {
   for (const task of scheduledTasks) {
-    task.destroy();
+    // `destroy()` is async in node-cron 4; shutdown does not wait for it, so
+    // the promise is explicitly ignored.
+    void task.destroy();
   }
   scheduledTasks.length = 0;
 }

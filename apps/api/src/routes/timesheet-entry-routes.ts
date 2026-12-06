@@ -35,7 +35,7 @@ const updateEntrySchema = z.object({
 timesheetEntryRoutes.post('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = createEntrySchema.parse(req.body);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     if (!user.employeeId) {
       res.status(400).json({ error: 'No employee profile linked to your account' });
       return;
@@ -59,7 +59,7 @@ timesheetEntryRoutes.post('/', async (req: Request, res: Response, next: NextFun
 timesheetEntryRoutes.patch('/:id', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = updateEntrySchema.parse(req.body);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     if (!user.employeeId) {
       res.status(400).json({ error: 'No employee profile linked to your account' });
       return;
@@ -83,7 +83,7 @@ timesheetEntryRoutes.patch('/:id', async (req: Request, res: Response, next: Nex
 
 timesheetEntryRoutes.delete('/:id', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     if (!user.employeeId) {
       res.status(400).json({ error: 'No employee profile linked to your account' });
       return;

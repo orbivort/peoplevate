@@ -17,6 +17,9 @@
 # The repository is bind-mounted at /workspace, so edits on the host trigger
 # hot reload. Anonymous volumes keep the container's node_modules and the
 # generated Prisma client instead of shadowing them with the host's.
+#
+# To run only the database in Docker and the servers on the host, use
+# docker-compose.db.yml (`pnpm db:up`) instead of this overlay.
 
 # Shared definition for every API-image service in this stack (backend,
 # migrate, seed): same build target, env, bind mount and anonymous volumes.
@@ -39,9 +42,9 @@ x-api-dev: &api-dev
     EMAIL_MODE: real
     SMTP_HOST: mailpit
     SMTP_PORT: 1025
-    SMTP_SECURE: "false"
-    SMTP_USER: ""
-    SMTP_PASS: ""
+    SMTP_SECURE: 'false'
+    SMTP_USER: ''
+    SMTP_PASS: ''
     UPLOAD_DIR: /workspace/apps/api/uploads
     LOG_DIR: /workspace/apps/api/logs
   volumes: !override
@@ -65,7 +68,7 @@ services:
   backend:
     <<: *api-dev
     container_name: peoplevate-backend-dev
-    restart: "no"
+    restart: 'no'
     depends_on:
       db:
         condition: service_healthy
@@ -77,15 +80,15 @@ services:
       dockerfile: apps/web/Dockerfile
       target: dev
     container_name: peoplevate-frontend-dev
-    restart: "no"
+    restart: 'no'
     environment:
-      VITE_USE_MOCK: "false"
+      VITE_USE_MOCK: 'false'
       # The browser calls the Vite dev server, which proxies /api to the API
       # container over the Compose network.
       VITE_API_PROXY_TARGET: http://backend:4000
-      VITE_DEV_PORT: "5173"
+      VITE_DEV_PORT: '5173'
       # Bind mounts on Docker Desktop (Windows/macOS) miss native file events.
-      VITE_USE_POLLING: "true"
+      VITE_USE_POLLING: 'true'
     volumes:
       - .:/workspace
       - /workspace/node_modules
@@ -96,14 +99,14 @@ services:
     # Replace the production mapping (APP_PORT -> 8080) with a host-local Vite
     # port; `!override` drops the inherited list instead of appending to it.
     ports: !override
-      - "127.0.0.1:${VITE_DEV_PORT:-5173}:5173"
+      - '127.0.0.1:${VITE_DEV_PORT:-5173}:5173'
     depends_on:
       backend:
         condition: service_started
     # The inherited production healthcheck probes Nginx on 8080; the dev
     # container serves Vite on 5173 instead.
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5173/ || exit 1"]
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:5173/ || exit 1']
       interval: 30s
       timeout: 5s
       retries: 3
@@ -118,16 +121,16 @@ services:
     logging:
       driver: json-file
       options:
-        max-size: "10m"
-        max-file: "3"
+        max-size: '10m'
+        max-file: '3'
     environment:
       # Keep the dev mailbox bounded; accept unauthenticated SMTP from the
       # Compose network only (the SMTP port is never published to the host).
-      MP_MAX_MESSAGES: "5000"
-      MP_SMTP_AUTH_ACCEPT_ANY: "1"
-      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+      MP_MAX_MESSAGES: '5000'
+      MP_SMTP_AUTH_ACCEPT_ANY: '1'
+      MP_SMTP_AUTH_ALLOW_INSECURE: '1'
     ports:
-      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+      - '127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025'
     networks:
       - peoplevate-net
 
@@ -136,20 +139,25 @@ services:
   #     --profile tools run --rm migrate|seed
   migrate:
     <<: *api-dev
-    profiles: ["tools"]
+    profiles: ['tools']
     container_name: peoplevate-migrate
-    restart: "no"
-    command: ["sh", "-c", "./node_modules/.bin/prisma migrate deploy"]
+    restart: 'no'
+    command: ['sh', '-c', './node_modules/.bin/prisma migrate deploy']
     depends_on:
       db:
         condition: service_healthy
 
   seed:
     <<: *api-dev
-    profiles: ["tools"]
+    profiles: ['tools']
     container_name: peoplevate-seed
-    restart: "no"
-    command: ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && ./node_modules/.bin/tsx prisma/seed.ts"]
+    restart: 'no'
+    command:
+      [
+        'sh',
+        '-c',
+        './node_modules/.bin/prisma migrate deploy && ./node_modules/.bin/tsx prisma/seed.ts',
+      ]
     depends_on:
       db:
         condition: service_healthy

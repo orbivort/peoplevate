@@ -170,7 +170,7 @@ export const handlers = [
       const updated = updateById(getStore().interviews, interviewId, {
         status: String(body.status ?? 'SCHEDULED'),
         updated_at: new Date().toISOString(),
-      } as never);
+      });
       if (!updated) return HttpResponse.json({ error: 'Interview not found' }, { status: 404 });
       return json(updated);
     },
@@ -198,7 +198,7 @@ export const handlers = [
     const updated = updateById(getStore().onboardingRecords, id, {
       ...body,
       updated_at: new Date().toISOString(),
-    } as never);
+    });
     if (!updated) return HttpResponse.json({ error: 'Onboarding task not found' }, { status: 404 });
     return json(updated);
   }),
@@ -279,7 +279,7 @@ export const handlers = [
     const updated = updateById(getStore().leavePolicyGroups, id, {
       ...body,
       updated_at: new Date().toISOString(),
-    } as never);
+    });
     if (!updated) return HttpResponse.json({ error: 'Policy group not found' }, { status: 404 });
     return json(updated);
   }),
@@ -315,7 +315,7 @@ export const handlers = [
         year: Number(body.year ?? new Date(date).getFullYear()),
         type: String(body.type ?? 'STATUTORY'),
         recurring: Boolean(body.recurring),
-      } as never);
+      });
       return json(updated);
     }
     const record = {
@@ -371,7 +371,7 @@ export const handlers = [
       item.status = String(body.status ?? item.status) as typeof item.status;
       if (body.waived_reason != null) item.waived_reason = String(body.waived_reason);
       if (body.waived_reason != null) item.completed_at = new Date().toISOString();
-      updated = item as unknown as Record<string, unknown>;
+      updated = item;
       break;
     }
     if (!updated) return HttpResponse.json({ error: 'Clearance item not found' }, { status: 404 });

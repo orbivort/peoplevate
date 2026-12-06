@@ -74,19 +74,19 @@ describe('getLeaveBalance', () => {
     vi.clearAllMocks();
     m.leaveTypeFindMany.mockResolvedValue([{ id: 'lt1', name: 'Annual' }] as never);
     m.reqAggregate.mockResolvedValue({ _sum: { days: 0 } } as never);
-    m.entitlementFindFirst.mockResolvedValue(null as never);
+    m.entitlementFindFirst.mockResolvedValue(null);
     m.policyGroupFindMany.mockResolvedValue([] as never);
   });
 
   describe('scoping by role', () => {
     it('returns an empty list when an EMPLOYEE has no employee record', async () => {
-      m.empFindUnique.mockResolvedValue(null as never);
+      m.empFindUnique.mockResolvedValue(null);
 
       expect(await getLeaveBalance({ role: 'EMPLOYEE', userId: 'u1' })).toEqual([]);
     });
 
     it('returns an empty list when a MANAGER has no employee record', async () => {
-      m.empFindUnique.mockResolvedValue(null as never);
+      m.empFindUnique.mockResolvedValue(null);
 
       expect(await getLeaveBalance({ role: 'MANAGER', userId: 'u1' })).toEqual([]);
     });
@@ -122,7 +122,7 @@ describe('getLeaveBalance', () => {
       m.empFindMany.mockResolvedValue([{ id: 'e1' }, { id: 'e2' }] as never);
       m.empFindUnique.mockResolvedValue(empInfo() as never);
 
-      const result = (await getLeaveBalance({ role: 'ADMIN', userId: 'u1' })) as unknown[];
+      const result = await getLeaveBalance({ role: 'ADMIN', userId: 'u1' });
 
       expect(result).toHaveLength(2);
     });
@@ -446,7 +446,7 @@ describe('getLeaveBalance', () => {
     });
 
     it('returns no match when the employee record cannot be resolved', async () => {
-      m.empFindUnique.mockResolvedValue(null as never);
+      m.empFindUnique.mockResolvedValue(null);
 
       const balance = firstBalance(
         await getLeaveBalance({ role: 'ADMIN', userId: 'u1', employeeId: 'ghost' }),

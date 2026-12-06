@@ -56,7 +56,10 @@ function setRefreshTokenCookie(res: Response, refreshToken: string): void {
 
 /** Read the refresh token from the httpOnly cookie (or null when absent). */
 function getRefreshTokenFromRequest(req: Request): string | undefined {
-  return req.cookies?.[REFRESH_TOKEN_COOKIE];
+  // `cookie-parser` types `req.cookies` as `any`; narrow before returning.
+  const cookies = req.cookies as Record<string, unknown> | undefined;
+  const token = cookies?.[REFRESH_TOKEN_COOKIE];
+  return typeof token === 'string' ? token : undefined;
 }
 
 const loginSchema = z.object({

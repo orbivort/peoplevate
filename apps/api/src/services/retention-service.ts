@@ -70,8 +70,8 @@ export async function placeLegalHold(params: {
   await logAuditEvent({
     actorId: params.actorId,
     actorName: params.actorName,
-    action: 'CREATE' as never,
-    entity: 'RETENTION' as never,
+    action: 'CREATE',
+    entity: 'RETENTION',
     entityId: params.entityId,
     newValue: { legalHoldId: hold.id, reason: params.reason },
   });
@@ -87,8 +87,8 @@ export async function releaseLegalHold(holdId: string, actorId: string, actorNam
   await logAuditEvent({
     actorId,
     actorName,
-    action: 'UPDATE' as never,
-    entity: 'RETENTION' as never,
+    action: 'UPDATE',
+    entity: 'RETENTION',
     entityId: hold.entity_id,
     newValue: { legalHoldReleased: true },
   });
@@ -197,8 +197,8 @@ export async function purgeOldIpAddresses(): Promise<number> {
     await logAuditEvent({
       actorId: null,
       actorName: 'system-cron',
-      action: 'PURGE' as never,
-      entity: 'RETENTION' as never,
+      action: 'PURGE',
+      entity: 'RETENTION',
       entityId: 'ip-addresses',
       newValue: { purgedIpAddresses: result.count, retentionDays: env.IP_RETENTION_DAYS },
     });
@@ -272,8 +272,8 @@ async function hardDeleteRecord(
   await logAuditEvent({
     actorId,
     actorName,
-    action: 'PURGE' as never,
-    entity: 'RETENTION' as never,
+    action: 'PURGE',
+    entity: 'RETENTION',
     entityId: record.entityId,
     newValue: { entityType: record.entityType, action: 'HARD_DELETE' },
   });
@@ -322,8 +322,8 @@ async function anonymizeRecord(
   await logAuditEvent({
     actorId,
     actorName,
-    action: 'PURGE' as never,
-    entity: 'RETENTION' as never,
+    action: 'PURGE',
+    entity: 'RETENTION',
     entityId: record.entityId,
     newValue: { entityType: record.entityType, action: 'ANONYMIZE' },
   });

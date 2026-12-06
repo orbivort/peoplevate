@@ -115,7 +115,7 @@ export function ProjectsPage() {
   const handleFormSubmit = useCallback(
     async (payload: CreateProjectPayload | UpdateProjectPayload) => {
       if (editingProject) {
-        await projectRepo.update(editingProject.id, payload as UpdateProjectPayload);
+        await projectRepo.update(editingProject.id, payload);
         showToast('success', 'Project updated.');
       } else {
         await projectRepo.create(payload as CreateProjectPayload);

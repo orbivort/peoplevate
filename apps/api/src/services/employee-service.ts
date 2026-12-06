@@ -654,7 +654,7 @@ function formatEmployeeProfile(e: Record<string, unknown>, role: string): Record
     avatarUrl: e.avatar_url,
     createdAt: e.created_at,
     updatedAt: e.updated_at,
-    documentCount: (e as Record<string, unknown>)._count
+    documentCount: e._count
       ? ((e as Record<string, Record<string, number>>)._count?.documents ?? 0)
       : 0,
     user: e.user,

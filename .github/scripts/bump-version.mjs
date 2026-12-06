@@ -34,11 +34,7 @@ if (!version || !/^\d+\.\d+\.\d+(?:[-+].+)?$/.test(version)) {
  * intentionally versionless, so this list must be updated only if a package
  * becomes part of the released artifact set.
  */
-const manifestPaths = [
-  'package.json',
-  'apps/api/package.json',
-  'apps/web/package.json',
-];
+const manifestPaths = ['package.json', 'apps/api/package.json', 'apps/web/package.json'];
 
 for (const path of manifestPaths) {
   const pkg = JSON.parse(readFile(path, 'utf8'));

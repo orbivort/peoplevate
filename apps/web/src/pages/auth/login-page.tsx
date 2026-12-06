@@ -123,8 +123,11 @@ export function LoginPage() {
               setServerError(null);
               const res = await login(values.email, values.password);
               setSubmitting(false);
-              if (res.success) navigate('/app');
-              else setServerError(res.error ?? 'Login failed.');
+              if (res.success) {
+                await navigate('/app');
+              } else {
+                setServerError(res.error ?? 'Login failed.');
+              }
             }}
           >
             {({ isSubmitting, errors, touched }) => (
@@ -224,8 +227,8 @@ function DemoAccounts() {
             key={acc.email}
             type="button"
             onClick={() => {
-              setFieldValue('email', acc.email, true);
-              setFieldValue('password', acc.password, true);
+              void setFieldValue('email', acc.email, true);
+              void setFieldValue('password', acc.password, true);
             }}
             className="rounded-lg border border-ink-200 bg-white px-3 py-2 text-left transition-colors hover:border-ink-300 hover:bg-ink-50"
           >

@@ -188,8 +188,8 @@ export async function downloadDocument(
       await logAuditEvent({
         actorId,
         actorName,
-        action: 'DOWNLOAD' as never,
-        entity: 'DOCUMENTS' as never,
+        action: 'DOWNLOAD',
+        entity: 'DOCUMENTS',
         entityId: doc.id,
         newValue: { error: 'Decryption failed - possible file tampering detected' },
       });
@@ -204,8 +204,8 @@ export async function downloadDocument(
   await logAuditEvent({
     actorId,
     actorName,
-    action: 'DOWNLOAD' as never,
-    entity: 'DOCUMENTS' as never,
+    action: 'DOWNLOAD',
+    entity: 'DOCUMENTS',
     entityId: doc.id,
     newValue: { filename: doc.original_filename },
   });

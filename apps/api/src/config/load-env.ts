@@ -23,10 +23,11 @@ export const rootEnvPath = resolve(repoRoot, '.env');
 /**
  * Points `DATABASE_URL` at `TEST_DATABASE_URL` when running tests.
  *
- * `force` is for callers that run *after* the env file was loaded (Vitest
- * applies `envFile` before setup files), where the development `DATABASE_URL`
- * is already present and would otherwise look like an explicit override.
- * `INTEGRATION_DATABASE_URL` always wins so CI can target its own database.
+ * `force` is for callers that run *after* the env file was loaded (for
+ * example a setup file that imports this module), where the development
+ * `DATABASE_URL` is already present and would otherwise look like an explicit
+ * override. `INTEGRATION_DATABASE_URL` always wins so CI can target its own
+ * database.
  */
 function routeTestDatabase(force: boolean): void {
   if (process.env.NODE_ENV !== 'test') return;
@@ -54,9 +55,9 @@ export function loadRootEnv(): void {
 /**
  * Explicitly re-routes a test process to `TEST_DATABASE_URL`.
  *
- * Import and call this from Vitest setup files: they run after Vitest has
- * loaded `envFile`, so the root file's development `DATABASE_URL` is already in
- * `process.env` and cannot be distinguished from a shell override anymore.
+ * Import and call this from Vitest setup files: by then the root env file has
+ * already been loaded, so its development `DATABASE_URL` cannot be
+ * distinguished from a shell override anymore.
  */
 export function useTestDatabase(): void {
   routeTestDatabase(true);

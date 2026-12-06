@@ -149,9 +149,8 @@ async function parseBody(res: Response): Promise<unknown> {
 async function toApiError(res: Response, parsed?: unknown): Promise<ApiError> {
   const data = parsed ?? (await parseBody(res).catch(() => null));
   const message =
-    (data && typeof data === 'object' && 'error' in (data as object)
-      ? String((data as { error: unknown }).error)
-      : res.statusText) || `Request failed (${res.status})`;
+    (data && typeof data === 'object' && 'error' in data ? String(data.error) : res.statusText) ||
+    `Request failed (${res.status})`;
   return new ApiError(res.status, message);
 }
 

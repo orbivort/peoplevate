@@ -37,7 +37,7 @@ vi.mock('node:fs/promises', () => ({
 }));
 
 vi.mock('node:path', async (importOriginal) => {
-  const actual = (await importOriginal()) as { default: typeof import('node:path') };
+  const actual = await importOriginal<{ default: typeof import('node:path') }>();
   return {
     ...actual,
     default: {
@@ -227,7 +227,7 @@ describe('employee-service', () => {
     });
 
     it('returns an empty list when a MANAGER has no employee record', async () => {
-      mocked.employeeFindUnique.mockResolvedValue(null as never);
+      mocked.employeeFindUnique.mockResolvedValue(null);
 
       expect(await listEmployees({ role: 'MANAGER', userId: 'u1' })).toEqual([]);
       expect(mocked.employeeFindMany).not.toHaveBeenCalled();
@@ -324,7 +324,7 @@ describe('employee-service', () => {
       mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr' } as never);
       mocked.employeeFindFirst.mockResolvedValue(employeeRow({ manager_id: 'mgr' }) as never);
 
-      const profile = (await getEmployee('e1', 'MANAGER', 'u1')) as Record<string, unknown>;
+      const profile = await getEmployee('e1', 'MANAGER', 'u1');
 
       expect(profile.salary).toBe('Restricted');
       expect(profile.emergencyContactName).toBe('Restricted');
@@ -341,7 +341,7 @@ describe('employee-service', () => {
       } as never);
       mocked.employeeFindUnique.mockResolvedValue(null);
 
-      const profile = (await getEmployee('emp-1', 'HR_MANAGER', 'u-1')) as Record<string, unknown>;
+      const profile = await getEmployee('emp-1', 'HR_MANAGER', 'u-1');
       expect(mocked.decrypt).toHaveBeenCalledWith('enc:123');
       expect(profile.nationalId).toBe('dec:enc:123');
     });
@@ -351,7 +351,7 @@ describe('employee-service', () => {
         employeeRow({ _count: { documents: 4 } }) as never,
       );
 
-      const profile = (await getEmployee('e1', 'ADMIN', 'u1')) as Record<string, unknown>;
+      const profile = await getEmployee('e1', 'ADMIN', 'u1');
 
       expect(profile.salary).toBe('dec:sal-enc');
       expect(profile.nationalId).toBe('dec:nid-enc');
@@ -374,12 +374,12 @@ describe('employee-service', () => {
         employeeRow({ national_id_encrypted: null, salary_encrypted: null }) as never,
       );
 
-      const asAdmin = (await getEmployee('e1', 'ADMIN', 'u1')) as Record<string, unknown>;
+      const asAdmin = await getEmployee('e1', 'ADMIN', 'u1');
       expect(asAdmin.nationalId).toBeNull();
       expect(asAdmin.salary).toBeNull();
 
       mocked.employeeFindUnique.mockResolvedValue({ id: 'e1' } as never);
-      const asEmp = (await getEmployee('e1', 'EMPLOYEE', 'u1')) as Record<string, unknown>;
+      const asEmp = await getEmployee('e1', 'EMPLOYEE', 'u1');
       expect(asEmp.nationalId).toBeNull();
     });
   });
@@ -809,7 +809,7 @@ describe('employee-service', () => {
     });
 
     it('maps manager scope into empty result when no employee record for MANAGER', async () => {
-      mocked.employeeFindUnique.mockResolvedValue(null as never);
+      mocked.employeeFindUnique.mockResolvedValue(null);
 
       const result = await listEmployees({ role: 'MANAGER', userId: 'u1', departmentId: 'd1' });
       expect(result).toEqual([]);

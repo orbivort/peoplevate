@@ -62,11 +62,11 @@ describe('user-routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocked.userFindMany.mockResolvedValue([] as never);
-    mocked.inviteUser.mockResolvedValue(undefined as never);
-    mocked.changeUserRole.mockResolvedValue(undefined as never);
-    mocked.changeUserStatus.mockResolvedValue(undefined as never);
-    mocked.adminResetPassword.mockResolvedValue(undefined as never);
-    mocked.deleteUser.mockResolvedValue(undefined as never);
+    mocked.inviteUser.mockResolvedValue(undefined);
+    mocked.changeUserRole.mockResolvedValue(undefined);
+    mocked.changeUserStatus.mockResolvedValue(undefined);
+    mocked.adminResetPassword.mockResolvedValue(undefined);
+    mocked.deleteUser.mockResolvedValue(undefined);
   });
 
   describe('GET /api/users', () => {

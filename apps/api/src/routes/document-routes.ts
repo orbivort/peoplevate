@@ -79,7 +79,7 @@ documentRoutes.get(
   '/employee/:employeeId',
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       if (user.role === 'EMPLOYEE' && user.employeeId !== req.params.employeeId) {
         res.status(403).json({ error: 'Access denied' });
         return;
@@ -125,7 +125,7 @@ documentRoutes.post(
       // below must clean up the partial file to avoid leaving orphans.
       try {
         const data = uploadSchema.parse(req.body);
-        const user = getAuthUser(req)!;
+        const user = getAuthUser(req);
         const result = await docService.uploadDocument({
           employeeId: String(req.params.employeeId),
           type: data.type,
@@ -152,7 +152,7 @@ documentRoutes.post(
 
 documentRoutes.get('/:id/download', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const doc = await prisma.document.findFirst({
       where: { id: String(req.params.id), deleted_at: null },
     });

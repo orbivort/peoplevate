@@ -311,7 +311,7 @@ export function OffersPage() {
             )}
           >
             {s === 'all' ? 'All' : s}
-            <span className="ml-1.5 text-xs opacity-70">{counts[s as keyof typeof counts]}</span>
+            <span className="ml-1.5 text-xs opacity-70">{counts[s]}</span>
           </button>
         ))}
       </div>

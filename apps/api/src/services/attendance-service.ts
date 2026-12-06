@@ -677,8 +677,7 @@ export async function updatePolicyGroup(
   const data: Record<string, unknown> = {};
   if (rest.name !== undefined) data.name = rest.name;
   if (rest.description !== undefined) data.description = rest.description;
-  if (rest.employment_type !== undefined)
-    data.employment_type = (rest.employment_type || null) as never;
+  if (rest.employment_type !== undefined) data.employment_type = rest.employment_type || null;
   if (rest.grades !== undefined) data.grades = rest.grades.filter(Boolean);
   if (rest.department_id !== undefined) data.department_id = rest.department_id || null;
   if (rest.proration_enabled !== undefined) data.proration_enabled = rest.proration_enabled;

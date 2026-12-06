@@ -46,7 +46,7 @@ breachRoutes.get('/:id', async (req: Request, res: Response, next: NextFunction)
 // POST /api/breach - create a new breach
 breachRoutes.post('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const {
       title,
       description,
@@ -84,8 +84,14 @@ breachRoutes.post('/', async (req: Request, res: Response, next: NextFunction) =
 // PATCH /api/breach/:id - update a breach
 breachRoutes.patch('/:id', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
-    const breach = await updateBreach(String(req.params.id), req.body, user.userId, user.email);
+    const user = getAuthUser(req);
+    const breach = await updateBreach(
+      String(req.params.id),
+      // Express types `req.body` as `any`; the service validates the payload.
+      req.body as Parameters<typeof updateBreach>[1],
+      user.userId,
+      user.email,
+    );
     res.json({ breach });
   } catch (err) {
     next(err);
@@ -95,7 +101,7 @@ breachRoutes.patch('/:id', async (req: Request, res: Response, next: NextFunctio
 // POST /api/breach/:id/notification - record a notification
 breachRoutes.post('/:id/notification', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const { notificationType, method, reference } = req.body as {
       notificationType: BreachNotificationType;
       method: string;

@@ -8,7 +8,7 @@ type Rec = Record<string, unknown>;
 const mocks = vi.hoisted(() => ({
   employees: [] as Rec[],
   records: [] as Rec[],
-  clearanceByRecord: {} as Record<string, unknown[]>,
+  clearanceByRecord: {},
   useAuthMock: vi.fn(),
   listMock: vi.fn(),
   listClearanceMock: vi.fn(),
@@ -183,7 +183,7 @@ describe('OffboardingPage - load branches', () => {
 
   it('falls back to an empty array when the record has no clearanceItems', async () => {
     const rec = makeRecord();
-    delete (rec as Rec).clearanceItems;
+    delete rec.clearanceItems;
     setData([rec]);
     mocks.listClearanceMock.mockRejectedValue(new Error('clearance down'));
     const user = userEvent.setup();

@@ -1,5 +1,5 @@
 import type { Prisma } from '#prisma';
-import { PrismaClient, AuditAction, AuditEntity } from '#prisma';
+import { AuditAction, AuditEntity } from '#prisma';
 import { prisma } from '../config/prisma.js';
 import { withAuditContext } from './audit-context.js';
 
@@ -57,7 +57,7 @@ export async function transitionEntity<T>(args: {
   assertTransition(entity, map, from, to);
 
   return withAuditContext(prisma, actorId, actorName, async (tx) => {
-    const result = await update(tx as unknown as PrismaClient);
+    const result = await update(tx);
 
     // Application-level audit entry for the transition with old/new status.
     await tx.auditLog.create({
@@ -67,8 +67,8 @@ export async function transitionEntity<T>(args: {
         action,
         entity,
         entity_id: entityId,
-        old_value: { status: from, note: note ?? null } as Prisma.InputJsonValue,
-        new_value: { status: to, note: note ?? null } as Prisma.InputJsonValue,
+        old_value: { status: from, note: note ?? null },
+        new_value: { status: to, note: note ?? null },
       },
     });
 

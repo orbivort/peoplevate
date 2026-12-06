@@ -64,15 +64,15 @@ There is exactly one committed template, the repository-root `.env.example`. Cop
 cp .env.example .env
 ```
 
-| Consumer                | How it reads `.env`                                                        |
-| ----------------------- | -------------------------------------------------------------------------- |
-| API process / scripts   | `apps/api/src/config/load-env.ts` (resolved from `import.meta.url`)         |
-| Prisma CLI and seed     | the same module, imported by `prisma.config.ts` and `prisma/load-env.ts`    |
-| Web build / dev server  | Vite `envDir` at the repo root + `loadEnv(mode, envDir, 'VITE_')`           |
-| Unit tests              | Vitest `envFile: '../../.env'` + the setup files                            |
-| Integration tests       | `global-setup` resolves the URL, then publishes it to the workers           |
-| E2E harness             | `run-e2e.mjs` loads the root file and overrides per-process values          |
-| Docker Compose          | `env_file: .env` plus explicit container overrides for hosts/paths          |
+| Consumer               | How it reads `.env`                                                      |
+| ---------------------- | ------------------------------------------------------------------------ |
+| API process / scripts  | `apps/api/src/config/load-env.ts` (resolved from `import.meta.url`)      |
+| Prisma CLI and seed    | the same module, imported by `prisma.config.ts` and `prisma/load-env.ts` |
+| Web build / dev server | Vite `envDir` at the repo root + `loadEnv(mode, envDir, 'VITE_')`        |
+| Unit tests             | Vitest `envFile: '../../.env'` + the setup files                         |
+| Integration tests      | `global-setup` resolves the URL, then publishes it to the workers        |
+| E2E harness            | `run-e2e.mjs` loads the root file and overrides per-process values       |
+| Docker Compose         | `env_file: .env` plus explicit container overrides for hosts/paths       |
 
 Precedence is always **real process environment > `.env` file > built-in defaults**. That lets CI,
 the E2E script and Compose override individual values without editing the file.
@@ -89,18 +89,20 @@ Database routing in tests:
 
 ## Topologies
 
-### Host development (no containers)
+### Host development (Dockerized database)
 
 ```mermaid
 flowchart LR
   browser -->|":5173"| vite[Vite dev server]
   vite -->|"/api proxy"| api[API :4000]
-  api --> db[(PostgreSQL :5432)]
+  api --> db[(peoplevate-db container<br/>PostgreSQL :5432)]
   api -. SMTP .-> smtp[(configured SMTP server)]
 ```
 
-`pnpm dev` runs `contracts:build` once and then starts both dev servers. Browser API calls use the
-Vite proxy, so the SPA needs no CORS exception in development.
+`pnpm dev` runs `contracts:build` once, starts the PostgreSQL container (`pnpm db:up`) and then both
+dev servers on the host. The API reaches the database through `DATABASE_URL` at `localhost:5432`, so
+no local PostgreSQL installation is required. Browser API calls use the Vite proxy, so the SPA needs
+no CORS exception in development.
 
 ### Docker development (`docker-compose.dev.yml`)
 
@@ -134,14 +136,14 @@ application images run non-root. Container logs are capped (`10m` x 3 files).
 
 ## State and artifacts
 
-| Path                         | Kind                    | Notes                                                    |
-| ---------------------------- | ----------------------- | -------------------------------------------------------- |
-| `apps/api/generated`         | generated (gitignored)  | Prisma client; regenerated on install/build/start       |
-| `apps/web/dist`              | build output            | Vite bundles served by Nginx or uploaded to Pages        |
-| `apps/api/uploads`           | runtime data            | Uploaded documents (volume in Compose)                   |
-| `apps/api/logs`              | runtime data            | `email.log` and future file logs (volume in Compose)     |
-| `peoplevate-db-data`         | volume                  | PostgreSQL data                                          |
-| `peoplevate-dev-uploads/logs`| volumes (dev only)      | Kept separate from production ownership                  |
+| Path                          | Kind                   | Notes                                                |
+| ----------------------------- | ---------------------- | ---------------------------------------------------- |
+| `apps/api/generated`          | generated (gitignored) | Prisma client; regenerated on install/build/start    |
+| `apps/web/dist`               | build output           | Vite bundles served by Nginx or uploaded to Pages    |
+| `apps/api/uploads`            | runtime data           | Uploaded documents (volume in Compose)               |
+| `apps/api/logs`               | runtime data           | `email.log` and future file logs (volume in Compose) |
+| `peoplevate-db-data`          | volume                 | PostgreSQL data (host dev and Compose share it)      |
+| `peoplevate-dev-uploads/logs` | volumes (dev only)     | Kept separate from production ownership              |
 
 ## CI and release
 
@@ -151,7 +153,7 @@ application images run non-root. Container logs are capped (`10m` x 3 files).
 | `ci` -> test              | Unit tests with coverage, uploaded to Codecov per flag                |
 | `ci` -> integration       | Real HTTP + service + database stack against PostgreSQL               |
 | `ci` -> e2e               | Real browser against real servers + seeded database                   |
-| `ci` -> docker            | Both Compose files validate; production images build (no push)        |
+| `ci` -> docker            | All Compose files validate; production images build (no push)         |
 | `release`                 | Publishes `backend`/`frontend` images to GHCR and creates the Release |
 | `release-prepare/publish` | Version bump, changelog, release PR, tag after merge                  |
 | `deploy-pages`            | Mock-mode SPA build of `apps/web/dist` deployed to GitHub Pages       |
@@ -169,3 +171,4 @@ so the check names remain stable for branch protection.
 - [ADR 0006 — release versioning tiers](./adr/0006-versioning-tiers.md)
 - [ADR 0007 — Docker artifacts colocated with their apps](./adr/0007-docker-artifacts-colocated.md)
 - [ADR 0008 — deferred orchestration and database package](./adr/0008-deferred-orchestration-and-database.md)
+- [ADR 0009 — Dockerized development database](./adr/0009-dockerized-development-database.md)

@@ -19,7 +19,7 @@ dataSubjectRightsRoutes.get(
   '/access/:userId',
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const subjectUserId = await resolveSubjectUserId(
         String(req.params.userId),
         user.userId,
@@ -39,7 +39,7 @@ dataSubjectRightsRoutes.post(
   requireRoles(UserRole.ADMIN, UserRole.HR_MANAGER),
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const result = await eraseSubjectData(String(req.params.userId), user.userId, user.email);
       res.json(result);
     } catch (err) {
@@ -53,7 +53,7 @@ dataSubjectRightsRoutes.get(
   '/export/:userId',
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const user = getAuthUser(req)!;
+      const user = getAuthUser(req);
       const { format } = req.query as { format?: string };
       const subjectUserId = await resolveSubjectUserId(
         String(req.params.userId),

@@ -300,7 +300,7 @@ describe('timesheet-report-service', () => {
 
   describe('getDetailsReport', () => {
     it('returns a paged listing with mapped rows', async () => {
-      mocked.entryCount.mockResolvedValue(2 as never);
+      mocked.entryCount.mockResolvedValue(2);
       mocked.entryFindMany.mockResolvedValue([detailEntryRow()] as never);
 
       const result = await getDetailsReport(filters({ page: 2, pageSize: 25 }));
@@ -333,7 +333,7 @@ describe('timesheet-report-service', () => {
     it('applies the same manager scoping as the summary', async () => {
       mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-1' } as never);
       mocked.employeeFindMany.mockResolvedValue([{ id: 'e1' }] as never);
-      mocked.entryCount.mockResolvedValue(0 as never);
+      mocked.entryCount.mockResolvedValue(0);
       mocked.entryFindMany.mockResolvedValue([] as never);
 
       await getDetailsReport(filters({ requestingUser: { userId: 'user-mgr', role: 'MANAGER' } }));

@@ -29,7 +29,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const e2eRoot = resolve(__dirname, '..');
 const repoRoot = resolve(e2eRoot, '../..');
 const backendRoot = resolve(repoRoot, 'apps/api');
-const frontendRoot = resolve(repoRoot, 'apps/web');
 
 // Load the single repository-root `.env` (dotenv never overrides real env vars).
 loadDotEnv({ path: resolve(repoRoot, '.env') });
@@ -115,8 +114,9 @@ async function resetDatabase() {
     await client.query(`CREATE DATABASE "${dbName}"`);
   } catch (err) {
     throw new Error(
-      `Could not reset the E2E database "${dbName}". Is PostgreSQL running and is the ` +
-        `role in ${DB_URL} able to create databases?\nOriginal error: ${err.message ?? err}`,
+      `Could not reset the E2E database "${dbName}". Is the development database container ` +
+        `running (pnpm db:up), and is the role in ${DB_URL} able to create databases?\n` +
+        `Original error: ${err.message ?? err}`,
       { cause: err },
     );
   } finally {

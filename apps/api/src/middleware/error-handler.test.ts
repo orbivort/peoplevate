@@ -18,11 +18,11 @@ function buildRes(): Response & { statusCode?: number; body?: unknown } {
   res.status = vi.fn((code: number) => {
     res.statusCode = code;
     return res;
-  }) as unknown as Response['status'];
+  });
   res.json = vi.fn((payload: unknown) => {
     res.body = payload;
     return res;
-  }) as unknown as Response['json'];
+  });
   return res;
 }
 
@@ -160,7 +160,7 @@ describe('errorHandler', () => {
 
   it('falls back to a generic message when a non-500 error lacks a message', () => {
     const res = buildRes();
-    const err = Object.assign(new Error(''), { status: 400 }) as Error & { status: number };
+    const err = Object.assign(new Error(''), { status: 400 });
     err.message = '';
 
     errorHandler(err, buildReq(), res, next);

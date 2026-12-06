@@ -89,9 +89,9 @@ describe('document-routes', () => {
     vi.clearAllMocks();
     setUser('HR_MANAGER', 'emp-1');
     mocked.listDocuments.mockResolvedValue([] as never);
-    mocked.uploadDocument.mockResolvedValue({ id: 'doc-1' } as never);
-    mocked.deleteDocument.mockResolvedValue(undefined as never);
-    mocked.checkBulkDownloadSpike.mockResolvedValue(undefined as never);
+    mocked.uploadDocument.mockResolvedValue({ id: 'doc-1' });
+    mocked.deleteDocument.mockResolvedValue(undefined);
+    mocked.checkBulkDownloadSpike.mockResolvedValue(undefined);
   });
 
   describe('GET /api/documents/employee/:employeeId', () => {
@@ -161,7 +161,7 @@ describe('document-routes', () => {
 
   describe('POST /api/documents/employee/:employeeId', () => {
     it('uploads a document', async () => {
-      mocked.uploadDocument.mockResolvedValue({ id: 'doc-1' } as never);
+      mocked.uploadDocument.mockResolvedValue({ id: 'doc-1' });
 
       const res = await request(buildApp())
         .post('/api/documents/employee/emp-2')
@@ -219,7 +219,7 @@ describe('document-routes', () => {
 
   describe('GET /api/documents/:id/download', () => {
     it('returns 404 when the document does not exist', async () => {
-      mocked.documentFindFirst.mockResolvedValue(null as never);
+      mocked.documentFindFirst.mockResolvedValue(null);
 
       const res = await request(buildApp()).get('/api/documents/doc-1/download');
 

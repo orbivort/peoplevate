@@ -60,7 +60,7 @@ function requestingUserOf(user: {
 timesheetReportRoutes.get('/summary', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const query = reportQuerySchema.parse(req.query);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     // Service returns the contract wrapper { rows, groupBy, from, to, includeAllStatuses }.
     res.json(
       await reports.getSummaryReport({
@@ -82,7 +82,7 @@ timesheetReportRoutes.get('/summary', async (req: Request, res: Response, next: 
 timesheetReportRoutes.get('/details', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const query = detailsQuerySchema.parse(req.query);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     // Service returns the contract wrapper { entries, total, page, pageSize }.
     res.json(
       await reports.getDetailsReport({
@@ -106,7 +106,7 @@ timesheetReportRoutes.get('/details', async (req: Request, res: Response, next: 
 timesheetReportRoutes.get('/export', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const query = reportQuerySchema.parse(req.query);
-    const user = getAuthUser(req)!;
+    const user = getAuthUser(req);
     const csv = await reports.exportReportCsv({
       requestingUser: requestingUserOf(user),
       groupBy: query.groupBy,

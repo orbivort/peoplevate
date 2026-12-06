@@ -336,7 +336,7 @@ export function PerformancePage() {
           onClose={() => setCreateDialogOpen(false)}
           onCreated={() => {
             setCreateDialogOpen(false);
-            load();
+            void load();
             setToast('Cycle created successfully');
           }}
           onError={(msg) => setToastError(msg)}
@@ -1120,11 +1120,11 @@ function RebuttalSection({
   const [rebuttalText, setRebuttalText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (!rebuttalText.trim() || isSubmitting) return;
     setIsSubmitting(true);
     try {
-      await onSubmitRebuttal(reviewId, rebuttalText.trim());
+      onSubmitRebuttal(reviewId, rebuttalText.trim());
       setRebuttalText('');
     } finally {
       setIsSubmitting(false);

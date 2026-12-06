@@ -1,10 +1,11 @@
 /**
  * Global setup for the backend integration test suite.
  *
- * Runs against a single local PostgreSQL test database (default
+ * Runs against a single PostgreSQL test database (default
  * `peoplevate_test`, configured via `TEST_DATABASE_URL` in the repository-root
- * `.env`), applying the Prisma migrations before the suite starts. No Docker
- * containers are used.
+ * `.env`), applying the Prisma migrations before the suite starts. The database
+ * is served by the development PostgreSQL container (`pnpm db:up`), so no local
+ * PostgreSQL installation is needed.
  *
  * The connection string is resolved in this order:
  *   1. `INTEGRATION_DATABASE_URL` — explicit override for CI/custom setups.
@@ -102,7 +103,7 @@ export function resolveLocalDatabaseUrl(): string {
  *
  * Parses the connection string, connects to the `postgres` maintenance database
  * with the same credentials, and issues `CREATE DATABASE` when the database is
- * missing. Fails fast with a clear message if the local server is unreachable or
+ * missing. Fails fast with a clear message if the container is unreachable or
  * the role lacks CREATEDB.
  */
 async function ensureDatabaseExists(connectionString: string): Promise<void> {
@@ -132,8 +133,9 @@ async function ensureDatabaseExists(connectionString: string): Promise<void> {
   } catch (err) {
     const e = err as { message?: string };
     throw new Error(
-      `Could not reach the local PostgreSQL server for integration tests. Make sure it is ` +
-        `running and that the database and role in the connection string exist.\n` +
+      `Could not reach the PostgreSQL test database. Make sure the development database ` +
+        `container is running (pnpm db:up) and that the database and role in the connection ` +
+        `string exist.\n` +
         `Connection: ${maintenance.toString()}\n` +
         `Original error: ${e.message ?? String(err)}`,
       { cause: err },
