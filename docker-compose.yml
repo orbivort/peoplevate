@@ -18,11 +18,19 @@
 
 name: peoplevate
 
+# Bounded container logs so a chatty service cannot fill the host disk.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: postgres:18-alpine
     container_name: peoplevate-db
     restart: unless-stopped
+    logging: *default-logging
     environment:
       # Only used to initialise the fresh container on first boot. Runtime
       # credentials come from DATABASE_URL in the backend service.
@@ -52,6 +60,7 @@ services:
       dockerfile: apps/api/Dockerfile
     container_name: peoplevate-backend
     restart: unless-stopped
+    logging: *default-logging
     depends_on:
       db:
         condition: service_healthy
@@ -129,16 +138,24 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      args:
+        # Production build defaults; override in .env when deploying behind a
+        # different origin or sub-path.
+        VITE_USE_MOCK: ${VITE_USE_MOCK:-false}
+        VITE_API_BASE: ${VITE_API_BASE:-}
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/}
+        VITE_SOURCEMAP: ${VITE_SOURCEMAP:-false}
     container_name: peoplevate-frontend
     restart: unless-stopped
+    logging: *default-logging
     depends_on:
       backend:
         condition: service_healthy
     ports:
-      # The public entrypoint for the whole application.
-      - "${APP_PORT:-80}:80"
+      # Public entrypoint. Nginx runs unprivileged on 8080 inside the container.
+      - "${APP_PORT:-80}:8080"
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3

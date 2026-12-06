@@ -189,6 +189,40 @@ at `/health`.
 > start. The frontend is the single public entrypoint — the database and backend ports bind to
 > `127.0.0.1` only.
 
+## Docker Development Stack
+
+For a containerised development loop (no local Node/PostgreSQL required), overlay
+[`docker-compose.dev.yml`](./docker-compose.dev.yml) on the production file. The repository is
+bind-mounted, so edits hot-reload in both containers, and every outbound email is captured by
+Mailpit instead of being sent.
+
+```bash
+pnpm docker:dev        # build contracts on the host, then up --build (db, backend, web, mailpit)
+pnpm docker:seed       # apply migrations and seed the demo data (one-shot)
+pnpm docker:migrate    # apply pending migrations only (one-shot)
+pnpm docker:dev:logs   # follow logs
+pnpm docker:dev:down   # stop the stack (named volumes are kept)
+```
+
+| Service  | URL                                                       |
+| -------- | --------------------------------------------------------- |
+| Web      | <http://localhost:5173> (Vite, polling file watch)        |
+| API      | <http://localhost:4000> (health at `/health`)             |
+| Mailpit  | <http://localhost:8025> (SMTP for containers: `1025`)     |
+
+The stack shares the root `.env`; container-specific values (database host `db`, SMTP host
+`mailpit`, upload/log paths, `VITE_USE_POLLING=true`) are overridden in the overlay. The dev
+overlay uses Compose's `!override` tag, so it needs Compose v2.24 or newer (bundled with current
+Docker Desktop). Dev uploads/logs live in separate `peoplevate-dev-*` volumes, so the root-run dev
+container never changes the ownership of the production volumes.
+
+On Windows/macOS bind mounts, Vite polls for changes (hot reload works), but the API's `tsx watch`
+may not receive host file events. After API-only edits, restart the API container:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml restart backend
+```
+
 ## Getting Started (local development)
 
 ```bash

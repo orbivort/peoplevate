@@ -262,13 +262,17 @@ docker compose up -d --build
 
 This starts three services on an isolated bridge network:
 
-| Service    | Image base            | Purpose                                 |
-| ---------- | --------------------- | --------------------------------------- |
-| `db`       | `postgres:18-alpine`  | Persistent PostgreSQL data store        |
-| `backend`  | `node:24.19.0-alpine` | Express 5 + Prisma 7 REST API           |
-| `frontend` | `nginx:1.27-alpine`   | Serves the React SPA and proxies `/api` |
+| Service    | Image base                              | Purpose                                 |
+| ---------- | --------------------------------------- | --------------------------------------- |
+| `db`       | `postgres:18-alpine`                    | Persistent PostgreSQL data store        |
+| `backend`  | `node:24.19.0-alpine`                   | Express 5 + Prisma 7 REST API           |
+| `frontend` | `nginxinc/nginx-unprivileged:1.29-alpine` | Serves the React SPA and proxies `/api` |
 
 The app is then reachable at `http://<server-host>` (port `${APP_PORT}`, default `80`).
+
+Hardening defaults in the images: the API runs as the unprivileged `app` user with its own
+`uploads`/`logs` directories, and Nginx runs as UID 101 on port `8080` (the public port is mapped
+by Compose). Container logs use the `json-file` driver capped at 10 MB × 3 files.
 
 ### 3. Verify
 
@@ -276,7 +280,7 @@ The app is then reachable at `http://<server-host>` (port `${APP_PORT}`, default
 docker compose ps            # all services should show "healthy"
 docker compose logs -f backend
 curl http://localhost/healthz   # nginx liveness
-curl http://localhost/api/health  # backend health (proxied)
+curl http://localhost/health    # backend health (proxied)
 ```
 
 ### 4. Persistent data & volumes
@@ -285,6 +289,7 @@ curl http://localhost/api/health  # backend health (proxied)
 | -------------------- | --------------------------------- |
 | `peoplevate-db-data` | PostgreSQL database files         |
 | `peoplevate-uploads` | Uploaded documents (`UPLOAD_DIR`) |
+| `peoplevate-logs`    | File logs such as `email.log`     |
 
 Named volumes survive `docker compose down` and container recreation, so data is preserved
 across updates.
