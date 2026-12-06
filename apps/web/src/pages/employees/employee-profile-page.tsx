@@ -195,8 +195,8 @@ export function EmployeeProfilePage() {
                   {initials(`${employee.firstName} ${employee.lastName}`)}
                 </AvatarFallback>
               </Avatar>
-              <div className="pb-1">
-                <div className="flex items-center gap-3">
+              <div className="min-w-0 pb-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                   <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
                     {employee.firstName} {employee.lastName}
                   </h1>

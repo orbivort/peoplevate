@@ -63,7 +63,7 @@ export interface WeekTimesheetEditorProps {
  *
  * The ledger shell is shared with the manager's review view
  * (`week-ledger.tsx`); this component supplies the editable cells and the
- * save/submit actions. Below `md` the same draft is edited one day at a time
+ * save/submit actions. Below `lg` the same draft is edited one day at a time
  * through a day switcher, which keeps the inputs finger-sized.
  */
 export function WeekTimesheetEditor({

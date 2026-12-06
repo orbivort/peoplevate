@@ -201,6 +201,20 @@ describe('DashboardPage', () => {
     expect(screen.queryByText('Dave Soon')).not.toBeInTheDocument();
   });
 
+  it('shows an explicit empty note when no document alerts are open', () => {
+    dashboardState.expiryAlerts = alerts.map((alert) => ({ ...alert, acknowledged: true }));
+    useAuthMock.mockReturnValue({
+      user: { id: 'u1', role: 'Admin', email: 'alice@example.com', name: 'Alice' },
+      employee: employees[0],
+      hasPermission: vi.fn(() => true),
+      canViewEmployee: vi.fn(() => true),
+    });
+    render(<DashboardPage />);
+    expect(screen.getByText('Document alerts')).toBeInTheDocument();
+    expect(screen.getByText(/all tracked documents are current/i)).toBeInTheDocument();
+    expect(screen.queryByText('Carol Expiring')).not.toBeInTheDocument();
+  });
+
   it('renders recent audit activity', () => {
     useAuthMock.mockReturnValue({
       user: { id: 'u1', role: 'Admin', email: 'alice@example.com', name: 'Alice' },

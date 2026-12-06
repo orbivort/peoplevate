@@ -54,6 +54,7 @@ export function DashboardPage() {
     : user.email.split('@')[0];
 
   const isHrOrAdmin = user.role === 'Admin' || user.role === 'HR Manager';
+  const openAlerts = expiryAlerts.filter((a) => !a.acknowledged);
 
   return (
     <div>
@@ -68,7 +69,7 @@ export function DashboardPage() {
 
       {/* Stat cards */}
       {isHrOrAdmin ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 2xl:gap-5">
           <StatCard
             icon={Users}
             label="Total employees"
@@ -86,9 +87,9 @@ export function DashboardPage() {
           <StatCard
             icon={AlertTriangle}
             label="Expiring documents"
-            value={expiryAlerts.filter((a) => !a.acknowledged).length.toString()}
+            value={openAlerts.length.toString()}
             trend="Needs attention"
-            tone={expiryAlerts.some((a) => !a.acknowledged) ? 'warning' : 'neutral'}
+            tone={openAlerts.length > 0 ? 'warning' : 'neutral'}
             delay={0.1}
           />
           <StatCard
@@ -128,9 +129,9 @@ export function DashboardPage() {
         </div>
       )}
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
         {/* Recent activity (audit log) */}
-        <Card className="lg:col-span-2">
+        <Card className="xl:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <CardTitle>Recent activity</CardTitle>
             {hasPermission('viewAuditLog') && (
@@ -177,7 +178,7 @@ export function DashboardPage() {
 
         {/* Document expiry alerts (HR/Admin only) */}
         {isHrOrAdmin && (
-          <Card>
+          <Card className="self-start">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <AlertTriangle className="size-4 text-warning-500" />
@@ -185,10 +186,12 @@ export function DashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {expiryAlerts
-                .filter((a) => !a.acknowledged)
-                .slice(0, 4)
-                .map((alert, i) => (
+              {openAlerts.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-border px-3 py-8 text-center text-sm text-ink-500">
+                  All tracked documents are current — nothing needs attention.
+                </p>
+              ) : (
+                openAlerts.slice(0, 4).map((alert, i) => (
                   <motion.div
                     key={alert.id}
                     initial={{ opacity: 0, y: 6 }}
@@ -219,7 +222,8 @@ export function DashboardPage() {
                       </p>
                     </div>
                   </motion.div>
-                ))}
+                ))
+              )}
             </CardContent>
           </Card>
         )}

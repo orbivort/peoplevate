@@ -13,7 +13,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 
 import { CommandPalette } from '@/components/layout/command-palette';
-import { MockModeBanner } from '@/components/layout/mock-mode-banner';
+import { MockModeIndicator } from '@/components/layout/mock-mode-indicator';
 import {
   resolveBreadcrumb,
   visibleNavSections,
@@ -138,7 +138,7 @@ export function AppShell() {
         >
           <DialogContent
             id="app-sidebar-mobile"
-            className="top-0 left-0 h-dvh max-h-none w-[280px] max-w-[85vw] translate-x-0 translate-y-0 gap-0 rounded-none border-y-0 border-l-0 p-0 shadow-xl data-[state=open]:animate-fade-in"
+            className="top-0 left-0 h-dvh max-h-none w-[280px] max-w-[85vw] translate-x-0 translate-y-0 gap-0 rounded-none border-y-0 border-l-0 p-0 shadow-xl data-[state=open]:animate-fade-in sm:max-h-none sm:p-0"
           >
             <DialogTitle className="sr-only">Navigation menu</DialogTitle>
             <SidebarPanel collapsed={false} onNavigate={() => setMobileNavPath(null)} />
@@ -147,10 +147,8 @@ export function AppShell() {
 
         {/* Main column */}
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <MockModeBanner />
-
           <header className="shrink-0 border-b border-border bg-surface">
-            <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8 xl:max-w-[1440px] 2xl:max-w-[1720px] 2xl:px-12">
               <button
                 type="button"
                 onClick={() => setMobileNavPath(location.pathname)}
@@ -182,6 +180,7 @@ export function AppShell() {
                 <button
                   type="button"
                   onClick={() => setPalettePath(location.pathname)}
+                  aria-label="Search"
                   aria-keyshortcuts="Meta+K Control+K"
                   className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-background/70 px-2 text-xs font-medium text-ink-500 transition-colors hover:border-ink-300 hover:bg-surface hover:text-ink-700 sm:px-2.5"
                 >
@@ -267,7 +266,7 @@ export function AppShell() {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className="mx-auto max-w-7xl p-6 lg:p-8"
+              className="mx-auto w-full max-w-7xl p-6 lg:p-8 xl:max-w-[1440px] 2xl:max-w-[1720px] 2xl:p-12"
             >
               <Outlet />
             </motion.div>
@@ -349,6 +348,8 @@ function SidebarPanel({ collapsed, onToggleCollapse, onNavigate }: SidebarPanelP
           ))}
         </ul>
       </nav>
+
+      <MockModeIndicator collapsed={collapsed} />
 
       {onToggleCollapse && (
         <div className="shrink-0 border-t border-border p-3">

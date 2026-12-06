@@ -248,7 +248,7 @@ export function UserManagementPage() {
       />
 
       {/* Stats cards */}
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
         {(['Admin', 'HR Manager', 'Manager', 'Employee'] as Role[]).map((role) => (
           <Card key={role}>
             <CardContent className="flex items-center gap-3 p-4">

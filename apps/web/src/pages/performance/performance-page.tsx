@@ -726,8 +726,8 @@ function ReviewDetail({
                 {initials(review.employeeName)}
               </AvatarFallback>
             </Avatar>
-            <div className="pb-1">
-              <div className="flex items-center gap-3">
+            <div className="min-w-0 pb-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
                   {review.employeeName}
                 </h2>
@@ -753,19 +753,25 @@ function ReviewDetail({
         </CardHeader>
         <CardContent className="p-0">
           <div className="divide-y divide-ink-100">
-            <div className="grid grid-cols-12 gap-2 bg-ink-50 px-6 py-2 text-3xs font-semibold tracking-wide text-ink-400 uppercase">
+            <div className="hidden grid-cols-12 gap-2 bg-ink-50 px-6 py-2 text-3xs font-semibold tracking-wide text-ink-400 uppercase sm:grid">
               <div className="col-span-5">Competency</div>
               <div className="col-span-3 text-center">Self</div>
               <div className="col-span-3 text-center">Manager</div>
               <div className="col-span-1"></div>
             </div>
             {review.competencies.map((comp) => (
-              <div key={comp.competency} className="grid grid-cols-12 items-center gap-2 px-6 py-3">
-                <div className="col-span-5">
+              <div
+                key={comp.competency}
+                className="grid grid-cols-2 items-center gap-x-3 gap-y-2 px-4 py-3 sm:grid-cols-12 sm:gap-2 sm:px-6"
+              >
+                <div className="col-span-2 sm:col-span-5">
                   <p className="text-sm font-medium text-foreground">{comp.competency}</p>
                   {comp.comments && <p className="mt-0.5 text-xs text-ink-500">{comp.comments}</p>}
                 </div>
-                <div className="col-span-3 flex justify-center">
+                <div className="col-span-1 flex items-center gap-2 sm:col-span-3 sm:justify-center">
+                  <span className="text-3xs font-semibold tracking-wide text-ink-400 uppercase sm:hidden">
+                    Self
+                  </span>
                   {comp.selfRating ? (
                     <RatingPill rating={comp.selfRating} />
                   ) : canEditSelf ? (
@@ -780,7 +786,10 @@ function ReviewDetail({
                     <span className="text-xs text-ink-400">—</span>
                   )}
                 </div>
-                <div className="col-span-3 flex justify-center">
+                <div className="col-span-1 flex items-center gap-2 sm:col-span-3 sm:justify-center">
+                  <span className="text-3xs font-semibold tracking-wide text-ink-400 uppercase sm:hidden">
+                    Manager
+                  </span>
                   {comp.managerRating ? (
                     <RatingPill rating={comp.managerRating} />
                   ) : canEditManager ? (
@@ -795,7 +804,7 @@ function ReviewDetail({
                     <span className="text-xs text-ink-400">—</span>
                   )}
                 </div>
-                <div className="col-span-1 text-right">
+                <div className="hidden sm:col-span-1 sm:block sm:text-right">
                   {comp.selfRating && comp.managerRating ? (
                     <CheckCircle2 className="ml-auto size-4 text-accent-500" />
                   ) : null}

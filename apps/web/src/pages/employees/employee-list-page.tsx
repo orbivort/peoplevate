@@ -122,7 +122,7 @@ export function EmployeeListPage() {
       {/* Filters — only shown when user can see multiple employees */}
       {showFilters && (
         <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm">
-          <div className="relative flex-1 sm:max-w-xs">
+          <div className="relative w-full sm:w-auto sm:max-w-xs sm:flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" />
             <Input
               placeholder="Search by name, email, ID…"
@@ -132,7 +132,7 @@ export function EmployeeListPage() {
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-9 w-36 text-sm">
+            <SelectTrigger className="h-9 w-full text-sm sm:w-36">
               <SelectValue placeholder="All statuses" />
             </SelectTrigger>
             <SelectContent>
@@ -145,7 +145,7 @@ export function EmployeeListPage() {
           </Select>
           {canManage && (
             <Select value={deptFilter} onValueChange={setDeptFilter}>
-              <SelectTrigger className="h-9 w-48 text-sm">
+              <SelectTrigger className="h-9 w-full text-sm sm:w-48">
                 <SelectValue placeholder="All departments" />
               </SelectTrigger>
               <SelectContent>
@@ -160,7 +160,7 @@ export function EmployeeListPage() {
           )}
           {hasActiveFilters && (
             <>
-              <div className="h-5 w-px bg-ink-200" />
+              <div className="hidden h-5 w-px bg-ink-200 sm:block" />
               <Button
                 variant="ghost"
                 size="sm"
@@ -188,7 +188,7 @@ export function EmployeeListPage() {
           />
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {filtered.map((emp, i) => (
             <motion.div
               key={emp.id}

@@ -1,6 +1,5 @@
 import { Field, Form, Formik, useFormikContext } from 'formik';
-import { motion } from 'framer-motion';
-import { AlertCircle, ArrowRight, Lock, Mail } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -8,6 +7,13 @@ import { BrandLogo } from '@/components/ui/brand-logo';
 import { useAuth } from '@/contexts/auth-context';
 import { validateEmail, validatePassword } from '@/lib/validation';
 
+/**
+ * Credentials accepted by the MSW mock handlers (`src/mocks/store.ts`) — the
+ * same accounts seeded into `src/data/mock-data.ts`. Defined here rather than
+ * imported from the mock data module so the real-API bundle never pulls the
+ * demo dataset in for the login screen; the panel that renders them is gated
+ * on `VITE_USE_MOCK` below.
+ */
 const demoAccounts = [
   { role: 'Admin', email: 'admin@example.com', password: 'Admin@12345!' },
   { role: 'HR Manager', email: 'hr@example.com', password: 'HR@12345!' },
@@ -24,88 +30,34 @@ export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState<string | null>(null);
+  // Written inline (not via `config.useMock`) so Vite substitutes the literal
+  // at build time and the demo panel — with its credentials — is dropped from
+  // real-API bundles. Mock mode is the only place these accounts exist.
+  const showDemoAccounts = import.meta.env.VITE_USE_MOCK === 'true';
 
   return (
-    <div className="grid min-h-dvh bg-background lg:grid-cols-[1.1fr_1fr]">
-      {/* Editorial side */}
-      <div className="grain relative hidden flex-col justify-between overflow-hidden bg-ink-950 p-12 text-ink-50 lg:flex">
-        {/* Ambient gradient mesh */}
-        <div className="absolute inset-0 opacity-50">
-          <div className="absolute -top-24 -left-24 size-96 rounded-full bg-accent-700/40 blur-[120px]" />
-          <div className="absolute right-0 bottom-0 h-[28rem] w-[28rem] rounded-full bg-accent-900/60 blur-[120px]" />
-        </div>
+    <div className="flex min-h-dvh flex-col bg-background">
+      <header className="flex items-center gap-2.5 px-6 py-6 sm:px-10">
+        <BrandLogo className="size-7" />
+        <span className="font-display text-base tracking-tight text-foreground">Peoplevate</span>
+      </header>
 
-        <div className="relative z-10 flex items-center gap-3">
-          <BrandLogo className="size-9" />
-          <span className="font-display text-xl tracking-tight">Peoplevate</span>
-        </div>
-
-        <div className="relative z-10 max-w-md space-y-6">
-          <motion.h1
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="font-display text-4xl leading-[1.1] tracking-tight"
-          >
-            The complete employee lifecycle, on one auditable record.
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="text-base leading-relaxed text-ink-300"
-          >
-            From first-day onboarding to final settlement — every change is logged, every permission
-            enforced, every document tracked.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-ink-800 bg-ink-800"
-          >
-            {[
-              ['100%', 'Audit coverage'],
-              ['4', 'Role tiers'],
-              ['6', 'Lifecycle modules'],
-            ].map(([stat, label]) => (
-              <div key={label} className="bg-ink-950 p-4">
-                <div className="font-display text-2xl text-accent-400">{stat}</div>
-                <div className="mt-1 text-xs text-ink-400">{label}</div>
-              </div>
-            ))}
-          </motion.div>
-        </div>
-
-        <div className="relative z-10 text-xs text-ink-500">
-          Self-hosted employee lifecycle platform
-        </div>
-      </div>
-
-      {/* Form side */}
-      <div className="flex items-center justify-center p-6 sm:p-12">
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full max-w-sm"
-        >
-          {/* Mobile logo */}
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <BrandLogo dark className="size-9" />
-            <span className="font-display text-lg tracking-tight text-foreground">Peoplevate</span>
-          </div>
-
-          <div className="mb-8">
-            <h2 className="font-display text-3xl tracking-tight text-foreground">Welcome back</h2>
-            <p className="mt-2 text-sm text-ink-500">Sign in to your account to continue.</p>
-          </div>
+      <main className="flex flex-1 items-center px-6 pb-16 sm:px-10 lg:pb-28">
+        <div className="w-full max-w-[22rem] animate-fade-up motion-reduce:animate-none lg:mx-auto">
+          <h1 className="font-display text-[2.5rem] leading-[1.05] tracking-[-0.03em] text-foreground">
+            Sign in
+          </h1>
+          <p className="mt-2.5 text-sm leading-relaxed text-ink-500">
+            Use your work email address and password.
+          </p>
 
           {serverError && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
-              <AlertCircle className="mt-0.5 size-4 shrink-0" />
-              <span>{serverError}</span>
+            <div
+              role="alert"
+              className="mt-6 flex items-start gap-2.5 rounded-sm border-l-2 border-danger-500 bg-danger-50 px-3.5 py-3"
+            >
+              <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-danger-600" />
+              <p className="text-sm leading-relaxed text-danger-700">{serverError}</p>
             </div>
           )}
 
@@ -130,126 +82,140 @@ export function LoginPage() {
               }
             }}
           >
-            {({ isSubmitting, errors, touched }) => (
-              <>
-                <Form className="space-y-4">
-                  <div>
-                    <label htmlFor="email" className={inputLabel}>
-                      Email address
-                    </label>
-                    <div className="relative mt-1.5">
-                      <Mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" />
+            {({ isSubmitting, errors, touched }) => {
+              const emailInvalid = Boolean(touched.email && errors.email);
+              const passwordInvalid = Boolean(touched.password && errors.password);
+
+              return (
+                <>
+                  <Form noValidate className="mt-8 space-y-5">
+                    <div>
+                      <label htmlFor="email" className={inputLabel}>
+                        Email address
+                      </label>
                       <Field
                         id="email"
                         name="email"
                         type="email"
-                        autoComplete="email"
-                        placeholder="you@example.com"
-                        className={inputWithIcon(Boolean(touched.email && errors.email))}
+                        autoComplete="username"
+                        autoFocus
+                        placeholder="you@company.com"
+                        aria-invalid={emailInvalid}
+                        aria-describedby={emailInvalid ? 'email-error' : undefined}
+                        className={inputClass(emailInvalid)}
                       />
+                      {emailInvalid && (
+                        <p id="email-error" className={fieldError}>
+                          {errors.email}
+                        </p>
+                      )}
                     </div>
-                    {touched.email && errors.email && <p className={errorText}>{errors.email}</p>}
-                  </div>
 
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <label htmlFor="password" className={inputLabel}>
-                        Password
-                      </label>
-                      <Link
-                        to="/forgot-password"
-                        className="text-xs font-medium text-accent-700 hover:text-accent-800"
-                      >
-                        Forgot password?
-                      </Link>
-                    </div>
-                    <div className="relative mt-1.5">
-                      <Lock className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" />
+                    <div>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <label htmlFor="password" className={inputLabel}>
+                          Password
+                        </label>
+                        <Link to="/forgot-password" className={quietLink}>
+                          Forgot password?
+                        </Link>
+                      </div>
                       <Field
                         id="password"
                         name="password"
                         type="password"
                         autoComplete="current-password"
                         placeholder="••••••••"
-                        className={inputWithIcon(Boolean(touched.password && errors.password))}
+                        aria-invalid={passwordInvalid}
+                        aria-describedby={passwordInvalid ? 'password-error' : undefined}
+                        className={inputClass(passwordInvalid)}
                       />
+                      {passwordInvalid && (
+                        <p id="password-error" className={fieldError}>
+                          {errors.password}
+                        </p>
+                      )}
                     </div>
-                    {touched.password && errors.password && (
-                      <p className={errorText}>{errors.password}</p>
-                    )}
-                  </div>
 
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="group flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-ink-900 text-sm font-medium text-ink-50 transition-all hover:bg-ink-800 active:scale-[0.99] disabled:opacity-60"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <span className="size-4 animate-spin rounded-full border-2 border-ink-50/30 border-t-ink-50" />
-                        Signing in…
-                      </>
-                    ) : (
-                      <>
-                        Sign in
-                        <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-                      </>
-                    )}
-                  </button>
-                </Form>
-
-                {/* Demo accounts */}
-                <DemoAccounts />
-              </>
-            )}
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      aria-busy={isSubmitting}
+                      className="flex h-12 w-full items-center justify-center gap-2 rounded-md bg-ink-950 text-sm font-medium text-ink-50 transition-colors hover:bg-ink-800 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <span
+                            aria-hidden="true"
+                            className="size-4 animate-spin rounded-full border-2 border-ink-50/30 border-t-ink-50"
+                          />
+                          Signing in…
+                        </>
+                      ) : (
+                        'Sign in'
+                      )}
+                    </button>
+                  </Form>
+                  {showDemoAccounts && <DemoAccounts />}
+                </>
+              );
+            }}
           </Formik>
-        </motion.div>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }
 
+/**
+ * Mock-mode shortcut list. Rendered only when `VITE_USE_MOCK === 'true'`, so
+ * API deployments never expose demo credentials. Clicking a role fills the
+ * form with that account's credentials and validates the fields.
+ */
 function DemoAccounts() {
-  const { setFieldValue } = useFormikContext<LoginValues>();
+  const { setValues } = useFormikContext<LoginValues>();
+
   return (
-    <div className="mt-8">
-      <div className="relative mb-4">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-border" />
-        </div>
-        <div className="relative flex justify-center">
-          <span className="bg-ink-50 px-3 text-xs text-ink-400">Demo accounts — click to fill</span>
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-2">
+    <section aria-labelledby="demo-accounts-heading" className="mt-9 border-t border-border pt-5">
+      <h2
+        id="demo-accounts-heading"
+        className="font-mono text-3xs font-medium tracking-[0.18em] text-ink-500 uppercase"
+      >
+        Mock mode · demo accounts
+      </h2>
+      <div className="mt-3 grid grid-cols-2 gap-2">
         {demoAccounts.map((acc) => (
           <button
             key={acc.email}
             type="button"
             onClick={() => {
-              void setFieldValue('email', acc.email, true);
-              void setFieldValue('password', acc.password, true);
+              // Fill both fields in one atomic update. Two `setFieldValue`
+              // calls would each validate against the values snapshot from the
+              // current render, so the second would see an empty email and
+              // resurrect the blur-triggered "Email is required." error.
+              void setValues({ email: acc.email, password: acc.password }, true);
             }}
-            className="rounded-lg border border-border bg-surface px-3 py-2 text-left transition-colors hover:border-ink-300 hover:bg-ink-50"
+            className="rounded-sm border border-border bg-transparent px-2.5 py-2 text-left transition-colors hover:border-ink-300 hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden"
           >
-            <div className="text-xs font-medium text-ink-800">{acc.role}</div>
-            <div className="mt-0.5 truncate text-2xs text-ink-500">{acc.email}</div>
+            <span className="block text-xs font-medium text-ink-800">{acc.role}</span>
+            <span className="mt-0.5 block truncate text-2xs text-ink-500">{acc.email}</span>
           </button>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 
 const inputLabel = 'block text-sm font-medium text-ink-700';
-const errorText = 'mt-1.5 text-xs text-danger-600';
+const fieldError = 'mt-1.5 text-xs leading-relaxed text-danger-600';
+const quietLink =
+  'rounded-xs text-xs font-medium text-accent-700 underline decoration-accent-300 decoration-1 underline-offset-4 transition-colors hover:decoration-accent-700 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
-function inputWithIcon(hasError?: boolean) {
-  return [
-    'h-11 w-full rounded-lg border bg-surface pl-10 pr-3 text-sm text-foreground transition-colors placeholder:text-ink-400',
-    'focus-visible:outline-hidden focus-visible:ring-2',
-    hasError
-      ? 'border-danger-300 focus-visible:border-danger-500 focus-visible:ring-danger-500/20'
-      : 'border-ink-300 focus-visible:border-accent-500 focus-visible:ring-accent-500/20',
-  ].join(' ');
+function inputClass(invalid: boolean) {
+  const base =
+    'mt-2 h-12 w-full rounded-md border bg-surface px-3.5 text-[0.9375rem] text-foreground shadow-2xs transition-colors placeholder:text-ink-400 focus-visible:ring-2 focus-visible:outline-hidden';
+  const state = invalid
+    ? 'border-danger-400 focus-visible:border-danger-500 focus-visible:ring-danger-500/25'
+    : 'border-border focus-visible:border-accent-500 focus-visible:ring-accent-500/25';
+  return `${base} ${state}`;
 }

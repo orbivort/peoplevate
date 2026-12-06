@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 
@@ -136,6 +137,25 @@ describe('AuthProvider (real backend + edge cases)', () => {
     const { result } = renderHook(() => useAuth(), { wrapper });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.isAuthenticated).toBe(false);
+  });
+
+  it('performs a single silent refresh under StrictMode double-mount', async () => {
+    mocks.authRepoMock.refresh.mockResolvedValue({
+      accessToken: 'fresh-access',
+      user: { id: 'u2', email: 'saved@example.com', role: 'ADMIN', employeeId: null },
+    });
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: ({ children }) => (
+        <StrictMode>
+          <AuthProvider>{children}</AuthProvider>
+        </StrictMode>
+      ),
+    });
+
+    await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+    // A second refresh would rotate the token again and invalidate the session.
+    expect(mocks.authRepoMock.refresh).toHaveBeenCalledTimes(1);
   });
 
   it('logout calls the cookie-based backend logout', async () => {

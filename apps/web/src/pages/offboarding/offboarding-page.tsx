@@ -868,7 +868,7 @@ function OffboardingDetail({
       </Card>
 
       {/* Meta cards */}
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
         <MetaCard
           icon={Calendar}
           label="Last working day"

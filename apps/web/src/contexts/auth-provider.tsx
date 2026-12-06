@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { AuthContext, type AuthContextValue } from '@/contexts/auth-context';
 import { authStorage } from '@/lib/auth-storage';
@@ -73,8 +73,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => registerSessionExpiredHandler(null);
   }, []);
 
-  // Restore session on mount
+  // Restore session on mount. The latch keeps React StrictMode's double-invoked
+  // effect (and duplicate mounts) from firing two concurrent silent refreshes,
+  // which would rotate the refresh token twice and invalidate the session.
+  const restoreStarted = useRef(false);
   useEffect(() => {
+    if (restoreStarted.current) return;
+    restoreStarted.current = true;
+
     const restore = async () => {
       try {
         if (isRealBackend()) {

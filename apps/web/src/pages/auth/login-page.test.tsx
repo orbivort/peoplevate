@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LoginPage } from './login-page';
+import { demoUsers } from '@/data/mock-data';
 
 // --- Mocks ---
 
@@ -39,19 +40,23 @@ describe('LoginPage', () => {
     vi.clearAllMocks();
   });
 
-  it('renders the form, headings and demo accounts', () => {
+  it('renders the form, heading and supporting copy', () => {
     render(<LoginPage />);
-    expect(screen.getByText('Welcome back')).toBeInTheDocument();
-    expect(screen.getByText(/Sign in to your account/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.getByText(/Use your work email address and password/)).toBeInTheDocument();
     expect(screen.getByLabelText('Email address')).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Sign in$/ })).toBeInTheDocument();
+  });
 
-    // Demo account buttons are rendered.
-    expect(screen.getByText('Admin')).toBeInTheDocument();
-    expect(screen.getByText('HR Manager')).toBeInTheDocument();
-    expect(screen.getByText('Manager')).toBeInTheDocument();
-    expect(screen.getByText('Employee')).toBeInTheDocument();
+  it('does not expose demo accounts when mock mode is off', () => {
+    vi.stubEnv('VITE_USE_MOCK', 'false');
+    render(<LoginPage />);
+    expect(screen.queryByText(/Mock mode/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /admin@example\.com/i })).not.toBeInTheDocument();
+    // No leftover marketing copy either.
+    expect(screen.queryByText(/employee lifecycle/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Welcome back/i)).not.toBeInTheDocument();
   });
 
   it('renders the forgot password link', () => {
@@ -67,6 +72,12 @@ describe('LoginPage', () => {
 
     expect(await screen.findByText('Email is required.')).toBeInTheDocument();
     expect(screen.getByText('Password is required.')).toBeInTheDocument();
+
+    // Validation errors are wired to their fields for assistive technology.
+    expect(screen.getByLabelText('Email address')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Email address')).toHaveAccessibleDescription(
+      'Email is required.',
+    );
     expect(loginMock).not.toHaveBeenCalled();
   });
 
@@ -162,20 +173,65 @@ describe('LoginPage', () => {
     await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/app'));
   });
 
-  it('fills the form fields when a demo account is clicked', async () => {
-    render(<LoginPage />);
+  describe('mock mode demo accounts', () => {
+    beforeEach(() => {
+      vi.stubEnv('VITE_USE_MOCK', 'true');
+    });
 
-    const user = userEvent.setup();
-    const adminButton = screen.getByRole('button', { name: /Admin/ });
-    await user.click(adminButton);
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
 
-    expect(screen.getByLabelText('Email address')).toHaveValue('admin@example.com');
-    expect(screen.getByLabelText('Password')).toHaveValue('Admin@12345!');
+    it('renders the demo account panel for every demo role', () => {
+      render(<LoginPage />);
 
-    // Submitting the prefilled form should succeed.
-    await user.click(screen.getByRole('button', { name: /^Sign in$/ }));
-    await waitFor(() =>
-      expect(loginMock).toHaveBeenCalledWith('admin@example.com', 'Admin@12345!'),
-    );
+      expect(screen.getByRole('heading', { name: /Mock mode · demo accounts/i })).toBeVisible();
+      for (const role of ['Admin', 'HR Manager', 'Manager', 'Employee']) {
+        expect(screen.getByText(role)).toBeInTheDocument();
+      }
+    });
+
+    it('fills the form and submits when a demo account is clicked', async () => {
+      render(<LoginPage />);
+
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('button', { name: /Admin.*admin@example\.com/i }));
+
+      expect(screen.getByLabelText('Email address')).toHaveValue('admin@example.com');
+      expect(screen.getByLabelText('Password')).toHaveValue('Admin@12345!');
+
+      await user.click(screen.getByRole('button', { name: /^Sign in$/ }));
+      await waitFor(() =>
+        expect(loginMock).toHaveBeenCalledWith('admin@example.com', 'Admin@12345!'),
+      );
+    });
+
+    it('clears stale field errors when a demo account fills the form', async () => {
+      render(<LoginPage />);
+
+      const user = userEvent.setup();
+      // Submit empty first so both field errors are on screen.
+      await user.click(screen.getByRole('button', { name: /^Sign in$/ }));
+      expect(await screen.findByText('Email is required.')).toBeInTheDocument();
+      expect(screen.getByText('Password is required.')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: /Admin.*admin@example\.com/i }));
+
+      // The filled values are valid, so no error may survive the click.
+      expect(screen.queryByText('Email is required.')).not.toBeInTheDocument();
+      expect(screen.queryByText('Password is required.')).not.toBeInTheDocument();
+    });
+
+    it('stays in sync with the credentials the mock login store accepts', async () => {
+      render(<LoginPage />);
+
+      const user = userEvent.setup();
+      for (const account of demoUsers) {
+        await user.click(screen.getByRole('button', { name: new RegExp(account.email, 'i') }));
+
+        expect(screen.getByLabelText('Email address')).toHaveValue(account.email);
+        expect(screen.getByLabelText('Password')).toHaveValue(account.password);
+      }
+    });
   });
 });

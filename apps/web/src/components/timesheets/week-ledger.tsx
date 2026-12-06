@@ -229,9 +229,9 @@ export function WeekLedgerMatrix({
   className,
 }: WeekLedgerMatrixProps) {
   return (
-    <div className={cn('hidden md:block', className)} data-slot="week-matrix">
+    <div className={cn('hidden lg:block', className)} data-slot="week-matrix">
       <div className="max-h-[68vh] overflow-auto rounded-xl border border-border bg-surface">
-        <table className="w-full min-w-[880px] border-separate border-spacing-0 text-sm">
+        <table className="w-full min-w-[680px] border-separate border-spacing-0 text-sm">
           <thead>
             <tr>
               <th
@@ -396,7 +396,7 @@ export function WeekDayLedger({
   className,
 }: WeekDayLedgerProps) {
   return (
-    <div className={cn('space-y-3 md:hidden', className)} data-slot="mobile-day-ledger">
+    <div className={cn('space-y-3 lg:hidden', className)} data-slot="mobile-day-ledger">
       <div className="grid grid-cols-7 gap-1">
         {dates.map((date) => {
           const isActive = date === activeDate;

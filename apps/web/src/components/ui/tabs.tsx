@@ -18,7 +18,7 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimi
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        'inline-flex h-10 items-center justify-center gap-1 rounded-lg bg-ink-100 p-1 text-ink-500',
+        'inline-flex h-10 max-w-full items-center justify-start gap-1 overflow-x-auto rounded-lg bg-ink-100 p-1 text-ink-500 sm:justify-center',
         className,
       )}
       {...props}
@@ -31,7 +31,7 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        'inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all',
+        'inline-flex shrink-0 items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all',
         'focus-visible:ring-2 focus-visible:ring-accent-500/40 focus-visible:outline-hidden',
         'disabled:pointer-events-none disabled:opacity-50',
         'data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:shadow-sm',

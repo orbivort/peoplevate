@@ -140,6 +140,29 @@ export function LeaveHolidaysPage() {
 // Tab 1 — Leave Policies
 // ─────────────────────────────────────────────────────────────
 
+/** Chips describing how a policy group matches employees (type, grades, proration). */
+function GroupAttributes({ group }: { group: LeavePolicyGroup }) {
+  return (
+    <div className="flex flex-wrap items-center gap-1 text-xs text-ink-400">
+      {group.employment_type && (
+        <span className="rounded bg-ink-100 px-1.5 py-0.5">
+          {EMPLOYMENT_TYPES.find((t) => t.value === group.employment_type)?.label ??
+            group.employment_type}
+        </span>
+      )}
+      {group.grades.length > 0 && (
+        <span className="rounded bg-ink-100 px-1.5 py-0.5">Grades: {group.grades.join(', ')}</span>
+      )}
+      {!group.employment_type && group.grades.length === 0 && !group.department_id && (
+        <span className="rounded bg-ink-100 px-1.5 py-0.5">All employees</span>
+      )}
+      {group.proration_enabled && (
+        <span className="rounded bg-accent-50 px-1.5 py-0.5 text-accent-600">Prorated</span>
+      )}
+    </div>
+  );
+}
+
 function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
   const [year, setYear] = useState<number>(todayYear());
   const [leaveTypes, setLeaveTypes] = useState<{ id: string; name: string }[]>([]);
@@ -263,7 +286,7 @@ function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
       {/* Policy Groups Grid */}
       <Card>
         <CardHeader className="border-b border-ink-100 pb-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <CardTitle className="text-base">Entitlement rules by policy group</CardTitle>
               <CardDescription>
@@ -304,116 +327,94 @@ function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
               description="Create a policy group to define leave entitlements based on employment type, grade"
             />
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[280px]">Policy Group</TableHead>
-                    {leaveTypes.map((lt) => (
-                      <TableHead key={lt.id} className="min-w-[110px] text-center">
-                        {lt.name}
-                      </TableHead>
-                    ))}
-                    {canManage && (
-                      <TableHead className="min-w-[110px] text-center">Actions</TableHead>
-                    )}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {groups.map((group) => {
-                    const entitlementFor = (ltId: string) =>
-                      group.entitlements.find((e) => e.leave_type_id === ltId);
-                    return (
-                      <motion.tr
-                        key={group.id}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="group border-b border-border hover:bg-ink-50/60"
-                      >
-                        <TableCell>
-                          <div className="flex items-center gap-3">
-                            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent-100 text-accent-700">
-                              <ShieldCheck className="size-4" />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="font-medium text-foreground">{group.name}</div>
-                              <div className="flex flex-wrap items-center gap-1 text-xs text-ink-400">
-                                {group.employment_type && (
-                                  <span className="rounded bg-ink-100 px-1.5 py-0.5">
-                                    {EMPLOYMENT_TYPES.find((t) => t.value === group.employment_type)
-                                      ?.label ?? group.employment_type}
-                                  </span>
-                                )}
-                                {group.grades.length > 0 && (
-                                  <span className="rounded bg-ink-100 px-1.5 py-0.5">
-                                    Grades: {group.grades.join(', ')}
-                                  </span>
-                                )}
-                                {!group.employment_type &&
-                                  group.grades.length === 0 &&
-                                  !group.department_id && (
-                                    <span className="rounded bg-ink-100 px-1.5 py-0.5">
-                                      All employees
-                                    </span>
-                                  )}
-                                {group.proration_enabled && (
-                                  <span className="rounded bg-accent-50 px-1.5 py-0.5 text-accent-600">
-                                    Prorated
-                                  </span>
-                                )}
-                              </div>
-                            </div>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="sticky left-0 z-10 min-w-[180px] bg-surface sm:min-w-[200px] xl:w-[280px]">
+                    Policy Group
+                  </TableHead>
+                  {leaveTypes.map((lt) => (
+                    <TableHead key={lt.id} className="min-w-[88px] text-center sm:min-w-[110px]">
+                      {lt.name}
+                    </TableHead>
+                  ))}
+                  {canManage && (
+                    <TableHead className="min-w-[88px] text-center sm:min-w-[110px]">
+                      Actions
+                    </TableHead>
+                  )}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {groups.map((group) => {
+                  const entitlementFor = (ltId: string) =>
+                    group.entitlements.find((e) => e.leave_type_id === ltId);
+                  return (
+                    <motion.tr
+                      key={group.id}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="group border-b border-border hover:bg-ink-50/60"
+                    >
+                      <TableCell className="sticky left-0 z-10 bg-surface group-hover:bg-ink-50/60">
+                        <div className="flex items-center gap-3">
+                          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent-100 text-accent-700">
+                            <ShieldCheck className="size-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-medium text-foreground">{group.name}</div>
+                            <GroupAttributes group={group} />
+                          </div>
+                        </div>
+                      </TableCell>
+                      {leaveTypes.map((lt) => {
+                        const ent = entitlementFor(lt.id);
+                        return (
+                          <TableCell key={lt.id} className="text-center">
+                            {ent ? (
+                              <span className="inline-flex h-7 min-w-[40px] items-center justify-center rounded-md bg-ink-50 px-2 text-sm font-medium text-foreground">
+                                {ent.annual_days}
+                              </span>
+                            ) : (
+                              <span className="text-ink-300">&mdash;</span>
+                            )}
+                          </TableCell>
+                        );
+                      })}
+                      {canManage && (
+                        <TableCell className="text-center">
+                          <div className="flex items-center justify-center gap-1">
+                            <Button
+                              size="sm"
+                              variant="subtle"
+                              className="h-7 px-2 text-xs"
+                              onClick={() => {
+                                setEditingGroup(group);
+                                setDialogOpen(true);
+                              }}
+                            >
+                              <Edit3 className="size-3" />
+                              Edit
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              className="size-7 p-0 text-ink-400 hover:text-danger-600"
+                              onClick={() => handleDeleteGroup(group)}
+                              aria-label={`Delete ${group.name}`}
+                            >
+                              <Trash2 className="size-3.5" />
+                            </Button>
                           </div>
                         </TableCell>
-                        {leaveTypes.map((lt) => {
-                          const ent = entitlementFor(lt.id);
-                          return (
-                            <TableCell key={lt.id} className="text-center">
-                              {ent ? (
-                                <span className="inline-flex h-7 min-w-[40px] items-center justify-center rounded-md bg-ink-50 px-2 text-sm font-medium text-foreground">
-                                  {ent.annual_days}
-                                </span>
-                              ) : (
-                                <span className="text-ink-300">&mdash;</span>
-                              )}
-                            </TableCell>
-                          );
-                        })}
-                        {canManage && (
-                          <TableCell className="text-center">
-                            <div className="flex items-center justify-center gap-1">
-                              <Button
-                                size="sm"
-                                variant="subtle"
-                                className="h-7 px-2 text-xs"
-                                onClick={() => {
-                                  setEditingGroup(group);
-                                  setDialogOpen(true);
-                                }}
-                              >
-                                <Edit3 className="size-3" />
-                                Edit
-                              </Button>
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="ghost"
-                                className="size-7 p-0 text-ink-400 hover:text-danger-600"
-                                onClick={() => handleDeleteGroup(group)}
-                                aria-label={`Delete ${group.name}`}
-                              >
-                                <Trash2 className="size-3.5" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        )}
-                      </motion.tr>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
+                      )}
+                    </motion.tr>
+                  );
+                })}
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>

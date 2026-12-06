@@ -289,8 +289,8 @@ export function AuditLogPage() {
 
       {/* Filters */}
       <Card className="mb-4 p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative flex-1 sm:max-w-xs">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="relative w-full sm:max-w-xs sm:min-w-48 sm:flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" />
             <Input
               placeholder="Search entity, values…"
@@ -299,7 +299,7 @@ export function AuditLogPage() {
               className="pl-10"
             />
           </div>
-          <div className="relative flex-1 sm:max-w-xs">
+          <div className="relative w-full sm:max-w-xs sm:min-w-48 sm:flex-1">
             <User className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" />
             <Input
               placeholder="Filter by user (name or ID)"
@@ -308,14 +308,14 @@ export function AuditLogPage() {
               className="pl-10"
             />
           </div>
-          <div className="flex items-center gap-2 text-sm">
+          <div className="flex w-full items-center gap-2 text-sm sm:w-auto">
             <span className="hidden text-ink-400 sm:inline">Date</span>
             <Input
               type="date"
               aria-label="From date"
               value={fromDate}
               onChange={(e) => handleFromDateChange(e.target.value)}
-              className="w-full sm:w-40"
+              className="min-w-0 flex-1 sm:w-40 sm:flex-none"
             />
             <span className="text-ink-400">–</span>
             <Input
@@ -323,11 +323,11 @@ export function AuditLogPage() {
               aria-label="To date"
               value={toDate}
               onChange={(e) => handleToDateChange(e.target.value)}
-              className="w-full sm:w-40"
+              className="min-w-0 flex-1 sm:w-40 sm:flex-none"
             />
           </div>
           <Select value={actionFilter} onValueChange={handleActionChange}>
-            <SelectTrigger className="sm:w-40">
+            <SelectTrigger className="w-full sm:w-40">
               <SelectValue placeholder="Action" />
             </SelectTrigger>
             <SelectContent>
@@ -339,7 +339,7 @@ export function AuditLogPage() {
             </SelectContent>
           </Select>
           <Select value={entityFilter} onValueChange={handleEntityChange}>
-            <SelectTrigger className="sm:w-44">
+            <SelectTrigger className="w-full sm:w-44">
               <SelectValue placeholder="Entity" />
             </SelectTrigger>
             <SelectContent>
@@ -350,7 +350,7 @@ export function AuditLogPage() {
               ))}
             </SelectContent>
           </Select>
-          <div className="ml-auto text-sm text-ink-500" aria-live="polite">
+          <div className="text-sm whitespace-nowrap text-ink-500 sm:ml-auto" aria-live="polite">
             {total} {total === 1 ? 'entry' : 'entries'}
           </div>
         </div>
@@ -445,7 +445,7 @@ export function AuditLogPage() {
                       {entry.status || 'Success'}
                     </Badge>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="whitespace-nowrap">
                     <div className="text-sm text-ink-600">
                       {formatDate(entry.timestamp, {
                         year: 'numeric',

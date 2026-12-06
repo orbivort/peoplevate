@@ -108,6 +108,13 @@ describe('AppShell', () => {
     expect(screen.getByRole('button', { name: 'Open navigation' })).toBeInTheDocument();
   });
 
+  it('keeps an accessible name on the icon-only search trigger', () => {
+    renderShell({ id: '1', role: 'Admin', email: 'admin@example.com' });
+    // The visible "Search" label and shortcut hint are hidden below md; the
+    // accessible name must not disappear with them.
+    expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument();
+  });
+
   it('opens the destination palette and filters by query', () => {
     renderShell({ id: '1', role: 'Admin', email: 'admin@example.com' });
     fireEvent.click(screen.getByRole('button', { name: /search/i }));

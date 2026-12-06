@@ -489,6 +489,116 @@ export const handlers = [
     return json({ breaches: getStore().mockBreaches });
   }),
 
+  // ── Consent (GDPR Art. 7) ───────────────────────────────────────────────
+  http.get('/api/consent', async ({ request }) => {
+    await simulateLatency();
+    const url = new URL(request.url);
+    const email = url.searchParams.get('dataSubjectEmail');
+    const userId = url.searchParams.get('dataSubjectUserId');
+    let consents = getStore().mockConsentRecords;
+    if (email) consents = consents.filter((c) => c.dataSubjectEmail === email);
+    if (userId) consents = consents.filter((c) => c.dataSubjectUserId === userId);
+    return json({ consents });
+  }),
+  http.post('/api/consent', async ({ request }) => {
+    await simulateLatency();
+    const body = (await request.json()) as Record<string, unknown>;
+    const now = new Date().toISOString();
+    const record = {
+      id: crypto.randomUUID(),
+      dataSubjectUserId: body.dataSubjectUserId != null ? toText(body.dataSubjectUserId) : null,
+      dataSubjectEmail: toText(body.dataSubjectEmail),
+      processingPurpose: toText(body.processingPurpose),
+      consentText: toText(body.consentText),
+      noticeVersion: toText(body.noticeVersion, 'v1'),
+      mechanism: toText(body.mechanism, 'CHECKBOX'),
+      ipAddressTruncated: null,
+      status: 'GIVEN',
+      withdrawsConsentId: null,
+      lawfulBasisOverride: null,
+      recordedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    };
+    insert(getStore().mockConsentRecords, record as never);
+    return HttpResponse.json({ consent: record }, { status: 201 });
+  }),
+  http.post('/api/consent/withdraw', async ({ request }) => {
+    await simulateLatency();
+    const body = (await request.json()) as Record<string, unknown>;
+    const originalId = toText(body.originalConsentId);
+    const original = getStore().mockConsentRecords.find((c) => c.id === originalId);
+    if (!original) return HttpResponse.json({ error: 'Consent record not found' }, { status: 404 });
+    const now = new Date().toISOString();
+    original.status = 'WITHDRAWN';
+    original.updatedAt = now;
+    const withdrawal = {
+      id: crypto.randomUUID(),
+      dataSubjectUserId: original.dataSubjectUserId ?? null,
+      dataSubjectEmail: original.dataSubjectEmail,
+      processingPurpose: original.processingPurpose,
+      consentText: original.consentText,
+      noticeVersion: original.noticeVersion,
+      mechanism: original.mechanism,
+      ipAddressTruncated: null,
+      status: 'WITHDRAWN',
+      withdrawsConsentId: original.id,
+      lawfulBasisOverride:
+        body.lawfulBasisOverride != null ? toText(body.lawfulBasisOverride) : null,
+      recordedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    };
+    insert(getStore().mockConsentRecords, withdrawal as never);
+    return HttpResponse.json({ withdrawal }, { status: 201 });
+  }),
+
+  // ── Admin surfaces used during navigation ───────────────────────────────
+  // These read-only endpoints back sidebar pages. Without handlers they fell
+  // through to the real backend, which answered 401 (mock mode has no token).
+  http.get('/api/users', async ({ request }) => {
+    await simulateLatency();
+    const url = new URL(request.url);
+    const role = url.searchParams.get('role');
+    const search = url.searchParams.get('search')?.toLowerCase();
+    let users = getStore().demoUsers.map(({ password: _pw, ...user }) => user);
+    if (role) users = users.filter((u) => u.role === role);
+    if (search) users = users.filter((u) => u.email.toLowerCase().includes(search));
+    return json({ users });
+  }),
+  http.get('/api/anomalies', async () => {
+    await simulateLatency();
+    return json({ alerts: getStore().mockAnomalyAlerts });
+  }),
+  http.get('/api/keys', async ({ request }) => {
+    await simulateLatency();
+    const purpose = new URL(request.url).searchParams.get('purpose');
+    const versions = purpose
+      ? getStore().mockKeyVersions.filter((v) => v.purpose === purpose)
+      : getStore().mockKeyVersions;
+    return json({ versions });
+  }),
+  http.get('/api/dsar', async ({ request }) => {
+    await simulateLatency();
+    const status = new URL(request.url).searchParams.get('status');
+    const dsars = status
+      ? getStore().mockDsars.filter((d) => d.status === status)
+      : getStore().mockDsars;
+    return json({ dsars });
+  }),
+  http.get('/api/breach', async ({ request }) => {
+    await simulateLatency();
+    const status = new URL(request.url).searchParams.get('status');
+    const breaches = status
+      ? getStore().mockBreaches.filter((b) => b.containmentStatus === status)
+      : getStore().mockBreaches;
+    return json({ breaches });
+  }),
+  http.get('/api/retention/policies', async () => {
+    await simulateLatency();
+    return json({ policies: getStore().mockRetentionPolicies });
+  }),
+
   // ── Utility ─────────────────────────────────────────────────────────────
   http.post('/api/mock/reset', async () => {
     resetStore();

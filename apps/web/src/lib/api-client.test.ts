@@ -24,12 +24,25 @@ vi.mock('@/lib/auth-storage', () => ({
   authStorage,
 }));
 
-import { api } from './api-client';
+import { api, registerSessionExpiredHandler } from './api-client';
+import { config } from './config';
+
+/**
+ * `config` is exported `as const`, so the flag is readonly at the type level.
+ * These tests exercise the real-backend auth path, so mock mode is switched off
+ * and restored after each test.
+ */
+function setUseMock(value: boolean) {
+  Object.defineProperty(config, 'useMock', { value, configurable: true });
+}
 
 describe('api-client', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
+  const originalUseMock = config.useMock;
 
   beforeEach(() => {
+    vi.clearAllMocks();
+    setUseMock(false);
     authStorage.state.accessToken = 'acc';
     authStorage.state.storedUser = null;
     fetchMock = vi.fn();
@@ -41,6 +54,8 @@ describe('api-client', () => {
   });
 
   afterEach(() => {
+    setUseMock(originalUseMock);
+    registerSessionExpiredHandler(null);
     vi.restoreAllMocks();
   });
 
@@ -52,6 +67,18 @@ describe('api-client', () => {
       json: async () => body,
       text: async () => text,
     } as Response;
+  }
+
+  /** Build a JWT-shaped access token whose `exp` claim is `ms` from now. */
+  function tokenExpiringIn(ms: number): string {
+    const encode = (value: unknown) =>
+      btoa(JSON.stringify(value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const exp = Math.floor((Date.now() + ms) / 1000);
+    return `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ exp })}.sig`;
+  }
+
+  function authorizationOf(init?: RequestInit): string | null {
+    return new Headers(init?.headers).get('Authorization');
   }
 
   it('sends authenticated GET with default headers', async () => {
@@ -154,5 +181,90 @@ describe('api-client', () => {
     });
     await expect(api.get('/api/sec')).rejects.toThrow();
     expect(authStorage.clear).toHaveBeenCalled();
+  });
+
+  it('coalesces concurrent 401s into a single refresh call', async () => {
+    let refreshCalls = 0;
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (String(url).includes('/auth/refresh')) {
+        refreshCalls += 1;
+        return okJson({ accessToken: 'new-access' });
+      }
+      return authorizationOf(init) === 'Bearer new-access'
+        ? okJson({ ok: true })
+        : okJson({ error: 'unauthorized' }, 401);
+    });
+
+    const results = await Promise.all([
+      api.get<{ ok: boolean }>('/api/a'),
+      api.get<{ ok: boolean }>('/api/b'),
+      api.get<{ ok: boolean }>('/api/c'),
+    ]);
+
+    // Token rotation is single-use: more than one refresh would invalidate it.
+    expect(refreshCalls).toBe(1);
+    expect(results).toEqual([{ ok: true }, { ok: true }, { ok: true }]);
+    expect(authStorage.clear).not.toHaveBeenCalled();
+  });
+
+  it('keeps the session when the refresh endpoint fails transiently', async () => {
+    const onExpired = vi.fn();
+    registerSessionExpiredHandler(onExpired);
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).includes('/auth/refresh')) {
+        return okJson({ error: 'upstream unavailable' }, 503);
+      }
+      return okJson({ error: 'unauthorized' }, 401);
+    });
+
+    await expect(api.get('/api/sec')).rejects.toThrow('Could not refresh the session');
+    expect(authStorage.clear).not.toHaveBeenCalled();
+    expect(onExpired).not.toHaveBeenCalled();
+    expect(authStorage.state.accessToken).toBe('acc');
+  });
+
+  it('retries with a token refreshed by another request instead of signing out', async () => {
+    fetchMock.mockImplementation(async (_url: string, init?: RequestInit) => {
+      if (authorizationOf(init) === 'Bearer acc') {
+        // Simulate a concurrent refresh completing while this request is in flight.
+        authStorage.state.accessToken = 'new-access';
+        return okJson({ error: 'unauthorized' }, 401);
+      }
+      return okJson({ ok: true });
+    });
+
+    await expect(api.get('/api/sec')).resolves.toEqual({ ok: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(authStorage.clear).not.toHaveBeenCalled();
+  });
+
+  it('refreshes proactively when the access token is about to expire', async () => {
+    authStorage.state.accessToken = tokenExpiringIn(10_000);
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (String(url).includes('/auth/refresh')) {
+        return okJson({ accessToken: 'fresh-access' });
+      }
+      return authorizationOf(init) === 'Bearer fresh-access'
+        ? okJson({ ok: true })
+        : okJson({ error: 'unauthorized' }, 401);
+    });
+
+    await expect(api.get('/api/sec')).resolves.toEqual({ ok: true });
+    expect(String(fetchMock.mock.calls[0]![0])).toContain('/api/auth/refresh');
+    expect(authorizationOf(fetchMock.mock.calls[1]![1])).toBe('Bearer fresh-access');
+  });
+
+  it('never ends the session on a 401 while running in mock mode', async () => {
+    // Mock mode has no real session: a request that falls through to the
+    // backend (missing MSW handler) must not sign the demo user out.
+    setUseMock(true);
+    const onExpired = vi.fn();
+    registerSessionExpiredHandler(onExpired);
+    fetchMock.mockResolvedValue(await okJson({ error: 'No token provided' }, 401));
+
+    await expect(api.get('/api/consent')).rejects.toThrow('No token provided');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(authStorage.clear).not.toHaveBeenCalled();
+    expect(onExpired).not.toHaveBeenCalled();
   });
 });
