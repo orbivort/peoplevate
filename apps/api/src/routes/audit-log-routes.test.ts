@@ -203,8 +203,50 @@ describe('audit-log-routes', () => {
         mocked.findMany.mockClear();
         await request(buildApp()).get(`/api/audit-log?entity=${entity}`);
         const where = mocked.findMany.mock.calls[0]![0]!.where as Record<string, unknown>;
-        expect(where.entity).toBe(entity);
+        expect(where.entity).toBe(entity.toUpperCase().replace(/-/g, '_'));
       }
+    });
+
+    it('treats the UI "all" sentinel as no filter instead of a Prisma enum value', async () => {
+      mocked.getAuthUser.mockReturnValue({
+        userId: 'u-1',
+        email: 'admin@example.com',
+        role: 'ADMIN',
+      });
+
+      const res = await request(buildApp()).get('/api/audit-log?action=all&entity=all');
+
+      expect(res.status).toBe(200);
+      const where = mocked.findMany.mock.calls[0]![0]!.where as Record<string, unknown>;
+      expect(where.action).toBeUndefined();
+      expect(where.entity).toBeUndefined();
+    });
+
+    it('normalizes lowercase entity filters to the canonical enum value', async () => {
+      mocked.getAuthUser.mockReturnValue({
+        userId: 'u-1',
+        email: 'admin@example.com',
+        role: 'ADMIN',
+      });
+
+      await request(buildApp()).get('/api/audit-log?entity=employees');
+
+      const where = mocked.findMany.mock.calls[0]![0]!.where as Record<string, unknown>;
+      expect(where.entity).toBe('EMPLOYEES');
+    });
+
+    it('drops enum filter values that are not valid enum members', async () => {
+      mocked.getAuthUser.mockReturnValue({
+        userId: 'u-1',
+        email: 'admin@example.com',
+        role: 'ADMIN',
+      });
+
+      const res = await request(buildApp()).get('/api/audit-log?action=not-a-real-action');
+
+      expect(res.status).toBe(200);
+      const where = mocked.findMany.mock.calls[0]![0]!.where as Record<string, unknown>;
+      expect(where.action).toBeUndefined();
     });
 
     it('applies HR_MANAGER entity scope even when a GDPR action filter is present', async () => {

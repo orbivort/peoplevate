@@ -334,6 +334,13 @@ describe('data-layer getters (mock mode)', () => {
     expect(data).toEqual([]);
   });
 
+  it('getDocuments skips the request when the employee id is empty', async () => {
+    const { mode, data } = await getDocuments('');
+    expect(mode).toBe('mock');
+    expect(data).toEqual([]);
+    expect(hoisted.documentListByEmployee).not.toHaveBeenCalled();
+  });
+
   it('calls the repository in mock mode and falls back to mock data when MSW is not running', async () => {
     await Promise.all([
       getEmployees(),
@@ -422,6 +429,13 @@ describe('data-layer getters (api mode)', () => {
     expect(mode).toBe('api');
     expect(data).toHaveLength(1);
     expect(hoisted.documentListByEmployee).toHaveBeenCalledWith('7');
+  });
+
+  it('getDocuments skips the request when the employee id is empty', async () => {
+    const { mode, data } = await getDocuments('');
+    expect(mode).toBe('api');
+    expect(data).toEqual([]);
+    expect(hoisted.documentListByEmployee).not.toHaveBeenCalled();
   });
 
   it('returns an empty api result without falling back to mock data', async () => {

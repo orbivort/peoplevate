@@ -3,7 +3,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { prisma } from '../config/prisma.js';
 import { authenticate, getAuthUser } from '../middleware/auth.js';
 import { requireRoles } from '../middleware/rbac.js';
-import { AuditEntity, UserRole } from '#prisma';
+import { AuditAction, AuditEntity, UserRole } from '#prisma';
 import { summarizeAuditRow } from '../services/audit-service.js';
 
 export const auditLogRoutes: Router = Router();
@@ -43,6 +43,26 @@ function parsePageSize(value: string | undefined): number {
   return match ?? DEFAULT_PAGE_SIZE;
 }
 
+/** Canonical `AuditAction` / `AuditEntity` wire values, as accepted by Prisma. */
+const AUDIT_ACTIONS = new Set<string>(Object.values(AuditAction));
+const AUDIT_ENTITIES = new Set<string>(Object.values(AuditEntity));
+
+/**
+ * Resolve a client-supplied filter value to a canonical enum member.
+ *
+ * The UI sends lowercase entity names (`employees`) and the `all` sentinel for
+ * "no filter"; neither is a valid Prisma enum value. Passing them straight to
+ * Prisma raises a validation error (HTTP 500), so anything that does not map
+ * onto the enum is treated as "filter omitted". Matching is case-insensitive
+ * and accepts kebab-case values such as `data-subject-rights`.
+ */
+function parseEnumFilter(value: string | undefined, allowed: Set<string>): string | undefined {
+  if (!value) return undefined;
+  const normalized = value.trim().toUpperCase().replace(/-/g, '_');
+  if (!normalized || normalized === 'ALL') return undefined;
+  return allowed.has(normalized) ? normalized : undefined;
+}
+
 auditLogRoutes.use(authenticate);
 
 auditLogRoutes.get(
@@ -63,12 +83,16 @@ auditLogRoutes.get(
 
       if (actor.role === UserRole.HR_MANAGER) {
         where.entity = { in: [AuditEntity.EMPLOYEES, AuditEntity.DOCUMENTS] };
-      } else if (entity) {
-        where.entity = entity;
+      } else {
+        const entityFilter = parseEnumFilter(entity, AUDIT_ENTITIES);
+        if (entityFilter) {
+          where.entity = entityFilter;
+        }
       }
 
-      if (action) {
-        where.action = action;
+      const actionFilter = parseEnumFilter(action, AUDIT_ACTIONS);
+      if (actionFilter) {
+        where.action = actionFilter;
       }
 
       // Free-text search and the actor (user) filter are independent AND'd

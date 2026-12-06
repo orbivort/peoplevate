@@ -66,6 +66,28 @@ describe('LoginPage', () => {
     expect(link).toHaveAttribute('href', '/forgot-password');
   });
 
+  it('tabs email -> password -> Sign in -> Forgot password', async () => {
+    render(<LoginPage />);
+    const user = userEvent.setup();
+
+    const email = screen.getByLabelText('Email address');
+    const password = screen.getByLabelText('Password');
+    const submit = screen.getByRole('button', { name: /^Sign in$/ });
+    const forgot = screen.getByRole('link', { name: /Forgot password/i });
+
+    email.focus();
+    expect(email).toHaveFocus();
+
+    await user.tab();
+    expect(password).toHaveFocus();
+
+    await user.tab();
+    expect(submit).toHaveFocus();
+
+    await user.tab();
+    expect(forgot).toHaveFocus();
+  });
+
   it('shows required-field validation errors when submitted empty', async () => {
     render(<LoginPage />);
     await userEvent.click(screen.getByRole('button', { name: /^Sign in$/ }));

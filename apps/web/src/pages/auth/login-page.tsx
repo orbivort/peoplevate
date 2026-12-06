@@ -112,14 +112,9 @@ export function LoginPage() {
                     </div>
 
                     <div>
-                      <div className="flex items-baseline justify-between gap-3">
-                        <label htmlFor="password" className={inputLabel}>
-                          Password
-                        </label>
-                        <Link to="/forgot-password" className={quietLink}>
-                          Forgot password?
-                        </Link>
-                      </div>
+                      <label htmlFor="password" className={inputLabel}>
+                        Password
+                      </label>
                       <Field
                         id="password"
                         name="password"
@@ -155,6 +150,15 @@ export function LoginPage() {
                         'Sign in'
                       )}
                     </button>
+
+                    {/* After the submit button in the DOM so the primary flow
+                        (email → password → Sign in) is not interrupted by a
+                        secondary action when tabbing. */}
+                    <div className="text-center">
+                      <Link to="/forgot-password" className={quietLink}>
+                        Forgot password?
+                      </Link>
+                    </div>
                   </Form>
                   {showDemoAccounts && <DemoAccounts />}
                 </>

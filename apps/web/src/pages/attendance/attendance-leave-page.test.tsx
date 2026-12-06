@@ -568,3 +568,49 @@ describe('AttendanceLeavePage — clock-in failure', () => {
     expect(screen.getByRole('tab', { name: /my leave/i })).toBeInTheDocument();
   });
 });
+
+describe('AttendanceLeavePage — server clock state', () => {
+  const today = new Date().toISOString().slice(0, 10);
+
+  it('restores an existing clock-in from the server instead of posting a duplicate', async () => {
+    summaryMock.mockResolvedValue([
+      {
+        id: 'att-1',
+        employeeId: 'e1',
+        employeeName: 'Alice Admin',
+        date: today,
+        clockIn: `${today}T08:00:00.000Z`,
+        clockOut: null,
+        totalHours: 0,
+        status: 'Present',
+      },
+    ]);
+    render(<AttendanceLeavePage />);
+
+    expect(await screen.findByText(/clocked in at/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /clock in/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /clock out/i })).toBeEnabled();
+    expect(clockMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps clock-in disabled once the day is complete on the server', async () => {
+    summaryMock.mockResolvedValue([
+      {
+        id: 'att-1',
+        employeeId: 'e1',
+        employeeName: 'Alice Admin',
+        date: today,
+        clockIn: `${today}T08:00:00.000Z`,
+        clockOut: `${today}T17:00:00.000Z`,
+        totalHours: 9,
+        status: 'Present',
+      },
+    ]);
+    render(<AttendanceLeavePage />);
+
+    expect(await screen.findByText(/clocked out at/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /clock in/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /clock out/i })).toBeDisabled();
+  });
+});
+

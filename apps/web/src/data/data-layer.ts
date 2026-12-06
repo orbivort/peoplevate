@@ -341,6 +341,13 @@ export function getExpiryAlerts(): Promise<{ data: ExpiryAlert[]; mode: DataMode
 export function getDocuments(
   employeeId: string,
 ): Promise<{ data: EmployeeDocument[]; mode: DataMode }> {
+  // Callers such as the employee profile page render before the employee
+  // record resolves, so they pass an empty id. Requesting `/api/documents/
+  // employee/` (no id) matches no route, 404s and logs a spurious fallback
+  // warning — skip the call instead and report no documents.
+  if (!employeeId) {
+    return Promise.resolve({ data: [], mode: isRealBackend() ? 'api' : 'mock' });
+  }
   const mock = mockDocuments.filter((d) => d.employeeId === employeeId);
   return withFallback(() => documentRepo.listByEmployee(employeeId), mock);
 }

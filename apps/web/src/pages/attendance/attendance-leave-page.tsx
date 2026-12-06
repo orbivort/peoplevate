@@ -368,6 +368,22 @@ export function AttendanceLeavePage() {
           ipAddress: a.ipAddress,
         }));
         setAttendanceRecords(records);
+        // The clock widget is otherwise backed only by localStorage, so a
+        // clock-in made in another browser (or after clearing site data) leaves
+        // this tab convinced you have not clocked in yet; clicking again posts a
+        // duplicate the API rejects with 400 "Already clocked in". Reconcile
+        // with the server's record for today whenever it has one.
+        if (attendanceDate === todayStr() && employee?.id) {
+          const own = records.find((r) => r.employeeId === employee.id);
+          if (own && (own.clockIn || own.clockOut)) {
+            setClockState({
+              clockedIn: Boolean(own.clockIn) && !own.clockOut,
+              clockInTime: own.clockIn ?? null,
+              clockOutTime: own.clockOut ?? null,
+              date: todayStr(),
+            });
+          }
+        }
         setLeaveRequests(reqs);
         // `rawBalances` is already a flattened list of LeaveBalance records
         // (the repo flattens the backend's per-employee wrapper).
@@ -754,7 +770,7 @@ export function AttendanceLeavePage() {
                       variant={clockState.clockedIn ? 'outline' : 'accent'}
                       size="lg"
                       onClick={handleClockIn}
-                      disabled={clockState.clockedIn}
+                      disabled={Boolean(clockState.clockInTime)}
                       className="gap-2"
                     >
                       <LogIn className="size-5" />
