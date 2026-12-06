@@ -1,0 +1,25 @@
+# Code ownership for Peoplevate.
+#
+# Keep this file in sync with the workspace boundaries: API, web, shared
+# contracts and the operator docs each have a distinct reviewer group. Replace
+# the placeholder owner below with the real GitHub users/teams when they exist;
+# CODEOWNERS requires a user or team that can be added as a reviewer.
+
+# Repository-wide fallback.
+* @orbivort
+
+# Backend: Express routes, services, Prisma schema and migrations.
+/apps/api/ @orbivort
+
+# Frontend: React app, design system styles and user-facing flows.
+/apps/web/ @orbivort
+
+# Wire contracts shared by both apps (changes here affect the API and the web
+# app, so they need both reviewers in practice).
+/packages/contracts/ @orbivort
+
+# Operator and contributor documentation.
+/docs/ @orbivort
+
+# CI, release automation and dependency policy.
+/.github/ @orbivort

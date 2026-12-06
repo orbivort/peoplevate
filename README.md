@@ -270,7 +270,7 @@ All scripts run from the repository root via pnpm.
 | `pnpm test:typecheck`                                            | Type-check the test suites                                                      |
 | `pnpm db:*`                                                      | Prisma generate / migrate / push / seed / studio                                |
 | `pnpm audit`                                                     | Audit dependencies via the npm registry                                         |
-| `pnpm ci`                                                        | Full CI pass: typecheck, test typecheck, lint, CSS lint, format check, coverage |
+| `pnpm run ci`                                                        | Full CI pass: typecheck, test typecheck, lint, CSS lint, format check, coverage |
 
 ## Environment Variables
 
@@ -372,6 +372,7 @@ To report a vulnerability, see our [SECURITY.md](./SECURITY.md) policy.
 | [Usage Guide](./docs/usage-guide.md)                 | All users, HR, managers, admins        | How each functional module works, role-based workflows and frontend routes          |
 | [Roles & Permissions](./docs/roles-permissions.md)   | Admins, HR managers, operators         | The RBAC role matrix and capability mapping across the system                       |
 | [API Overview](./docs/api-overview.md)               | API consumers, integrators, developers | REST endpoint reference for the backend API                                         |
+| [Architecture](./docs/architecture.md)               | Developers, DevOps, maintainers        | Repository map, dependency rule, env flow, and dev/production topologies             |
 | [Deployment](./docs/deployment.md)                   | Operators, DevOps, admins              | Production deployment, including the recommended Docker Compose stack               |
 
 ## Tech Stack
@@ -436,7 +437,7 @@ to propose what comes next.
 
 Contributions are welcome — see [CONTRIBUTING.md](./CONTRIBUTING.md) for development setup,
 conventions and the release process, and our [Code of Conduct](./CODE_OF_CONDUCT.md) for
-community expectations. Run `pnpm ci` before opening a pull request.
+community expectations. Run `pnpm run ci` before opening a pull request.
 
 ## License
 

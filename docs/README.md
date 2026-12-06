@@ -11,12 +11,14 @@ consumers who install and run the product.
 | [Usage Guide](./usage-guide.md)               | All users, HR, managers, admins        | How to use each functional module, role-based workflows, and frontend routes. Start here.           |
 | [Roles & Permissions](./roles-permissions.md) | Admins, HR managers, operators         | The RBAC role matrix and capability mapping across the system.                                      |
 | [API Overview](./api-overview.md)             | API consumers, integrators, developers | REST endpoint reference for the backend API.                                                        |
+| [Architecture](./architecture.md)             | Developers, DevOps, maintainers        | Repository map, dependency rule, configuration flow, and development/production topologies.          |
 | [Deployment](./deployment.md)                 | Operators, DevOps, admins              | How to deploy and operate Peoplevate in production, including the recommended Docker Compose stack. |
 
 ## Where Things Live
 
 - **Product README** — [`../README.md`](../README.md) covers prerequisites, installation, common scripts, and environment variables.
 - **Contributing** — [`../CONTRIBUTING.md`](../CONTRIBUTING.md) covers development setup, conventions, and testing.
+- **Architecture decisions** — [`./adr/`](./adr/) records why the workspace, shared packages, environment handling and Docker stacks are shaped the way they are.
 - **Security policy** — [`../SECURITY.md`](../SECURITY.md) describes how to report vulnerabilities.
 
 ## Suggested Reading Order

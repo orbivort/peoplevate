@@ -22,7 +22,7 @@
 #
 #   3. Grouping keys off the SemVer level, not off release notes. Dependabot
 #      cannot read changelogs, so "introduces no breaking change" stays a
-#      review-time judgement: the grouped PR still needs a green `pnpm ci` and a
+#      review-time judgement: the grouped PR still needs a green `pnpm run ci` and a
 #      skim of the releases it lists before merge. A `0.x` minor is grouped by
 #      the same rule even though its author may treat it as breaking — the
 #      reviewer, not the bot, is the gate.

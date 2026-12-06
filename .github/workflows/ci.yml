@@ -14,6 +14,70 @@ permissions:
   contents: read
 
 jobs:
+  # Detect which parts of the monorepo changed. Expensive jobs (integration,
+  # E2E, Docker) consult these outputs so a docs-only or web-only change does
+  # not pay for them. Validate/test always run: they are fast and their check
+  # names stay stable for branch protection.
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      web: ${{ steps.filter.outputs.web }}
+      docker: ${{ steps.filter.outputs.docker }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          # paths-filter diffs against the base commit; shallow clones do not
+          # contain it.
+          fetch-depth: 0
+
+      - name: Filter changed paths
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            api:
+              - 'apps/api/**'
+              - 'packages/contracts/**'
+              - 'packages/tsconfig/**'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'package.json'
+              - '.github/actions/setup/**'
+            web:
+              - 'apps/web/**'
+              - 'packages/contracts/**'
+              - 'packages/tsconfig/**'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'package.json'
+              - '.github/actions/setup/**'
+            docker:
+              - 'apps/api/Dockerfile'
+              - 'apps/web/Dockerfile'
+              - 'apps/web/nginx.conf'
+              - 'docker-compose.yml'
+              - 'docker-compose.dev.yml'
+              - '.dockerignore'
+              - '.env.example'
+              - 'pnpm-lock.yaml'
+              - 'package.json'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.21.0
+
+      - name: List packages affected since main
+        # pnpm resolves changed workspace packages (and their dependents) from
+        # git. Logged for diagnosis; the path filters above decide which heavy
+        # jobs run.
+        shell: bash
+        run: pnpm --filter "...[origin/main]" list --depth -1
+
   # Validate code quality: typecheck, lint, formatting, and production build.
   # Split into a frontend/backend matrix to run in parallel and fail fast per package.
   validate:
@@ -26,9 +90,11 @@ jobs:
         include:
           - dir: web
             filter: '@peoplevate/web'
+            image: frontend
             testTypecheckScript: typecheck:test
           - dir: api
             filter: '@peoplevate/api'
+            image: backend
             testTypecheckScript: test:typecheck
 
     steps:
@@ -90,10 +156,12 @@ jobs:
         include:
           - dir: web
             filter: '@peoplevate/web'
+            image: frontend
             flag: frontend
             coverage: apps/web/coverage
           - dir: api
             filter: '@peoplevate/api'
+            image: backend
             flag: backend
             coverage: apps/api/coverage
 
@@ -152,7 +220,9 @@ jobs:
     name: API integration tests
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    needs: [validate, format]
+    needs: [changes, validate, format]
+    # Integration only exercises the API; skip it for web/docs-only changes.
+    if: needs.changes.outputs.api == 'true'
 
     services:
       postgres:
@@ -201,7 +271,9 @@ jobs:
     name: E2E tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    needs: [validate, format]
+    needs: [changes, validate, format]
+    # E2E boots both apps; skip it when neither side changed.
+    if: needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true'
 
     services:
       postgres:
@@ -268,3 +340,63 @@ jobs:
             apps/e2e/playwright-report
             apps/e2e/test-results
           if-no-files-found: ignore
+
+  # Validate both Compose files and build the production images without
+  # pushing them. This catches Dockerfile/Compose drift (targets, build args,
+  # healthchecks, env wiring) that unit tests cannot see.
+  docker:
+    name: Docker build (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [changes, format]
+    if: needs.changes.outputs.docker == 'true' || needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dir: api
+            image: backend
+            target: runtime
+          - dir: web
+            image: frontend
+            target: web
+
+    steps:
+      - name: Checkout code
+        # Pin to the commit SHA for supply-chain hardening. Resolve via:
+        #   git ls-remote https://github.com/actions/checkout.git v5
+        uses: actions/checkout@v7
+
+      - name: Prepare environment file
+        # Compose interpolates ${JWT_SECRET:?...} and the backend env_file, and
+        # .env is gitignored. The template's placeholder secrets are >= 32
+        # chars, so config validation succeeds without real credentials.
+        run: cp .env.example .env
+
+      - name: Validate production Compose config
+        run: docker compose config >/dev/null
+
+      - name: Validate development Compose config
+        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml config >/dev/null
+
+      - name: Set up Docker Buildx
+        # Pin to the commit SHA for supply-chain hardening. Resolve via:
+        #   git ls-remote https://github.com/docker/setup-buildx-action.git v4
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build ${{ matrix.image }} image
+        # Only rebuild a service when it (or shared inputs) changed; the
+        # Compose checks above still run for every matrix entry.
+        if: needs.changes.outputs.docker == 'true' || (matrix.dir == 'api' && needs.changes.outputs.api == 'true') || (matrix.dir == 'web' && needs.changes.outputs.web == 'true')
+        # Pin to the commit SHA for supply-chain hardening. Resolve via:
+        #   git ls-remote https://github.com/docker/build-push-action.git v7
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/${{ matrix.dir }}/Dockerfile
+          target: ${{ matrix.target }}
+          # Build-only: CI does not publish images (the Release workflow does).
+          push: false
+          load: false
+          cache-from: type=gha,scope=ci-${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=ci-${{ matrix.image }}

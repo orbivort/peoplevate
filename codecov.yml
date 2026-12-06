@@ -1,0 +1,53 @@
+# Codecov configuration for the Peoplevate monorepo.
+#
+# The CI `test` matrix uploads one coverage report per app with a named flag
+# (`frontend`, `backend`), so Codecov can render per-package status and merge
+# the two reports into the project total.
+codecov:
+  require_ci_to_pass: true
+  notify:
+    wait_for_ci: true
+
+coverage:
+  precision: 2
+  round: down
+  range: '70...90'
+  status:
+    project:
+      default:
+        target: auto
+        threshold: 1%
+    patch:
+      default:
+        target: auto
+        threshold: 1%
+
+# Flags map to the CI matrix `flag` values. `carryforward` keeps the last
+# report when a flag is missing from a run (for example a docs-only change that
+# skips one of the test jobs), instead of reporting it as 0%.
+flags:
+  frontend:
+    paths:
+      - apps/web/src/
+    carryforward: true
+  backend:
+    paths:
+      - apps/api/src/
+    carryforward: true
+
+# Tests, generated Prisma code and internal tooling do not count toward the app
+# coverage that the flags report.
+ignore:
+  - 'apps/**/*.test.ts'
+  - 'apps/**/*.test.tsx'
+  - 'apps/**/test/**'
+  - 'apps/api/generated/**'
+  - 'packages/**'
+  - '**/*.d.ts'
+
+comment:
+  layout: 'reach,diff,flags,files'
+  behavior: default
+  require_changes: true
+  require_base: false
+  require_head: true

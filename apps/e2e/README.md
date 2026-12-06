@@ -68,7 +68,7 @@ pnpm --filter @peoplevate/e2e test:headed
 
 ## CI
 
-E2E is a **release-stability check**, not part of the fast `pnpm ci` gate. Add a
+E2E is a **release-stability check**, not part of the fast `pnpm run ci` gate. Add a
 separate CI job (e.g. `test:e2e`) that runs `pnpm test:e2e` once PostgreSQL is
 available. It resets its own `peoplevate_e2e` database and never touches dev/CI
 test data.

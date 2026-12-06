@@ -34,7 +34,7 @@ This project adheres to a [Code of Conduct](./CODE_OF_CONDUCT.md). By participat
 1. Fork the repository.
 2. Create a feature branch: `git checkout -b feat/my-feature`.
 3. Make your changes following the [project conventions](#project-conventions).
-4. Ensure all checks pass: `pnpm ci`.
+4. Ensure all checks pass: `pnpm run ci`.
 5. Open a pull request targeting `main`.
 
 ## Development Setup
@@ -62,7 +62,7 @@ pnpm dev
 - **Do not edit `apps/api/generated/prisma`** — change `prisma/schema.prisma` and run `pnpm db:generate`.
 - **Formatting:** Prettier (see `.prettierrc`). Run `pnpm format:write` before committing.
 - **Linting:** shared flat config. Unused variables are errors unless prefixed with `_`.
-- **Architecture boundaries:** `apps/*` may depend on `packages/*`; `packages/*` must never import an app. Enforced by `eslint-plugin-boundaries` in `@peoplevate/eslint-config`.
+- **Architecture boundaries:** `apps/*` may depend on `packages/*`; `packages/*` must never import an app. Enforced by `eslint-plugin-boundaries` in `@peoplevate/eslint-config`. The repository map is in [`docs/architecture.md`](./docs/architecture.md) and the rationale in [`docs/adr/`](./docs/adr/).
 - **Shared wire values:** roles, enum labels and API primitives live in `@peoplevate/contracts`; import them rather than re-declaring unions.
 
 ### Package manifest checklist
@@ -94,7 +94,7 @@ pnpm test:typecheck       # type-check test files
 
 - Keep PRs focused on a single concern. Prefer small, reviewable changes.
 - Ensure the PR description clearly explains the what and why, and references related issues.
-- Make sure `pnpm ci` passes (typecheck, test typecheck, lint, CSS lint, format check, coverage).
+- Make sure `pnpm run ci` passes (typecheck, test typecheck, lint, CSS lint, format check, coverage).
 - Keep your branch up to date with `main`.
 
 ## Commit Conventions
@@ -148,7 +148,7 @@ Conventions:
 
 Dependabot **alerts** and **security updates** must be enabled under
 _Settings → Code security_ for the security-update PRs to be created. Before
-merging a dependency PR, run `pnpm ci` and, when a container base image
+merging a dependency PR, run `pnpm run ci` and, when a container base image
 changes, rebuild the affected image with `docker compose build`.
 
 ## Release Process
@@ -215,7 +215,7 @@ from the pushed `release/vX.Y.Z` branch with the title `chore(release): vX.Y.Z`.
 ### Phase 2 — Review
 
 Review the release PR like any other: check the version bump and the
-changelog section, and make sure `pnpm ci` passes. Note that CI may not run
+changelog section, and make sure `pnpm run ci` passes. Note that CI may not run
 automatically on the PR because the branch is pushed with the default
 `GITHUB_TOKEN` (GitHub suppresses workflow runs it triggers itself); run the
 checks locally or approve workflows from the Actions tab if prompted.
