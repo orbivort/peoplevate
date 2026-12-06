@@ -165,3 +165,7 @@ so the check names remain stable for branch protection.
 - [ADR 0002 — shared contracts and TypeScript config](./adr/0002-shared-contracts-and-tsconfig.md)
 - [ADR 0003 — single root environment file](./adr/0003-single-root-env.md)
 - [ADR 0004 — Docker dev overlay and production hardening](./adr/0004-docker-dev-and-hardening.md)
+- [ADR 0005 — package names decoupled from image names](./adr/0005-package-and-image-names.md)
+- [ADR 0006 — release versioning tiers](./adr/0006-versioning-tiers.md)
+- [ADR 0007 — Docker artifacts colocated with their apps](./adr/0007-docker-artifacts-colocated.md)
+- [ADR 0008 — deferred orchestration and database package](./adr/0008-deferred-orchestration-and-database.md)

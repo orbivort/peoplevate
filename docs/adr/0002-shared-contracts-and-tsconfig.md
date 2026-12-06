@@ -18,10 +18,14 @@ strictness flags and Prisma output handling were also copied per package.
      attendance, leave, review, offboarding, clearance and timesheet values.
    - `api.ts` — `PaginationMeta` and `PageQuery`.
    - Built to `dist/` with `tsc -p tsconfig.build.json`; consumers import the built output.
+   - The `exports` map lists only `.`, `./roles`, `./enums` and `./api`. There is no wildcard, so
+     deep imports into `src/` are not a supported entry point.
 2. Add `packages/tsconfig` with `base.json` and `react.json`; apps keep only their own
    `rootDir`/`outDir`/`paths`/`jsx` overrides.
 3. Preserve existing imports: `apps/web/src/types` re-exports the shared display types and the
-   adapters call the contracts helpers (aliases such as `mapRole`/`toBackendRole` stay).
+   adapters call the contracts helpers (aliases such as `mapRole`/`toBackendRole` stay). Only wire
+   values, label maps and API primitives move: entity/DTO interfaces stay in
+   `apps/web/src/types`, because the shape of an API response remains the API's concern.
 4. Add an API parity test (`apps/api/src/config/contract-parity.test.ts`) asserting every shared
    wire value equals its Prisma enum, so the two cannot drift silently.
 5. Generate the Prisma client into `apps/api/generated` (outside `src/`) so it is not compiled as
