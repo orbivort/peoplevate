@@ -156,14 +156,14 @@ export function ProjectTasksPanel({ project, onChanged }: ProjectTasksPanelProps
           }}
         />
         <Button size="sm" onClick={() => void handleAdd()} disabled={busy || !newTaskName.trim()}>
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="size-3.5" />
           Add task
         </Button>
       </div>
 
       {loading ? (
         <div className="flex h-16 items-center gap-2 text-sm text-ink-500">
-          <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+          <RefreshCw className="size-3.5 animate-spin" />
           Loading tasks…
         </div>
       ) : tasks.length === 0 ? (
@@ -171,7 +171,7 @@ export function ProjectTasksPanel({ project, onChanged }: ProjectTasksPanelProps
           No tasks yet — add one so employees can log more granular hours.
         </p>
       ) : (
-        <ul className="divide-y divide-ink-100 rounded-lg border border-ink-200">
+        <ul className="divide-y divide-ink-100 rounded-lg border border-border">
           {tasks.map((task) => (
             <li key={task.id} className="flex items-center justify-between gap-3 px-3 py-2">
               <div className="flex items-center gap-2">
@@ -217,11 +217,11 @@ export function ProjectTasksPanel({ project, onChanged }: ProjectTasksPanelProps
                   variant="ghost"
                   size="icon-sm"
                   aria-label={`Delete task ${task.name}`}
-                  className="text-ink-400 hover:text-red-600"
+                  className="text-ink-400 hover:text-danger-600"
                   disabled={busy}
                   onClick={() => setDeleting(task)}
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="size-3.5" />
                 </Button>
               </div>
             </li>

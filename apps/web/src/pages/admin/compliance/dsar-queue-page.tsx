@@ -43,11 +43,11 @@ const typeLabels: Record<string, string> = {
 };
 
 const statusStyles: Record<string, string> = {
-  PENDING_VERIFICATION: 'border-transparent bg-amber-100 text-amber-800',
-  VERIFIED: 'border-transparent bg-blue-100 text-blue-700',
+  PENDING_VERIFICATION: 'border-transparent bg-warning-100 text-warning-800',
+  VERIFIED: 'border-transparent bg-info-100 text-info-700',
   IN_PROGRESS: 'border-transparent bg-accent-100 text-accent-800',
-  COMPLETED: 'border-transparent bg-green-100 text-green-700',
-  REJECTED: 'border-transparent bg-red-100 text-red-700',
+  COMPLETED: 'border-transparent bg-success-100 text-success-700',
+  REJECTED: 'border-transparent bg-danger-100 text-danger-700',
 };
 
 const statusOptions = [
@@ -103,12 +103,12 @@ export function DsarQueuePage() {
       />
 
       {feedback && (
-        <div className="mb-4 rounded-lg border border-ink-200 bg-white p-3 text-sm text-ink-700">
+        <div className="mb-4 rounded-lg border border-border bg-surface p-3 text-sm text-ink-700">
           {feedback}
         </div>
       )}
       {mode === 'fallback' && (
-        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+        <div className="mb-4 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-800">
           Backend unavailable — showing demo data.
         </div>
       )}
@@ -163,10 +163,10 @@ export function DsarQueuePage() {
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.02, duration: 0.2 }}
-                    className="group border-b border-ink-200 transition-colors hover:bg-ink-50/60"
+                    className="group border-b border-border transition-colors hover:bg-ink-50/60"
                   >
                     <TableCell>
-                      <div className="text-sm font-medium text-ink-900">
+                      <div className="text-sm font-medium text-foreground">
                         {dsar.dataSubjectEmail}
                       </div>
                       <div className="mt-0.5 line-clamp-1 max-w-[240px] text-xs text-ink-500">
@@ -179,7 +179,7 @@ export function DsarQueuePage() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge className={cn('text-[10px]', statusStyles[dsar.status])}>
+                      <Badge className={cn('text-3xs', statusStyles[dsar.status])}>
                         {dsar.status.replace(/_/g, ' ')}
                       </Badge>
                     </TableCell>
@@ -191,7 +191,7 @@ export function DsarQueuePage() {
                         <span
                           className={cn(
                             'text-xs',
-                            overdue ? 'font-medium text-red-600' : 'text-ink-500',
+                            overdue ? 'font-medium text-danger-600' : 'text-ink-500',
                           )}
                         >
                           {overdue ? 'Overdue ' : ''}
@@ -223,8 +223,10 @@ export function DsarQueuePage() {
             <DialogTitle>Update DSAR status</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="rounded-lg border border-ink-200 bg-ink-50 p-3">
-              <div className="text-sm font-medium text-ink-900">{selected?.dataSubjectEmail}</div>
+            <div className="rounded-lg border border-border bg-ink-50 p-3">
+              <div className="text-sm font-medium text-foreground">
+                {selected?.dataSubjectEmail}
+              </div>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-500">
                 <Badge variant="secondary">{typeLabels[selected?.requestType ?? '']}</Badge>
                 <span>{selected?.description}</span>
@@ -248,7 +250,7 @@ export function DsarQueuePage() {
               <div className="space-y-1.5">
                 <Label>Rejection reason</Label>
                 <textarea
-                  className="min-h-[70px] w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 focus:outline-none"
+                  className="min-h-[70px] w-full rounded-md border border-ink-300 bg-surface px-3 py-2 text-sm focus-visible:border-accent-500 focus-visible:ring-2 focus-visible:ring-accent-500/20 focus-visible:outline-hidden"
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder="e.g. identity could not be verified"
@@ -256,8 +258,8 @@ export function DsarQueuePage() {
               </div>
             )}
             {newStatus === 'COMPLETED' && (
-              <div className="flex items-start gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-xs text-green-700">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="flex items-start gap-2 rounded-lg border border-success-200 bg-success-50 p-3 text-xs text-success-700">
+                <ShieldCheck className="mt-0.5 size-4 shrink-0" />
                 <p>
                   Fulfill the request via the data-subject action before marking complete. A record
                   is written to the audit log.

@@ -39,9 +39,9 @@ import { cn, formatDate, initials } from '@/lib/utils';
 import type { EvaluationCycle, PerformanceReview, Rating, ReviewStatus } from '@/types';
 
 const ratingColors: Record<Rating, string> = {
-  1: 'text-red-600 bg-red-100',
+  1: 'text-danger-600 bg-danger-100',
   2: 'text-orange-600 bg-orange-100',
-  3: 'text-amber-600 bg-amber-100',
+  3: 'text-warning-600 bg-warning-100',
   4: 'text-accent-700 bg-accent-100',
   5: 'text-accent-800 bg-accent-200',
 };
@@ -55,21 +55,21 @@ const ratingLabels: Record<Rating, string> = {
 };
 
 const phaseConfig: Record<string, { dot: string; badge: string }> = {
-  'Not Started': { dot: 'bg-gray-400', badge: 'border-transparent bg-gray-100 text-gray-600' },
-  'Self-Evaluation': { dot: 'bg-blue-500', badge: 'border-transparent bg-blue-100 text-blue-700' },
+  'Not Started': { dot: 'bg-ink-400', badge: 'border-transparent bg-ink-100 text-ink-600' },
+  'Self-Evaluation': { dot: 'bg-info-500', badge: 'border-transparent bg-info-100 text-info-700' },
   'Manager Evaluation': {
-    dot: 'bg-amber-500',
-    badge: 'border-transparent bg-amber-100 text-amber-800',
+    dot: 'bg-warning-500',
+    badge: 'border-transparent bg-warning-100 text-warning-800',
   },
   'HR Review': { dot: 'bg-purple-500', badge: 'border-transparent bg-purple-100 text-purple-700' },
-  Completed: { dot: 'bg-green-500', badge: 'border-transparent bg-green-100 text-green-700' },
+  Completed: { dot: 'bg-success-500', badge: 'border-transparent bg-success-100 text-success-700' },
   Closed: { dot: 'bg-ink-400', badge: 'border-transparent bg-ink-100 text-ink-600' },
 };
 
 const reviewStatusConfig: Record<ReviewStatus, string> = {
   'Not Started': 'border-transparent bg-ink-100 text-ink-600',
-  'Self-Evaluation': 'border-transparent bg-blue-100 text-blue-700',
-  'Manager Evaluation': 'border-transparent bg-amber-100 text-amber-800',
+  'Self-Evaluation': 'border-transparent bg-info-100 text-info-700',
+  'Manager Evaluation': 'border-transparent bg-warning-100 text-warning-800',
   'HR Review': 'border-transparent bg-purple-100 text-purple-700',
   Completed: 'border-transparent bg-accent-100 text-accent-800',
 };
@@ -320,12 +320,12 @@ export function PerformancePage() {
     <div>
       {/* Toast notifications */}
       {toast && (
-        <div className="fixed top-4 right-4 z-50 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800 shadow-lg">
+        <div className="fixed top-4 right-4 z-50 rounded-lg border border-success-200 bg-success-50 px-4 py-3 text-sm font-medium text-success-800 shadow-lg">
           {toast}
         </div>
       )}
       {toastError && (
-        <div className="fixed top-4 right-4 z-50 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 shadow-lg">
+        <div className="fixed top-4 right-4 z-50 rounded-lg border border-danger-200 bg-danger-50 px-4 py-3 text-sm font-medium text-danger-800 shadow-lg">
           {toastError}
         </div>
       )}
@@ -359,11 +359,11 @@ export function PerformancePage() {
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="cycles">
-            <CalendarRange className="h-3.5 w-3.5" />
+            <CalendarRange className="size-3.5" />
             Cycles
           </TabsTrigger>
           <TabsTrigger value="reviews">
-            <FileBarChart className="h-3.5 w-3.5" />
+            <FileBarChart className="size-3.5" />
             Reviews
           </TabsTrigger>
         </TabsList>
@@ -374,7 +374,7 @@ export function PerformancePage() {
             <div>
               {isHrOrAdmin && (
                 <Button onClick={() => setCreateDialogOpen(true)} disabled={isSubmitting}>
-                  <Plus className="h-4 w-4" />
+                  <Plus className="size-4" />
                   Create Cycle
                 </Button>
               )}
@@ -421,12 +421,12 @@ export function PerformancePage() {
                             {cycle.status}
                           </Badge>
                           <Badge className={cn('gap-1.5', phase.badge)}>
-                            <span className={cn('h-1.5 w-1.5 rounded-full', phase.dot)} />
+                            <span className={cn('size-1.5 rounded-full', phase.dot)} />
                             {cycle.currentPhase}
                           </Badge>
                         </div>
                         <CardTitle className="flex items-center gap-2">
-                          <Target className="h-4 w-4 text-ink-400" />
+                          <Target className="size-4 text-ink-400" />
                           {cycle.type}
                         </CardTitle>
                         <p className="text-xs text-ink-500">
@@ -561,15 +561,15 @@ export function PerformancePage() {
                         onClick={() => setActiveReviewId(rev.id)}
                         className="flex w-full items-center gap-3 px-6 py-4 text-left transition-colors hover:bg-ink-50"
                       >
-                        <Avatar className="h-10 w-10 shrink-0">
+                        <Avatar className="size-10 shrink-0">
                           <AvatarFallback className="bg-ink-900 text-xs text-ink-50">
                             {initials(rev.employeeName)}
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-medium text-ink-900">{rev.employeeName}</span>
-                            <Badge className={cn('text-[10px]', reviewStatusConfig[rev.status])}>
+                            <span className="font-medium text-foreground">{rev.employeeName}</span>
+                            <Badge className={cn('text-3xs', reviewStatusConfig[rev.status])}>
                               {rev.status}
                             </Badge>
                           </div>
@@ -622,10 +622,10 @@ function PhaseRow({
       <span
         className={cn(
           'flex items-center gap-1.5',
-          active ? 'font-medium text-ink-900' : 'text-ink-500',
+          active ? 'font-medium text-foreground' : 'text-ink-500',
         )}
       >
-        {active && <span className="h-1.5 w-1.5 rounded-full bg-accent-500" />}
+        {active && <span className="size-1.5 rounded-full bg-accent-500" />}
         {label}
       </span>
       <span className="text-ink-400">
@@ -641,17 +641,17 @@ function PhaseDot({ active, label }: { active: boolean; label: string }) {
     <div className="flex items-center gap-1">
       <div
         className={cn(
-          'flex h-5 w-5 items-center justify-center rounded-full',
+          'flex size-5 items-center justify-center rounded-full',
           active ? 'bg-accent-500 text-white' : 'bg-ink-100 text-ink-400',
         )}
       >
         {active ? (
-          <CheckCircle2 className="h-3 w-3" />
+          <CheckCircle2 className="size-3" />
         ) : (
-          <span className="h-1.5 w-1.5 rounded-full bg-ink-300" />
+          <span className="size-1.5 rounded-full bg-ink-300" />
         )}
       </div>
-      <span className="text-[10px] text-ink-500">{label}</span>
+      <span className="text-3xs text-ink-500">{label}</span>
     </div>
   );
 }
@@ -664,7 +664,7 @@ function RatingPill({ rating }: { rating: Rating }) {
         ratingColors[rating],
       )}
     >
-      <Star className="h-3 w-3 fill-current" />
+      <Star className="size-3 fill-current" />
       {rating}
     </div>
   );
@@ -707,31 +707,31 @@ function ReviewDetail({
     <div>
       <button
         onClick={onBack}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 transition-colors hover:text-ink-900"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 transition-colors hover:text-foreground"
       >
         ← Back to reviews
       </button>
 
       {/* Header */}
       <Card className="mb-6 overflow-hidden">
-        <div className="relative h-20 bg-gradient-to-r from-ink-900 to-ink-700">
+        <div className="relative h-20 bg-linear-to-r from-ink-900 to-ink-700">
           <div className="absolute inset-0 opacity-20">
-            <div className="absolute -top-8 right-12 h-32 w-32 rounded-full bg-accent-500/40 blur-3xl" />
+            <div className="absolute -top-8 right-12 size-32 rounded-full bg-accent-500/40 blur-3xl" />
           </div>
         </div>
         <div className="px-6 pb-6">
           <div className="flex items-end gap-4">
-            <Avatar className="-mt-8 h-16 w-16 border-4 border-white shadow-md">
+            <Avatar className="-mt-8 size-16 border-4 border-white shadow-md">
               <AvatarFallback className="bg-ink-900 text-lg text-ink-50">
                 {initials(review.employeeName)}
               </AvatarFallback>
             </Avatar>
             <div className="pb-1">
               <div className="flex items-center gap-3">
-                <h2 className="font-display text-xl font-semibold tracking-tight text-ink-900">
+                <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
                   {review.employeeName}
                 </h2>
-                <Badge className={cn('text-[10px]', reviewStatusConfig[review.status])}>
+                <Badge className={cn('text-3xs', reviewStatusConfig[review.status])}>
                   {review.status}
                 </Badge>
               </div>
@@ -747,13 +747,13 @@ function ReviewDetail({
       <Card className="mb-6">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Award className="h-4 w-4 text-ink-400" />
+            <Award className="size-4 text-ink-400" />
             Competency ratings
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <div className="divide-y divide-ink-100">
-            <div className="grid grid-cols-12 gap-2 bg-ink-50 px-6 py-2 text-[10px] font-semibold tracking-wide text-ink-400 uppercase">
+            <div className="grid grid-cols-12 gap-2 bg-ink-50 px-6 py-2 text-3xs font-semibold tracking-wide text-ink-400 uppercase">
               <div className="col-span-5">Competency</div>
               <div className="col-span-3 text-center">Self</div>
               <div className="col-span-3 text-center">Manager</div>
@@ -762,7 +762,7 @@ function ReviewDetail({
             {review.competencies.map((comp) => (
               <div key={comp.competency} className="grid grid-cols-12 items-center gap-2 px-6 py-3">
                 <div className="col-span-5">
-                  <p className="text-sm font-medium text-ink-900">{comp.competency}</p>
+                  <p className="text-sm font-medium text-foreground">{comp.competency}</p>
                   {comp.comments && <p className="mt-0.5 text-xs text-ink-500">{comp.comments}</p>}
                 </div>
                 <div className="col-span-3 flex justify-center">
@@ -797,7 +797,7 @@ function ReviewDetail({
                 </div>
                 <div className="col-span-1 text-right">
                   {comp.selfRating && comp.managerRating ? (
-                    <CheckCircle2 className="ml-auto h-4 w-4 text-accent-500" />
+                    <CheckCircle2 className="ml-auto size-4 text-accent-500" />
                   ) : null}
                 </div>
               </div>
@@ -811,11 +811,11 @@ function ReviewDetail({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <PenLine className="h-4 w-4 text-ink-400" />
+              <PenLine className="size-4 text-ink-400" />
               Self-evaluation
               {review.selfEvaluationSubmitted ? (
-                <Badge className="border-transparent bg-ink-100 text-[10px] text-ink-600">
-                  <Lock className="h-3 w-3" />
+                <Badge className="border-transparent bg-ink-100 text-3xs text-ink-600">
+                  <Lock className="size-3" />
                   Immutable
                 </Badge>
               ) : null}
@@ -867,7 +867,7 @@ function ReviewDetail({
                   the manager evaluation phase.
                 </p>
                 {selfEvalError && (
-                  <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                  <div className="flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-800">
                     <span className="mt-0.5">⚠</span>
                     <span>{selfEvalError}</span>
                   </div>
@@ -898,11 +898,11 @@ function ReviewDetail({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <UserCheck className="h-4 w-4 text-ink-400" />
+              <UserCheck className="size-4 text-ink-400" />
               Manager evaluation
               {review.managerEvaluationSubmitted ? (
-                <Badge className="border-transparent bg-ink-100 text-[10px] text-ink-600">
-                  <Lock className="h-3 w-3" />
+                <Badge className="border-transparent bg-ink-100 text-3xs text-ink-600">
+                  <Lock className="size-3" />
                   Immutable
                 </Badge>
               ) : null}
@@ -938,7 +938,7 @@ function ReviewDetail({
                   phase.
                 </p>
                 {managerEvalError && (
-                  <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                  <div className="flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-800">
                     <span className="mt-0.5">⚠</span>
                     <span>{managerEvalError}</span>
                   </div>
@@ -970,11 +970,11 @@ function ReviewDetail({
       <Card className="mt-6">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-ink-400" />
+            <TrendingUp className="size-4 text-ink-400" />
             HR final review
             {review.hrFinalized && (
-              <Badge className="border-transparent bg-accent-100 text-[10px] text-accent-800">
-                <Lock className="h-3 w-3" />
+              <Badge className="border-transparent bg-accent-100 text-3xs text-accent-800">
+                <Lock className="size-3" />
                 Finalized
               </Badge>
             )}
@@ -984,16 +984,16 @@ function ReviewDetail({
           {review.hrComments && (
             <div className="rounded-lg bg-ink-50 p-3 text-sm text-ink-700">
               <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-ink-500">
-                <MessageSquare className="h-3 w-3" />
+                <MessageSquare className="size-3" />
                 HR comments
               </div>
               {review.hrComments}
             </div>
           )}
           {review.rebuttal && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+            <div className="rounded-lg border border-warning-200 bg-warning-50 p-3 text-sm text-warning-800">
               <div className="mb-1 flex items-center gap-1.5 text-xs font-medium">
-                <MessageSquare className="h-3 w-3" />
+                <MessageSquare className="size-3" />
                 Employee rebuttal
               </div>
               {review.rebuttal}
@@ -1019,7 +1019,7 @@ function ReviewDetail({
               {!showFinalize ? (
                 <Button onClick={() => setShowFinalize(true)}>Finalize review</Button>
               ) : (
-                <div className="space-y-3 rounded-lg border border-ink-200 p-4">
+                <div className="space-y-3 rounded-lg border border-border p-4">
                   <Label>Select overall rating</Label>
                   <div className="flex gap-2">
                     {([1, 2, 3, 4, 5] as Rating[]).map((r) => (
@@ -1030,18 +1030,18 @@ function ReviewDetail({
                           'flex flex-1 flex-col items-center gap-1 rounded-lg border py-2 transition-all',
                           finalizeOverall === r
                             ? 'border-accent-500 bg-accent-50'
-                            : 'border-ink-200 hover:border-ink-300',
+                            : 'border-border hover:border-ink-300',
                         )}
                       >
                         <div
                           className={cn(
-                            'flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold',
+                            'flex size-8 items-center justify-center rounded-full text-sm font-bold',
                             ratingColors[r],
                           )}
                         >
                           {r}
                         </div>
-                        <span className="text-[9px] text-ink-500">
+                        <span className="text-4xs text-ink-500">
                           {ratingLabels[r].split(' ')[0]}
                         </span>
                       </button>
@@ -1049,7 +1049,7 @@ function ReviewDetail({
                   </div>
                   <p className="text-xs text-ink-500">{ratingLabels[finalizeOverall]}</p>
                   {hrEvalError && (
-                    <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                    <div className="flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-800">
                       <span className="mt-0.5">⚠</span>
                       <span>{hrEvalError}</span>
                     </div>
@@ -1093,7 +1093,7 @@ function ReviewDetail({
         <Card className="mt-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <MessageSquare className="h-4 w-4 text-ink-400" />
+              <MessageSquare className="size-4 text-ink-400" />
               Employee rebuttal
             </CardTitle>
             <CardDescription>
@@ -1175,17 +1175,17 @@ function RatingDialog({
             <button
               key={r}
               onClick={() => onPick(r)}
-              className="flex flex-col items-center gap-2 rounded-lg border border-ink-200 p-3 transition-all hover:border-accent-400 hover:bg-accent-50"
+              className="flex flex-col items-center gap-2 rounded-lg border border-border p-3 transition-all hover:border-accent-400 hover:bg-accent-50"
             >
               <div
                 className={cn(
-                  'flex h-10 w-10 items-center justify-center rounded-full text-base font-bold',
+                  'flex size-10 items-center justify-center rounded-full text-base font-bold',
                   ratingColors[r],
                 )}
               >
                 {r}
               </div>
-              <span className="text-center text-[10px] leading-tight text-ink-500">
+              <span className="text-center text-3xs leading-tight text-ink-500">
                 {ratingLabels[r]}
               </span>
             </button>
@@ -1323,7 +1323,7 @@ function CreateCycleDialog({
             <select
               value={type}
               onChange={(e) => setType(e.target.value as typeof type)}
-              className="w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
             >
               <option value="PROBATION">Probation</option>
               <option value="MID_YEAR">Mid-Year</option>
@@ -1333,7 +1333,7 @@ function CreateCycleDialog({
           {type === 'PROBATION' && (
             <div className="rounded-lg border border-accent-200 bg-accent-50 p-3 text-sm">
               <p className="mb-1 flex items-center gap-1.5 font-medium text-accent-800">
-                <CalendarRange className="h-3.5 w-3.5" />
+                <CalendarRange className="size-3.5" />
                 Probation cycle participants
               </p>
               {probationEligible.length === 0 ? (
@@ -1366,7 +1366,7 @@ function CreateCycleDialog({
                   setValidationError('');
                   setPeriodStart(e.target.value);
                 }}
-                className="w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
               />
             </div>
             <div className="space-y-1.5">
@@ -1378,7 +1378,7 @@ function CreateCycleDialog({
                   setValidationError('');
                   setPeriodEnd(e.target.value);
                 }}
-                className="w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
               />
             </div>
           </div>
@@ -1394,7 +1394,7 @@ function CreateCycleDialog({
                     setValidationError('');
                     setSelfEvalStart(e.target.value);
                   }}
-                  className="w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
                 />
               </div>
               <div className="space-y-1.5">
@@ -1406,7 +1406,7 @@ function CreateCycleDialog({
                     setValidationError('');
                     setSelfEvalEnd(e.target.value);
                   }}
-                  className="w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
                 />
               </div>
               <div className="space-y-1.5">
@@ -1418,7 +1418,7 @@ function CreateCycleDialog({
                     setValidationError('');
                     setManagerEvalStart(e.target.value);
                   }}
-                  className="w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
                 />
               </div>
               <div className="space-y-1.5">
@@ -1430,7 +1430,7 @@ function CreateCycleDialog({
                     setValidationError('');
                     setManagerEvalEnd(e.target.value);
                   }}
-                  className="w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
                 />
               </div>
               <div className="space-y-1.5">
@@ -1442,7 +1442,7 @@ function CreateCycleDialog({
                     setValidationError('');
                     setHrReviewStart(e.target.value);
                   }}
-                  className="w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
                 />
               </div>
               <div className="space-y-1.5">
@@ -1454,14 +1454,14 @@ function CreateCycleDialog({
                     setValidationError('');
                     setHrReviewEnd(e.target.value);
                   }}
-                  className="w-full rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
                 />
               </div>
             </div>
           </div>
         </div>
         {validationError && (
-          <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          <div className="flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-800">
             <span className="mt-0.5">⚠</span>
             <span>{validationError}</span>
           </div>

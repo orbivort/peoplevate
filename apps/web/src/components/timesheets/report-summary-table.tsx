@@ -99,7 +99,7 @@ export function ReportSummaryTable({ rows, groupBy }: ReportSummaryTableProps) {
             (rows as EmployeeReportRow[]).map((row) => (
               <TableRow key={row.employeeId}>
                 <TableCell>
-                  <div className="font-medium text-ink-900">{row.employeeName}</div>
+                  <div className="font-medium text-foreground">{row.employeeName}</div>
                   <div className="text-xs text-ink-400">{row.employeeNo}</div>
                 </TableCell>
                 <TableCell className="text-sm text-ink-600">{row.departmentName ?? '—'}</TableCell>
@@ -120,10 +120,10 @@ export function ReportSummaryTable({ rows, groupBy }: ReportSummaryTableProps) {
               <TableRow key={row.projectId}>
                 <TableCell>
                   <div className="flex items-center gap-2">
-                    <Badge className="border-transparent bg-ink-900 px-1.5 font-mono text-[10px] text-ink-50">
+                    <Badge className="border-transparent bg-ink-900 px-1.5 font-mono text-3xs text-ink-50">
                       {row.projectCode}
                     </Badge>
-                    <span className="font-medium text-ink-900">{row.projectName}</span>
+                    <span className="font-medium text-foreground">{row.projectName}</span>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -153,7 +153,7 @@ export function ReportSummaryTable({ rows, groupBy }: ReportSummaryTableProps) {
           ) : (
             (rows as DepartmentReportRow[]).map((row) => (
               <TableRow key={row.departmentId}>
-                <TableCell className="font-medium text-ink-900">{row.departmentName}</TableCell>
+                <TableCell className="font-medium text-foreground">{row.departmentName}</TableCell>
                 <TableCell className="text-sm text-ink-600">{row.employeeCount}</TableCell>
                 <TableCell className="font-mono text-sm font-semibold">
                   {formatHours(row.totalHours)}h

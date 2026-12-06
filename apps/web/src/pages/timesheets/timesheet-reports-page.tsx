@@ -207,7 +207,7 @@ export function TimesheetReportsPage() {
             onClick={() => void handleExport()}
             disabled={exporting || !appliedFilters}
           >
-            <Download className="h-4 w-4" />
+            <Download className="size-4" />
             {exporting ? 'Exporting…' : 'Export CSV'}
           </Button>
         }
@@ -288,7 +288,7 @@ export function TimesheetReportsPage() {
                 type="checkbox"
                 checked={includeAllStatuses}
                 onChange={(e) => setIncludeAllStatuses(e.target.checked)}
-                className="h-4 w-4 cursor-pointer rounded border-ink-300 accent-ink-900"
+                className="size-4 cursor-pointer rounded border-ink-300 accent-ink-900"
               />
               <Label htmlFor="report-all-statuses" className="cursor-pointer">
                 Include pending & rejected
@@ -296,7 +296,7 @@ export function TimesheetReportsPage() {
             </div>
             <div className="flex items-end">
               <Button variant="accent" onClick={handleRun} disabled={running}>
-                <Play className="h-4 w-4" />
+                <Play className="size-4" />
                 {running ? 'Running…' : 'Run report'}
               </Button>
             </div>
@@ -310,7 +310,7 @@ export function TimesheetReportsPage() {
       </Card>
 
       {error && (
-        <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="mb-6 rounded-lg border border-danger-200 bg-danger-50 p-4 text-sm text-danger-700">
           {error}
         </div>
       )}
@@ -318,11 +318,11 @@ export function TimesheetReportsPage() {
       <Tabs defaultValue="summary">
         <TabsList>
           <TabsTrigger value="summary">
-            <BarChart3 className="h-3.5 w-3.5" />
+            <BarChart3 className="size-3.5" />
             Summary
           </TabsTrigger>
           <TabsTrigger value="details">
-            <Table2 className="h-3.5 w-3.5" />
+            <Table2 className="size-3.5" />
             Details
           </TabsTrigger>
         </TabsList>
@@ -337,8 +337,8 @@ export function TimesheetReportsPage() {
                 onClick={() => setGroupBy(option)}
                 className={
                   groupBy === option
-                    ? 'rounded-md bg-white px-3 py-1.5 text-sm font-medium text-ink-900 shadow-sm'
-                    : 'rounded-md px-3 py-1.5 text-sm font-medium text-ink-500 transition-colors hover:text-ink-900'
+                    ? 'rounded-md bg-surface px-3 py-1.5 text-sm font-medium text-foreground shadow-sm'
+                    : 'rounded-md px-3 py-1.5 text-sm font-medium text-ink-500 transition-colors hover:text-foreground'
                 }
               >
                 {option === 'employee'
@@ -397,7 +397,7 @@ export function TimesheetReportsPage() {
                       ) : (
                         details.entries.map((entry) => (
                           <TableRow key={entry.id}>
-                            <TableCell className="text-sm font-medium text-ink-900">
+                            <TableCell className="text-sm font-medium text-foreground">
                               {entry.employeeName}
                             </TableCell>
                             <TableCell className="text-sm text-ink-600">
@@ -443,7 +443,7 @@ export function TimesheetReportsPage() {
       </Tabs>
 
       <p className="mt-4 flex items-center gap-1.5 text-xs text-ink-400">
-        <FileClock className="h-3.5 w-3.5" />
+        <FileClock className="size-3.5" />
         Every report run and CSV export is recorded in the audit log.
       </p>
     </div>

@@ -14,7 +14,7 @@ export function ForgotPasswordPage() {
   const [submitted, setSubmitted] = useState(false);
 
   return (
-    <div className="bg-dots flex min-h-screen items-center justify-center bg-ink-50 p-6">
+    <div className="flex min-h-dvh items-center justify-center bg-background bg-dots p-6">
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -23,19 +23,19 @@ export function ForgotPasswordPage() {
       >
         <Link
           to="/login"
-          className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 transition-colors hover:text-ink-900"
+          className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="size-4" />
           Back to sign in
         </Link>
 
-        <div className="rounded-2xl border border-ink-200 bg-white p-8 shadow-lg">
+        <div className="rounded-2xl border border-border bg-surface p-8 shadow-lg">
           {submitted ? (
             <div className="flex flex-col items-center py-6 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-100">
-                <CheckCircle2 className="h-7 w-7 text-accent-600" />
+              <div className="flex size-14 items-center justify-center rounded-full bg-accent-100">
+                <CheckCircle2 className="size-7 text-accent-600" />
               </div>
-              <h1 className="mt-5 font-display text-2xl tracking-tight text-ink-900">
+              <h1 className="mt-5 font-display text-2xl tracking-tight text-foreground">
                 Check your email
               </h1>
               <p className="mt-2 text-sm text-ink-500">
@@ -52,7 +52,7 @@ export function ForgotPasswordPage() {
             </div>
           ) : (
             <>
-              <h1 className="font-display text-2xl tracking-tight text-ink-900">
+              <h1 className="font-display text-2xl tracking-tight text-foreground">
                 Reset your password
               </h1>
               <p className="mt-2 text-sm text-ink-500">
@@ -80,7 +80,7 @@ export function ForgotPasswordPage() {
                         Email address
                       </label>
                       <div className="relative mt-1.5">
-                        <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-400" />
+                        <Mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" />
                         <Field
                           id="email"
                           name="email"
@@ -88,16 +88,16 @@ export function ForgotPasswordPage() {
                           autoComplete="email"
                           placeholder="you@example.com"
                           className={[
-                            'h-11 w-full rounded-lg border bg-white pr-3 pl-10 text-sm text-ink-900 transition-colors placeholder:text-ink-400',
-                            'focus:ring-2 focus:outline-none',
+                            'h-11 w-full rounded-lg border bg-surface pr-3 pl-10 text-sm text-foreground transition-colors placeholder:text-ink-400',
+                            'focus-visible:ring-2 focus-visible:outline-hidden',
                             touched.email && errors.email
-                              ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-                              : 'border-ink-300 focus:border-accent-500 focus:ring-accent-500/20',
+                              ? 'border-danger-300 focus-visible:border-danger-500 focus-visible:ring-danger-500/20'
+                              : 'border-ink-300 focus-visible:border-accent-500 focus-visible:ring-accent-500/20',
                           ].join(' ')}
                         />
                       </div>
                       {touched.email && errors.email && (
-                        <p className="mt-1.5 text-xs text-red-600">{errors.email}</p>
+                        <p className="mt-1.5 text-xs text-danger-600">{errors.email}</p>
                       )}
                     </div>
 
@@ -108,13 +108,13 @@ export function ForgotPasswordPage() {
                     >
                       {isSubmitting ? (
                         <>
-                          <span className="h-4 w-4 animate-spin rounded-full border-2 border-ink-50/30 border-t-ink-50" />
+                          <span className="size-4 animate-spin rounded-full border-2 border-ink-50/30 border-t-ink-50" />
                           Sending link…
                         </>
                       ) : (
                         <>
                           Send reset link
-                          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                         </>
                       )}
                     </button>

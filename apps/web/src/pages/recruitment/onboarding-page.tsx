@@ -27,8 +27,8 @@ const taskTypeConfig: Record<
 > = {
   'Document Submission': {
     icon: ClipboardCheck,
-    color: 'text-blue-600',
-    bg: 'bg-blue-100',
+    color: 'text-info-600',
+    bg: 'bg-info-100',
   },
   'Equipment Assignment': {
     icon: Laptop,
@@ -42,8 +42,8 @@ const taskTypeConfig: Record<
   },
   'System Access Setup': {
     icon: MonitorCog,
-    color: 'text-amber-700',
-    bg: 'bg-amber-100',
+    color: 'text-warning-700',
+    bg: 'bg-warning-100',
   },
 };
 
@@ -191,8 +191,8 @@ export function OnboardingPage() {
                   <CardHeader>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-100">
-                          <ClipboardCheck className="h-5 w-5 text-accent-700" />
+                        <div className="flex size-10 items-center justify-center rounded-lg bg-accent-100">
+                          <ClipboardCheck className="size-5 text-accent-700" />
                         </div>
                         <div>
                           <CardTitle className="flex items-center gap-2">
@@ -204,12 +204,12 @@ export function OnboardingPage() {
                             </Link>
                             {rec.status === 'Complete' ? (
                               <Badge className="border-transparent bg-accent-100 text-accent-800">
-                                <CheckCircle2 className="h-3 w-3" />
+                                <CheckCircle2 className="size-3" />
                                 Complete
                               </Badge>
                             ) : (
-                              <Badge className="border-transparent bg-amber-100 text-amber-800">
-                                <Clock className="h-3 w-3" />
+                              <Badge className="border-transparent bg-warning-100 text-warning-800">
+                                <Clock className="size-3" />
                                 In Progress
                               </Badge>
                             )}
@@ -222,7 +222,7 @@ export function OnboardingPage() {
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="w-32">
-                          <div className="mb-1 flex justify-between text-[10px] text-ink-500">
+                          <div className="mb-1 flex justify-between text-3xs text-ink-500">
                             <span>Progress</span>
                             <span className="font-medium">{progress}%</span>
                           </div>
@@ -256,47 +256,47 @@ export function OnboardingPage() {
                               task.status === 'Complete'
                                 ? 'border-accent-200 bg-accent-50/40'
                                 : isOverdue
-                                  ? 'border-red-200 bg-red-50/40'
-                                  : 'border-ink-200 bg-white hover:bg-ink-50',
+                                  ? 'border-danger-200 bg-danger-50/40'
+                                  : 'border-border bg-surface hover:bg-ink-50',
                             )}
                           >
                             <div
                               className={cn(
-                                'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+                                'flex size-8 shrink-0 items-center justify-center rounded-lg',
                                 cfg.bg,
                               )}
                             >
-                              <Icon className={cn('h-4 w-4', cfg.color)} />
+                              <Icon className={cn('size-4', cfg.color)} />
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-2">
-                                <p className="text-sm font-medium text-ink-900">{task.type}</p>
+                                <p className="text-sm font-medium text-foreground">{task.type}</p>
                                 <button
                                   type="button"
                                   disabled={!isHrOrAdmin || (task.status === 'Complete' && !isMine)}
                                   onClick={() => toggleTask(rec.id, task.id)}
                                   className={cn(
-                                    'flex h-5 w-5 items-center justify-center rounded border transition-all',
+                                    'flex size-5 items-center justify-center rounded border transition-all',
                                     task.status === 'Complete'
                                       ? 'border-accent-500 bg-accent-500 text-white'
                                       : 'border-ink-300 hover:border-accent-500 hover:bg-accent-50',
                                   )}
                                 >
                                   {task.status === 'Complete' && (
-                                    <CheckCircle2 className="h-3.5 w-3.5" />
+                                    <CheckCircle2 className="size-3.5" />
                                   )}
                                 </button>
                               </div>
                               <div className="mt-1 flex items-center gap-3 text-xs text-ink-500">
                                 <span>Assigned to {task.assignee}</span>
                                 <span>·</span>
-                                <span className={cn(isOverdue && 'font-medium text-red-600')}>
+                                <span className={cn(isOverdue && 'font-medium text-danger-600')}>
                                   Due {formatDate(task.dueDate, { month: 'short', day: 'numeric' })}
                                   {isOverdue && ' · Overdue'}
                                 </span>
                               </div>
                               {task.completedAt && (
-                                <p className="mt-1 text-[11px] text-accent-700">
+                                <p className="mt-1 text-2xs text-accent-700">
                                   Completed {formatDate(task.completedAt)}
                                 </p>
                               )}
@@ -313,8 +313,8 @@ export function OnboardingPage() {
         </div>
       )}
 
-      <div className="mt-4 flex items-start gap-2 rounded-lg border border-ink-200 bg-white p-3 text-xs text-ink-500">
-        <Plus className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" />
+      <div className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-surface p-3 text-xs text-ink-500">
+        <Plus className="mt-0.5 size-4 shrink-0 text-ink-400" />
         <p>
           Onboarding checklists contain four default task types: Document Submission, Equipment
           Assignment, Orientation Session, and System Access Setup.{' '}

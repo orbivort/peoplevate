@@ -40,9 +40,9 @@ import { cn, formatDateTime } from '@/lib/utils';
 import type { Candidate, Interview, JobRequisition } from '@/types';
 
 const statusStyles: Record<Interview['status'], string> = {
-  Scheduled: 'bg-blue-100 text-blue-700',
+  Scheduled: 'bg-info-100 text-info-700',
   Completed: 'bg-accent-100 text-accent-800',
-  Cancelled: 'bg-red-100 text-red-700',
+  Cancelled: 'bg-danger-100 text-danger-700',
 };
 
 interface ScheduleForm {
@@ -272,7 +272,7 @@ export function InterviewsPage() {
         actions={
           canManagePipeline && (
             <Button onClick={openCreate}>
-              <Plus className="h-4 w-4" />
+              <Plus className="size-4" />
               Schedule interview
             </Button>
           )
@@ -280,7 +280,7 @@ export function InterviewsPage() {
       />
 
       {/* Filter bar */}
-      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-ink-200 bg-white px-4 py-3 shadow-sm">
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm">
         <Select value={reqFilter} onValueChange={setReqFilter}>
           <SelectTrigger className="h-9 w-[280px] text-sm">
             <SelectValue placeholder="All requisitions" />
@@ -324,10 +324,10 @@ export function InterviewsPage() {
               onClick={clearFilters}
               className="h-8 gap-1.5 text-xs text-ink-500 hover:text-ink-700"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="size-3.5" />
               Clear filters
             </Button>
-            <Badge className="border-transparent bg-accent-100 text-[11px] text-accent-800">
+            <Badge className="border-transparent bg-accent-100 text-2xs text-accent-800">
               {filtered.length} result{filtered.length !== 1 ? 's' : ''}
             </Badge>
           </>
@@ -344,7 +344,7 @@ export function InterviewsPage() {
               'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
               statusFilter === s
                 ? 'bg-ink-900 text-ink-50'
-                : 'bg-white text-ink-600 hover:bg-ink-100',
+                : 'bg-surface text-ink-600 hover:bg-ink-100',
             )}
           >
             {s === 'all' ? 'All' : s}
@@ -368,7 +368,7 @@ export function InterviewsPage() {
             action={
               canManagePipeline ? (
                 <Button onClick={openCreate}>
-                  <Plus className="h-4 w-4" />
+                  <Plus className="size-4" />
                   Schedule interview
                 </Button>
               ) : undefined
@@ -400,7 +400,9 @@ export function InterviewsPage() {
                     transition={{ delay: i * 0.03, duration: 0.2 }}
                     className="group"
                   >
-                    <TableCell className="font-medium text-ink-900">{iv.candidateName}</TableCell>
+                    <TableCell className="font-medium text-foreground">
+                      {iv.candidateName}
+                    </TableCell>
                     <TableCell className="text-sm text-ink-600">{iv.requisitionTitle}</TableCell>
                     <TableCell className="text-sm text-ink-600">
                       {formatDateTime(iv.scheduledAt)}
@@ -410,7 +412,7 @@ export function InterviewsPage() {
                       <div className="flex flex-wrap gap-1">
                         {iv.interviewers.length > 0 ? (
                           iv.interviewers.map((name, idx) => (
-                            <Badge key={idx} variant="secondary" className="text-[10px]">
+                            <Badge key={idx} variant="secondary" className="text-3xs">
                               {name}
                             </Badge>
                           ))
@@ -424,17 +426,15 @@ export function InterviewsPage() {
                         {iv.location.toLowerCase().includes('zoom') ||
                         iv.location.toLowerCase().includes('meet') ||
                         iv.location.toLowerCase().includes('video') ? (
-                          <Video className="h-3 w-3 text-ink-400" />
+                          <Video className="size-3 text-ink-400" />
                         ) : (
-                          <MapPin className="h-3 w-3 text-ink-400" />
+                          <MapPin className="size-3 text-ink-400" />
                         )}
                         {iv.location}
                       </span>
                     </TableCell>
                     <TableCell>
-                      <Badge
-                        className={cn('border-transparent text-[10px]', statusStyles[iv.status])}
-                      >
+                      <Badge className={cn('border-transparent text-3xs', statusStyles[iv.status])}>
                         {iv.status}
                       </Badge>
                     </TableCell>
@@ -450,27 +450,27 @@ export function InterviewsPage() {
                                 onClick={() => updateStatus(iv, 'Completed')}
                                 title="Mark completed"
                               >
-                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                <CheckCircle2 className="size-3.5" />
                               </Button>
                               <Button
                                 size="icon-sm"
                                 variant="ghost"
-                                className="text-red-400 hover:text-red-600"
+                                className="text-danger-400 hover:text-danger-600"
                                 onClick={() => updateStatus(iv, 'Cancelled')}
                                 title="Cancel"
                               >
-                                <XCircle className="h-3.5 w-3.5" />
+                                <XCircle className="size-3.5" />
                               </Button>
                             </>
                           )}
                           <Button
                             size="icon-sm"
                             variant="ghost"
-                            className="text-ink-400 hover:text-red-600"
+                            className="text-ink-400 hover:text-danger-600"
                             onClick={() => removeInterview(iv)}
                             title="Delete"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="size-3.5" />
                           </Button>
                         </div>
                       )}
@@ -493,7 +493,7 @@ export function InterviewsPage() {
             </DialogDescription>
           </DialogHeader>
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {error}
             </div>
           )}
@@ -574,11 +574,11 @@ export function InterviewsPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
-              <X className="h-4 w-4" />
+              <X className="size-4" />
               Cancel
             </Button>
             <Button onClick={handleCreate}>
-              <CalendarClock className="h-4 w-4" />
+              <CalendarClock className="size-4" />
               Schedule
             </Button>
           </DialogFooter>

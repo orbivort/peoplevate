@@ -189,7 +189,7 @@ export function ConsentManagementPage() {
         actions={
           canManage ? (
             <Button onClick={() => setRecordOpen(true)}>
-              <Plus className="h-4 w-4" />
+              <Plus className="size-4" />
               Record consent
             </Button>
           ) : undefined
@@ -197,12 +197,12 @@ export function ConsentManagementPage() {
       />
 
       {feedback && (
-        <div className="mb-4 rounded-lg border border-ink-200 bg-white p-3 text-sm text-ink-700">
+        <div className="mb-4 rounded-lg border border-border bg-surface p-3 text-sm text-ink-700">
           {feedback}
         </div>
       )}
       {mode === 'fallback' && (
-        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+        <div className="mb-4 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-800">
           Backend unavailable — showing demo data.
         </div>
       )}
@@ -243,13 +243,13 @@ export function ConsentManagementPage() {
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.02, duration: 0.2 }}
-                  className="group border-b border-ink-200 transition-colors hover:bg-ink-50/60"
+                  className="group border-b border-border transition-colors hover:bg-ink-50/60"
                 >
                   <TableCell>
-                    <div className="text-sm font-medium text-ink-900">
+                    <div className="text-sm font-medium text-foreground">
                       {consent.dataSubjectEmail}
                     </div>
-                    <div className="text-[10px] text-ink-400">v{consent.noticeVersion}</div>
+                    <div className="text-3xs text-ink-400">v{consent.noticeVersion}</div>
                   </TableCell>
                   <TableCell>
                     <div className="text-sm text-ink-700">
@@ -264,10 +264,10 @@ export function ConsentManagementPage() {
                   <TableCell>
                     <Badge
                       className={cn(
-                        'text-[10px]',
+                        'text-3xs',
                         consent.status === 'GIVEN'
-                          ? 'border-transparent bg-green-100 text-green-700'
-                          : 'border-transparent bg-red-100 text-red-700',
+                          ? 'border-transparent bg-success-100 text-success-700'
+                          : 'border-transparent bg-danger-100 text-danger-700',
                       )}
                     >
                       {consent.status}
@@ -283,7 +283,7 @@ export function ConsentManagementPage() {
                         size="sm"
                         onClick={() => setWithdrawTarget(consent)}
                       >
-                        <RotateCcw className="text-amber-600" />
+                        <RotateCcw className="text-warning-600" />
                         Withdraw
                       </Button>
                     )}
@@ -295,8 +295,8 @@ export function ConsentManagementPage() {
         )}
       </Card>
 
-      <div className="mt-4 flex items-start gap-2 rounded-lg border border-ink-200 bg-white p-3 text-xs text-ink-500">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" />
+      <div className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-surface p-3 text-xs text-ink-500">
+        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent-600" />
         <p>
           Consent evidence records store the exact notice text the data subject agreed to, the
           mechanism used (checkbox, signature), the notice version, and a truncated IP address.
@@ -354,7 +354,7 @@ export function ConsentManagementPage() {
 
             {isSpecialCategory && (
               <div className="flex items-start gap-2 rounded-lg border border-violet-200 bg-violet-50 p-3 text-xs text-violet-800">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+                <ShieldCheck className="mt-0.5 size-4 shrink-0" />
                 <p>
                   This purpose processes special-category (sensitive) data. Explicit consent is
                   required under GDPR Art. 9 — the mechanism is locked to <strong>Explicit</strong>.
@@ -365,7 +365,7 @@ export function ConsentManagementPage() {
             <div className="space-y-1.5">
               <Label>Consent text</Label>
               <textarea
-                className="min-h-[80px] w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 focus:outline-none"
+                className="min-h-[80px] w-full rounded-md border border-ink-300 bg-surface px-3 py-2 text-sm focus-visible:border-accent-500 focus-visible:ring-2 focus-visible:ring-accent-500/20 focus-visible:outline-hidden"
                 value={recordConsentText}
                 onChange={(e) => setRecordConsentText(e.target.value)}
                 placeholder="Exact wording the data subject agreed to, e.g. “I consent to processing of my national ID for identity verification purposes.”"

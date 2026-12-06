@@ -13,9 +13,9 @@ const badgeVariants = cva(
         outline: 'border-ink-300 text-ink-700',
         accent: 'border-transparent bg-accent-100 text-accent-800',
         success: 'border-transparent bg-accent-100 text-accent-800',
-        warning: 'border-transparent bg-amber-100 text-amber-800',
-        danger: 'border-transparent bg-red-100 text-red-700',
-        info: 'border-transparent bg-blue-100 text-blue-700',
+        warning: 'border-transparent bg-warning-100 text-warning-800',
+        danger: 'border-transparent bg-danger-100 text-danger-700',
+        info: 'border-transparent bg-info-100 text-info-700',
       },
     },
     defaultVariants: {

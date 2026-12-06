@@ -46,24 +46,22 @@ export function WeekLedgerSummary({
   return (
     <div
       className={cn(
-        'grid gap-4 rounded-xl border border-ink-200 bg-ink-50/70 p-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center',
+        'grid gap-4 rounded-xl border border-border bg-ink-50/70 p-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center',
         className,
       )}
       data-slot="week-summary"
     >
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div>
-          <p className="text-[11px] font-semibold tracking-wider text-ink-500 uppercase">
-            Week total
-          </p>
-          <p className="font-display text-4xl leading-none font-semibold text-ink-900">
+          <p className="text-2xs font-semibold tracking-wider text-ink-500 uppercase">Week total</p>
+          <p className="font-display text-4xl leading-none font-semibold text-foreground">
             {formatHours(weeklyTotal)}
             <span className="ml-0.5 text-xl text-ink-400">h</span>
           </p>
         </div>
         <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <div>
-            <dt className="text-[11px] font-semibold tracking-wider text-ink-500 uppercase">
+            <dt className="text-2xs font-semibold tracking-wider text-ink-500 uppercase">
               Days logged
             </dt>
             <dd className="font-mono text-ink-800">
@@ -72,7 +70,7 @@ export function WeekLedgerSummary({
             </dd>
           </div>
           <div>
-            <dt className="text-[11px] font-semibold tracking-wider text-ink-500 uppercase">
+            <dt className="text-2xs font-semibold tracking-wider text-ink-500 uppercase">
               Projects
             </dt>
             <dd className="font-mono text-ink-800">{projectTotals.length}</dd>
@@ -94,7 +92,7 @@ export function WeekLedgerSummary({
                 <li key={project.projectId} className="space-y-1">
                   <div className="flex items-center justify-between gap-3 text-xs">
                     <span className="flex min-w-0 items-center gap-1.5">
-                      <span className="font-mono text-[10px] font-semibold text-ink-500">
+                      <span className="font-mono text-3xs font-semibold text-ink-500">
                         {project.projectCode}
                       </span>
                       <span className="truncate text-ink-700">{project.projectName}</span>
@@ -151,17 +149,17 @@ export function WeekLedgerNotices({
     <div className="space-y-2">
       {hasBlocking && (
         <div
-          className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          className="flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700"
           role="alert"
         >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <div>
             <p className="font-medium">
               {dayErrors.length > 0
                 ? 'Daily hours exceed the 24h limit'
                 : 'Some cells need attention'}
             </p>
-            <p className="mt-0.5 text-red-600">
+            <p className="mt-0.5 text-danger-600">
               {dayErrors.length > 0
                 ? dayErrors.join(' ')
                 : 'Fix the highlighted cells before saving the week.'}
@@ -170,11 +168,11 @@ export function WeekLedgerNotices({
         </div>
       )}
       {emptyWeekdays.length > 0 && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+        <div className="flex items-start gap-2 rounded-lg border border-warning-200 bg-warning-50 p-3 text-sm text-warning-800">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <div>
             <p className="font-medium">Working days without hours</p>
-            <p className="mt-0.5 text-amber-700">
+            <p className="mt-0.5 text-warning-700">
               {emptyWeekdays.map((date) => weekdayShort(date)).join(', ')} — {emptyWeekdayHint}
             </p>
           </div>
@@ -182,7 +180,7 @@ export function WeekLedgerNotices({
       )}
       {locked && (
         <p className="flex items-center gap-1.5 text-xs text-ink-400">
-          <Lock className="h-3.5 w-3.5" />
+          <Lock className="size-3.5" />
           Entries are locked while the timesheet is submitted or approved.
         </p>
       )}
@@ -232,13 +230,13 @@ export function WeekLedgerMatrix({
 }: WeekLedgerMatrixProps) {
   return (
     <div className={cn('hidden md:block', className)} data-slot="week-matrix">
-      <div className="max-h-[68vh] overflow-auto rounded-xl border border-ink-200 bg-white">
+      <div className="max-h-[68vh] overflow-auto rounded-xl border border-border bg-surface">
         <table className="w-full min-w-[880px] border-separate border-spacing-0 text-sm">
           <thead>
             <tr>
               <th
                 scope="col"
-                className="sticky top-0 left-0 z-20 min-w-52 border-r border-b border-ink-200 bg-ink-50 px-3 py-2 text-left text-[11px] font-semibold tracking-wider text-ink-500 uppercase"
+                className="sticky top-0 left-0 z-20 min-w-52 border-r border-b border-border bg-ink-50 px-3 py-2 text-left text-2xs font-semibold tracking-wider text-ink-500 uppercase"
               >
                 Project / task
               </th>
@@ -247,14 +245,14 @@ export function WeekLedgerMatrix({
                   key={date}
                   scope="col"
                   className={cn(
-                    'sticky top-0 z-10 border-b border-l border-ink-200 bg-ink-50 px-2 py-2 text-center',
+                    'sticky top-0 z-10 border-b border-l border-border bg-ink-50 px-2 py-2 text-center',
                     isWeekend(date) && 'bg-ink-100',
                   )}
                 >
-                  <span className="block text-[11px] font-semibold tracking-wide text-ink-600 uppercase">
+                  <span className="block text-2xs font-semibold tracking-wide text-ink-600 uppercase">
                     {weekdayShort(date)}
                   </span>
-                  <span className="block text-[10px] font-normal text-ink-400">
+                  <span className="block text-3xs font-normal text-ink-400">
                     {formatDayHeader(date).split(', ')[1]}
                   </span>
                   <span
@@ -269,7 +267,7 @@ export function WeekLedgerMatrix({
               ))}
               <th
                 scope="col"
-                className="sticky top-0 z-10 border-b border-l border-ink-200 bg-ink-50 px-3 py-2 text-center text-[11px] font-semibold tracking-wider text-ink-500 uppercase"
+                className="sticky top-0 z-10 border-b border-l border-border bg-ink-50 px-3 py-2 text-center text-2xs font-semibold tracking-wider text-ink-500 uppercase"
               >
                 Total
               </th>
@@ -280,17 +278,17 @@ export function WeekLedgerMatrix({
               <tr key={row.id} className="group">
                 <th
                   scope="row"
-                  className="sticky left-0 z-[5] border-r border-b border-ink-100 bg-white px-3 py-2 text-left align-middle font-normal transition-colors group-hover:bg-ink-50"
+                  className="sticky left-0 z-[5] border-r border-b border-ink-100 bg-surface px-3 py-2 text-left align-middle font-normal transition-colors group-hover:bg-ink-50"
                 >
                   <div className="flex items-start gap-2">
-                    <span className="mt-0.5 rounded border border-ink-200 bg-ink-100 px-1 py-0.5 font-mono text-[10px] font-semibold text-ink-600">
+                    <span className="mt-0.5 rounded border border-border bg-ink-100 px-1 py-0.5 font-mono text-3xs font-semibold text-ink-600">
                       {row.projectCode}
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium text-ink-800">
                         {row.projectName}
                       </span>
-                      <span className="block truncate text-[11px] text-ink-400">
+                      <span className="block truncate text-2xs text-ink-400">
                         {row.taskName ?? 'No specific task'}
                         {row.isBillable && <span className="ml-1 text-accent-600">· billable</span>}
                       </span>
@@ -306,7 +304,7 @@ export function WeekLedgerMatrix({
                       className={cn(
                         'border-b border-l border-ink-100 p-1 text-center align-middle transition-colors group-hover:bg-ink-50',
                         isWeekend(date) && 'bg-ink-50/60',
-                        dayErrors[date] !== undefined && 'bg-red-50/60',
+                        dayErrors[date] !== undefined && 'bg-danger-50/60',
                       )}
                     >
                       {renderCell({
@@ -332,7 +330,7 @@ export function WeekLedgerMatrix({
             <tr>
               <th
                 scope="row"
-                className="sticky bottom-0 left-0 z-[8] border-t border-r border-ink-200 bg-ink-50 px-3 py-2 text-left text-[11px] font-semibold tracking-wider text-ink-500 uppercase"
+                className="sticky bottom-0 left-0 z-[8] border-t border-r border-border bg-ink-50 px-3 py-2 text-left text-2xs font-semibold tracking-wider text-ink-500 uppercase"
               >
                 Daily total
               </th>
@@ -340,8 +338,8 @@ export function WeekLedgerMatrix({
                 <td
                   key={date}
                   className={cn(
-                    'sticky bottom-0 z-[6] border-t border-l border-ink-200 bg-ink-50 px-2 py-2 text-center',
-                    dayErrors[date] !== undefined && 'bg-red-100',
+                    'sticky bottom-0 z-[6] border-t border-l border-border bg-ink-50 px-2 py-2 text-center',
+                    dayErrors[date] !== undefined && 'bg-danger-100',
                   )}
                 >
                   <span
@@ -354,8 +352,8 @@ export function WeekLedgerMatrix({
                   </span>
                 </td>
               ))}
-              <td className="sticky bottom-0 z-[6] border-t border-l border-ink-200 bg-ink-50 px-3 py-2 text-right">
-                <span className="font-mono text-sm font-bold text-ink-900 tabular-nums">
+              <td className="sticky bottom-0 z-[6] border-t border-l border-border bg-ink-50 px-3 py-2 text-right">
+                <span className="font-mono text-sm font-bold text-foreground tabular-nums">
                   {formatHours(weeklyTotal)}h
                 </span>
               </td>
@@ -414,16 +412,16 @@ export function WeekDayLedger({
                 'flex flex-col items-center gap-0.5 rounded-lg border px-0.5 py-1.5 transition-colors',
                 isActive
                   ? 'border-accent-500 bg-accent-50 text-accent-800'
-                  : 'border-ink-200 bg-white text-ink-600',
+                  : 'border-border bg-surface text-ink-600',
                 isWeekend(date) && !isActive && 'bg-ink-50',
               )}
             >
-              <span className="text-[10px] font-semibold tracking-wide uppercase">
+              <span className="text-3xs font-semibold tracking-wide uppercase">
                 {weekdayShort(date)}
               </span>
               <span
                 className={cn(
-                  'font-mono text-[11px] font-semibold tabular-nums',
+                  'font-mono text-2xs font-semibold tabular-nums',
                   total > 0 ? 'text-accent-700' : 'text-ink-300',
                   isActive && total > 0 && 'text-accent-800',
                 )}
@@ -435,7 +433,7 @@ export function WeekDayLedger({
         })}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-ink-200 bg-white">
+      <div className="overflow-hidden rounded-xl border border-border bg-surface">
         <div className="flex items-center justify-between border-b border-ink-100 bg-ink-50/70 px-3 py-2">
           <span className="text-xs font-semibold tracking-wide text-ink-600 uppercase">
             {formatDayHeader(activeDate)}
@@ -451,10 +449,10 @@ export function WeekDayLedger({
               <li key={row.id} className="flex items-center justify-between gap-3 px-3 py-2">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-ink-800">
-                    <span className="font-mono text-[10px] text-ink-500">{row.projectCode}</span>{' '}
+                    <span className="font-mono text-3xs text-ink-500">{row.projectCode}</span>{' '}
                     {row.projectName}
                   </p>
-                  <p className="truncate text-[11px] text-ink-400">
+                  <p className="truncate text-2xs text-ink-400">
                     {row.taskName ?? 'No specific task'}
                   </p>
                 </div>

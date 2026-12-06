@@ -216,7 +216,7 @@ export function TimesheetsPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Badge className={cn('gap-1.5', timesheetStatusConfig[status].badge)}>
-              <span className={cn('h-1.5 w-1.5 rounded-full', timesheetStatusConfig[status].dot)} />
+              <span className={cn('size-1.5 rounded-full', timesheetStatusConfig[status].dot)} />
               {timesheetStatusConfig[status].label}
             </Badge>
             <div className="flex items-center gap-1">
@@ -228,10 +228,10 @@ export function TimesheetsPage() {
                 disabled={!canGoPrevWeek(anchorDate)}
                 onClick={() => requestNav(-7)}
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="size-4" />
               </Button>
-              <div className="flex items-center gap-2 rounded-lg border border-ink-200 bg-ink-50 px-3 py-1.5">
-                <CalendarRange className="h-4 w-4 text-ink-500" />
+              <div className="flex items-center gap-2 rounded-lg border border-border bg-ink-50 px-3 py-1.5">
+                <CalendarRange className="size-4 text-ink-500" />
                 <span className="font-mono text-sm font-medium text-ink-800">{weekLabel}</span>
               </div>
               <Button
@@ -242,7 +242,7 @@ export function TimesheetsPage() {
                 disabled={!canGoNextWeek(anchorDate)}
                 onClick={() => requestNav(7)}
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="size-4" />
               </Button>
             </div>
           </div>
@@ -252,21 +252,21 @@ export function TimesheetsPage() {
       <Card>
         <CardContent className="space-y-4">
           {notice && (
-            <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700">
+            <div className="rounded-lg border border-info-200 bg-info-50 p-3 text-sm text-info-700">
               {notice}
             </div>
           )}
 
           {latestRejection && editable && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+            <div className="rounded-lg border border-warning-200 bg-warning-50 p-3 text-sm text-warning-800">
               <p className="flex items-center gap-1.5 font-semibold">
-                <AlertTriangle className="h-4 w-4" />
+                <AlertTriangle className="size-4" />
                 Rejected by {latestRejection.approverEmail}
               </p>
               {latestRejection.comment && (
-                <p className="mt-1 text-amber-700">“{latestRejection.comment}”</p>
+                <p className="mt-1 text-warning-700">“{latestRejection.comment}”</p>
               )}
-              <p className="mt-1 text-xs text-amber-600">
+              <p className="mt-1 text-xs text-warning-600">
                 Your entries are unlocked — adjust them and resubmit for approval.
               </p>
             </div>
@@ -277,7 +277,7 @@ export function TimesheetsPage() {
               Loading timesheet…
             </div>
           ) : loadError ? (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-4 text-sm text-danger-700">
               {loadError}
             </div>
           ) : !timesheet ? (

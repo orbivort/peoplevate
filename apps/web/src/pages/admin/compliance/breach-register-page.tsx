@@ -37,15 +37,15 @@ import { cn, formatDate } from '@/lib/utils';
 import type { DataBreach } from '@/types';
 
 const severityStyles: Record<string, string> = {
-  HIGH: 'border-transparent bg-red-100 text-red-700',
-  MEDIUM: 'border-transparent bg-amber-100 text-amber-800',
-  LOW: 'border-transparent bg-blue-100 text-blue-700',
+  HIGH: 'border-transparent bg-danger-100 text-danger-700',
+  MEDIUM: 'border-transparent bg-warning-100 text-warning-800',
+  LOW: 'border-transparent bg-info-100 text-info-700',
 };
 
 const statusStyles: Record<string, string> = {
-  OPEN: 'border-transparent bg-red-100 text-red-700',
-  CONTAINED: 'border-transparent bg-amber-100 text-amber-800',
-  RESOLVED: 'border-transparent bg-blue-100 text-blue-700',
+  OPEN: 'border-transparent bg-danger-100 text-danger-700',
+  CONTAINED: 'border-transparent bg-warning-100 text-warning-800',
+  RESOLVED: 'border-transparent bg-info-100 text-info-700',
   CLOSED: 'border-transparent bg-accent-100 text-accent-800',
 };
 
@@ -213,7 +213,7 @@ export function BreachRegisterPage() {
         actions={
           canManage ? (
             <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="h-4 w-4" />
+              <Plus className="size-4" />
               Log breach
             </Button>
           ) : undefined
@@ -221,19 +221,19 @@ export function BreachRegisterPage() {
       />
 
       {feedback && (
-        <div className="mb-4 rounded-lg border border-ink-200 bg-white p-3 text-sm text-ink-700">
+        <div className="mb-4 rounded-lg border border-border bg-surface p-3 text-sm text-ink-700">
           {feedback}
         </div>
       )}
       {mode === 'fallback' && (
-        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+        <div className="mb-4 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-800">
           Backend unavailable — showing demo data.
         </div>
       )}
 
       {pendingNotifications.length > 0 && (
-        <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-          <MessageSquareWarning className="mt-0.5 h-4 w-4 shrink-0" />
+        <div className="mb-4 flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 p-3 text-xs text-danger-700">
+          <MessageSquareWarning className="mt-0.5 size-4 shrink-0" />
           <p>
             <strong>{pendingNotifications.length} breach(es)</strong> require supervisory-authority
             notification within 72 hours of detection. Select a breach and record the notification.
@@ -291,24 +291,22 @@ export function BreachRegisterPage() {
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.02, duration: 0.2 }}
-                    className="group border-b border-ink-200 transition-colors hover:bg-ink-50/60"
+                    className="group border-b border-border transition-colors hover:bg-ink-50/60"
                   >
                     <TableCell>
-                      <div className="text-sm font-medium text-ink-900">{breach.title}</div>
+                      <div className="text-sm font-medium text-foreground">{breach.title}</div>
                       <div className="mt-0.5 line-clamp-1 max-w-[280px] text-xs text-ink-500">
                         {breach.description}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge
-                        className={cn('font-mono text-[10px]', severityStyles[breach.severity])}
-                      >
+                      <Badge className={cn('font-mono text-3xs', severityStyles[breach.severity])}>
                         {breach.severity}
                         {breach.isHighRisk && ' · HIGH RISK'}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge className={cn('text-[10px]', statusStyles[breach.containmentStatus])}>
+                      <Badge className={cn('text-3xs', statusStyles[breach.containmentStatus])}>
                         {breach.containmentStatus}
                       </Badge>
                     </TableCell>
@@ -327,7 +325,7 @@ export function BreachRegisterPage() {
                         <span
                           className={cn(
                             'text-xs',
-                            saOverdue ? 'font-medium text-red-600' : 'text-amber-600',
+                            saOverdue ? 'font-medium text-danger-600' : 'text-warning-600',
                           )}
                         >
                           {saOverdue
@@ -341,7 +339,7 @@ export function BreachRegisterPage() {
                     <TableCell>
                       {canManage && breach.severity !== 'LOW' && !breach.saNotifiedAt && (
                         <Button variant="outline" size="sm" onClick={() => setNotifyBreach(breach)}>
-                          <MessageSquareWarning className="text-amber-600" />
+                          <MessageSquareWarning className="text-warning-600" />
                           Notify
                         </Button>
                       )}
@@ -372,7 +370,7 @@ export function BreachRegisterPage() {
             <div className="space-y-1.5">
               <Label>Description</Label>
               <textarea
-                className="min-h-[80px] w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 focus:outline-none"
+                className="min-h-[80px] w-full rounded-md border border-ink-300 bg-surface px-3 py-2 text-sm focus-visible:border-accent-500 focus-visible:ring-2 focus-visible:ring-accent-500/20 focus-visible:outline-hidden"
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                 placeholder="What happened, what data was involved, who was affected"
@@ -428,7 +426,7 @@ export function BreachRegisterPage() {
                 type="checkbox"
                 checked={form.isHighRisk}
                 onChange={(e) => setForm((f) => ({ ...f, isHighRisk: e.target.checked }))}
-                className="h-4 w-4 rounded border-ink-300 text-accent-600 focus:ring-accent-500"
+                className="size-4 rounded border-ink-300 text-accent-600 focus-visible:ring-accent-500"
               />
               High risk to rights and freedoms of individuals
             </label>

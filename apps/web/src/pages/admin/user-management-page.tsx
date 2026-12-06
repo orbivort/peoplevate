@@ -60,14 +60,14 @@ import type { Role, User } from '@/types';
 const roleStyles: Record<Role, string> = {
   Admin: 'bg-purple-100 text-purple-700',
   'HR Manager': 'bg-accent-100 text-accent-800',
-  Manager: 'bg-blue-100 text-blue-700',
+  Manager: 'bg-info-100 text-info-700',
   Employee: 'bg-ink-100 text-ink-700',
 };
 
 const statusStyles: Record<User['status'], string> = {
   active: 'bg-accent-100 text-accent-800',
-  deactivated: 'bg-red-100 text-red-700',
-  pending_setup: 'bg-amber-100 text-amber-700',
+  deactivated: 'bg-danger-100 text-danger-700',
+  pending_setup: 'bg-warning-100 text-warning-700',
 };
 
 const ALL_ROLES: Role[] = ['Admin', 'HR Manager', 'Manager', 'Employee'];
@@ -241,7 +241,7 @@ export function UserManagementPage() {
         description="Manage user accounts, roles, and access permissions across the system."
         actions={
           <Button onClick={() => setInviteOpen(true)}>
-            <Plus className="h-4 w-4" />
+            <Plus className="size-4" />
             Invite user
           </Button>
         }
@@ -254,20 +254,20 @@ export function UserManagementPage() {
             <CardContent className="flex items-center gap-3 p-4">
               <div
                 className={cn(
-                  'flex h-10 w-10 items-center justify-center rounded-lg',
+                  'flex size-10 items-center justify-center rounded-lg',
                   roleStyles[role],
                 )}
               >
                 {role === 'Admin' ? (
-                  <ShieldCheck className="h-5 w-5" />
+                  <ShieldCheck className="size-5" />
                 ) : role === 'HR Manager' ? (
-                  <Shield className="h-5 w-5" />
+                  <Shield className="size-5" />
                 ) : (
-                  <Users className="h-5 w-5" />
+                  <Users className="size-5" />
                 )}
               </div>
               <div>
-                <p className="text-2xl font-semibold text-ink-900">{counts[role]}</p>
+                <p className="text-2xl font-semibold text-foreground">{counts[role]}</p>
                 <p className="text-xs text-ink-500">{role}</p>
               </div>
             </CardContent>
@@ -278,7 +278,7 @@ export function UserManagementPage() {
       {/* Filters */}
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-400" />
+          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" />
           <Input
             placeholder="Search by email, name, or role…"
             value={search}
@@ -303,7 +303,7 @@ export function UserManagementPage() {
 
       {/* Action error banner */}
       {actionError && (
-        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="mb-4 rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
           {actionError}
         </div>
       )}
@@ -344,16 +344,16 @@ export function UserManagementPage() {
                     >
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <Avatar className="h-9 w-9">
+                          <Avatar className="size-9">
                             <AvatarFallback className="bg-ink-900 text-xs text-ink-50">
                               {initials(emp ? `${emp.firstName} ${emp.lastName}` : u.email)}
                             </AvatarFallback>
                           </Avatar>
                           <div>
-                            <p className="text-sm font-medium text-ink-900">
+                            <p className="text-sm font-medium text-foreground">
                               {emp ? `${emp.firstName} ${emp.lastName}` : '—'}
                               {isSelf && (
-                                <span className="ml-2 text-[10px] font-normal text-ink-400">
+                                <span className="ml-2 text-3xs font-normal text-ink-400">
                                   (you)
                                 </span>
                               )}
@@ -391,7 +391,7 @@ export function UserManagementPage() {
                       </TableCell>
                       <TableCell>
                         <Badge
-                          className={cn('border-transparent text-[10px]', statusStyles[u.status])}
+                          className={cn('border-transparent text-3xs', statusStyles[u.status])}
                         >
                           {u.status === 'active' && 'Active'}
                           {u.status === 'deactivated' && 'Deactivated'}
@@ -406,7 +406,7 @@ export function UserManagementPage() {
                             onClick={() => setResetDialogFor(u)}
                             title="Reset password"
                           >
-                            <KeyRound className="h-3.5 w-3.5" />
+                            <KeyRound className="size-3.5" />
                             Reset
                           </Button>
                           <Button
@@ -414,7 +414,7 @@ export function UserManagementPage() {
                             variant="ghost"
                             className={cn(
                               u.status === 'active'
-                                ? 'text-red-500 hover:text-red-700'
+                                ? 'text-danger-500 hover:text-danger-700'
                                 : 'text-accent-600 hover:text-accent-700',
                             )}
                             onClick={() => toggleStatus(u.id)}
@@ -423,12 +423,12 @@ export function UserManagementPage() {
                           >
                             {u.status === 'active' ? (
                               <>
-                                <ShieldOff className="h-3.5 w-3.5" />
+                                <ShieldOff className="size-3.5" />
                                 Deactivate
                               </>
                             ) : (
                               <>
-                                <ShieldCheck className="h-3.5 w-3.5" />
+                                <ShieldCheck className="size-3.5" />
                                 Activate
                               </>
                             )}
@@ -439,9 +439,9 @@ export function UserManagementPage() {
                             onClick={() => setDeleteTarget(u)}
                             disabled={isSelf}
                             title="Delete user"
-                            className="text-red-500 hover:text-red-700"
+                            className="text-danger-500 hover:text-danger-700"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="size-3.5" />
                             Delete
                           </Button>
                         </div>
@@ -465,7 +465,7 @@ export function UserManagementPage() {
             </DialogDescription>
           </DialogHeader>
           {inviteError && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {inviteError}
             </div>
           )}
@@ -523,7 +523,7 @@ export function UserManagementPage() {
               Cancel
             </Button>
             <Button onClick={handleInvite} disabled={sendingInvite}>
-              <Plus className="h-4 w-4" />
+              <Plus className="size-4" />
               {sendingInvite ? 'Sending…' : 'Send invitation'}
             </Button>
           </DialogFooter>
@@ -535,7 +535,7 @@ export function UserManagementPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-accent-600" />
+              <KeyRound className="size-5 text-accent-600" />
               Reset password
             </DialogTitle>
             <DialogDescription>
@@ -549,7 +549,7 @@ export function UserManagementPage() {
               Cancel
             </Button>
             <Button onClick={handleResetPassword} disabled={resetting}>
-              <KeyRound className="h-4 w-4" />
+              <KeyRound className="size-4" />
               {resetting ? 'Sending…' : 'Send reset link'}
             </Button>
           </DialogFooter>

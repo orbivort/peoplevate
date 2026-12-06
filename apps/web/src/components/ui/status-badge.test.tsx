@@ -13,8 +13,8 @@ describe('StatusBadge', () => {
     render(<StatusBadge status="Terminated" />);
     const badge = screen.getByText('Terminated').closest('span');
     // Terminated maps to the red/negative variant classes.
-    expect(badge).toHaveClass('bg-red-100');
-    expect(badge).toHaveClass('text-red-700');
+    expect(badge).toHaveClass('bg-danger-100');
+    expect(badge).toHaveClass('text-danger-700');
   });
 
   it('falls back to the default variant for unknown statuses', () => {

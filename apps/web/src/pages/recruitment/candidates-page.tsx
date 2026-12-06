@@ -61,8 +61,8 @@ const stageToBackend: Record<CandidateStage, string> = {
 
 const stages: { key: CandidateStage; label: string; accent: string; dot: string }[] = [
   { key: 'Applied', label: 'Applied', accent: 'border-ink-300', dot: 'bg-ink-400' },
-  { key: 'Screening', label: 'Screening', accent: 'border-blue-400', dot: 'bg-blue-500' },
-  { key: 'Interview', label: 'Interview', accent: 'border-amber-400', dot: 'bg-amber-500' },
+  { key: 'Screening', label: 'Screening', accent: 'border-info-400', dot: 'bg-info-500' },
+  { key: 'Interview', label: 'Interview', accent: 'border-warning-400', dot: 'bg-warning-500' },
   { key: 'Offer', label: 'Offer', accent: 'border-purple-400', dot: 'bg-purple-500' },
   { key: 'Hired', label: 'Hired', accent: 'border-accent-400', dot: 'bg-accent-500' },
 ];
@@ -93,7 +93,7 @@ const stageAfterMove = (stage: CandidateStage, direction: 1 | -1): CandidateStag
 
 const sourceColors: Record<CandidateSource, string> = {
   Referral: 'bg-accent-100 text-accent-800',
-  'Job Board': 'bg-blue-100 text-blue-700',
+  'Job Board': 'bg-info-100 text-info-700',
   Direct: 'bg-ink-100 text-ink-700',
   Internal: 'bg-purple-100 text-purple-700',
 };
@@ -436,7 +436,7 @@ export function CandidatesPage() {
         actions={
           canManagePipeline && (
             <Button onClick={openCreate}>
-              <Plus className="h-4 w-4" />
+              <Plus className="size-4" />
               Add candidate
             </Button>
           )
@@ -444,7 +444,7 @@ export function CandidatesPage() {
       />
 
       {/* Filter bar */}
-      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-ink-200 bg-white px-4 py-3 shadow-sm">
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm">
         <Select value={reqFilterLocal} onValueChange={setReqFilterLocal}>
           <SelectTrigger className="h-9 w-[280px] text-sm">
             <SelectValue placeholder="All requisitions" />
@@ -488,10 +488,10 @@ export function CandidatesPage() {
               onClick={clearFilters}
               className="h-8 gap-1.5 text-xs text-ink-500 hover:text-ink-700"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="size-3.5" />
               Clear filters
             </Button>
-            <Badge className="border-transparent bg-accent-100 text-[11px] text-accent-800">
+            <Badge className="border-transparent bg-accent-100 text-2xs text-accent-800">
               {filteredCandidates.length} result{filteredCandidates.length !== 1 ? 's' : ''}
             </Badge>
           </>
@@ -500,7 +500,7 @@ export function CandidatesPage() {
 
       {/* Page-level error feedback (e.g. failed stage moves) */}
       {error && !dialogOpen && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
           <span className="flex-1">{error}</span>
           <button
             type="button"
@@ -508,7 +508,7 @@ export function CandidatesPage() {
             className="cursor-pointer rounded p-0.5 text-ink-400 hover:text-ink-600"
             aria-label="Dismiss error"
           >
-            <X className="h-4 w-4" />
+            <X className="size-4" />
           </button>
         </div>
       )}
@@ -529,7 +529,7 @@ export function CandidatesPage() {
             action={
               canManagePipeline ? (
                 <Button onClick={openCreate}>
-                  <Plus className="h-4 w-4" />
+                  <Plus className="size-4" />
                   Add candidate
                 </Button>
               ) : undefined
@@ -544,13 +544,13 @@ export function CandidatesPage() {
               <div key={stage.key} className="flex flex-col">
                 <div
                   className={cn(
-                    'mb-2 flex items-center justify-between rounded-lg border-l-4 bg-white px-3 py-2 shadow-sm',
+                    'mb-2 flex items-center justify-between rounded-lg border-l-4 bg-surface px-3 py-2 shadow-sm',
                     stage.accent,
                   )}
                 >
                   <div className="flex items-center gap-2">
-                    <span className={cn('h-2 w-2 rounded-full', stage.dot)} />
-                    <span className="text-sm font-semibold text-ink-900">{stage.label}</span>
+                    <span className={cn('size-2 rounded-full', stage.dot)} />
+                    <span className="text-sm font-semibold text-foreground">{stage.label}</span>
                   </div>
                   <span className="rounded-full bg-ink-100 px-2 py-0.5 text-xs font-medium text-ink-600">
                     {items.length}
@@ -566,28 +566,27 @@ export function CandidatesPage() {
                     >
                       <Card className="cursor-default p-3 transition-shadow hover:shadow-md">
                         <div className="flex items-start gap-2.5">
-                          <Avatar className="h-9 w-9 shrink-0">
+                          <Avatar className="size-9 shrink-0">
                             <AvatarFallback className="bg-ink-900 text-xs text-ink-50">
                               {initials(cand.name)}
                             </AvatarFallback>
                           </Avatar>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium text-ink-900">{cand.name}</p>
+                            <p className="truncate text-sm font-medium text-foreground">
+                              {cand.name}
+                            </p>
                             <p className="truncate text-xs text-ink-500">{cand.email}</p>
                           </div>
                         </div>
                         <div className="mt-2.5 flex items-center justify-between">
                           <Badge
-                            className={cn(
-                              'border-transparent text-[10px]',
-                              sourceColors[cand.source],
-                            )}
+                            className={cn('border-transparent text-3xs', sourceColors[cand.source])}
                           >
                             {cand.source}
                           </Badge>
-                          {cand.resumeFilename && <FileText className="h-3.5 w-3.5 text-ink-400" />}
+                          {cand.resumeFilename && <FileText className="size-3.5 text-ink-400" />}
                         </div>
-                        <p className="mt-2 truncate text-[11px] text-ink-400">
+                        <p className="mt-2 truncate text-2xs text-ink-400">
                           Applied {formatDate(cand.appliedAt, { month: 'short', day: 'numeric' })}
                         </p>
                         {/* Stage controls — visible to HR/Admin and Managers with dept scope.
@@ -608,9 +607,9 @@ export function CandidatesPage() {
                                     : 'Move back'
                               }
                             >
-                              <ChevronRight className="h-3.5 w-3.5 rotate-180" />
+                              <ChevronRight className="size-3.5 rotate-180" />
                             </Button>
-                            <span className="flex-1 text-center text-[10px] font-medium tracking-wide text-ink-400 uppercase">
+                            <span className="flex-1 text-center text-3xs font-medium tracking-wide text-ink-400 uppercase">
                               {stageOrder.indexOf(cand.stage) + 1}/{stageOrder.length}
                             </span>
                             <Button
@@ -635,7 +634,7 @@ export function CandidatesPage() {
                               {movingCandidateId === cand.id ? (
                                 <span className="size-3.5 animate-spin rounded-full border-2 border-accent-600/30 border-t-accent-600" />
                               ) : (
-                                <ArrowRight className="h-3.5 w-3.5" />
+                                <ArrowRight className="size-3.5" />
                               )}
                             </Button>
                             <Button
@@ -643,9 +642,9 @@ export function CandidatesPage() {
                               variant="ghost"
                               disabled={!!cand.employeeId}
                               className={cn(
-                                'text-red-400 hover:text-red-600',
+                                'text-danger-400 hover:text-danger-600',
                                 cand.employeeId &&
-                                  'cursor-not-allowed opacity-50 hover:text-red-400',
+                                  'cursor-not-allowed opacity-50 hover:text-danger-400',
                               )}
                               onClick={() => setRejectDialogFor(cand)}
                               title={
@@ -654,7 +653,7 @@ export function CandidatesPage() {
                                   : 'Reject'
                               }
                             >
-                              <XCircle className="h-3.5 w-3.5" />
+                              <XCircle className="size-3.5" />
                             </Button>
                           </div>
                         )}
@@ -669,7 +668,7 @@ export function CandidatesPage() {
                               className="mt-2 w-full cursor-not-allowed text-ink-400"
                               title="This candidate has already been converted to an employee"
                             >
-                              <BadgeCheck className="h-3.5 w-3.5" />
+                              <BadgeCheck className="size-3.5" />
                               Converted
                             </Button>
                           ) : (
@@ -679,7 +678,7 @@ export function CandidatesPage() {
                               className="mt-2 w-full"
                               onClick={() => openConvert(cand)}
                             >
-                              <UserCheck className="h-3.5 w-3.5" />
+                              <UserCheck className="size-3.5" />
                               Convert to Employee
                             </Button>
                           ))}
@@ -687,7 +686,7 @@ export function CandidatesPage() {
                     </motion.div>
                   ))}
                   {items.length === 0 && (
-                    <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-ink-200 text-xs text-ink-400">
+                    <div className="flex h-24 items-center justify-center rounded-lg border border-dashed border-border text-xs text-ink-400">
                       Empty
                     </div>
                   )}
@@ -701,8 +700,8 @@ export function CandidatesPage() {
       {/* Rejected pool */}
       {rejected.length > 0 && (
         <Card className="mt-6">
-          <div className="flex items-center gap-2 border-b border-ink-200 px-4 py-3">
-            <XCircle className="h-4 w-4 text-red-400" />
+          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+            <XCircle className="size-4 text-danger-400" />
             <span className="text-sm font-semibold text-ink-700">
               Rejected candidates ({rejected.length})
             </span>
@@ -711,7 +710,7 @@ export function CandidatesPage() {
             <div className="divide-y divide-ink-100">
               {rejected.map((cand) => (
                 <div key={cand.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                  <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
+                  <span className="size-1.5 rounded-full bg-danger-400" />
                   <span className="font-medium text-ink-800">{cand.name}</span>
                   <span className="text-ink-400">·</span>
                   <span className="text-ink-500">{cand.requisitionTitle}</span>
@@ -739,7 +738,7 @@ export function CandidatesPage() {
             </DialogDescription>
           </DialogHeader>
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {error}
             </div>
           )}
@@ -828,7 +827,7 @@ export function CandidatesPage() {
               Cancel
             </Button>
             <Button onClick={handleCreate}>
-              <UserPlus className="h-4 w-4" />
+              <UserPlus className="size-4" />
               Add candidate
             </Button>
           </DialogFooter>
@@ -863,7 +862,7 @@ export function CandidatesPage() {
             <>
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
-                  <UserCheck className="h-5 w-5 text-accent-600" />
+                  <UserCheck className="size-5 text-accent-600" />
                   Employee created
                 </DialogTitle>
                 <DialogDescription>
@@ -882,7 +881,7 @@ export function CandidatesPage() {
             <>
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
-                  <UserCheck className="h-5 w-5 text-accent-600" />
+                  <UserCheck className="size-5 text-accent-600" />
                   Convert to Employee
                 </DialogTitle>
                 <DialogDescription>
@@ -892,7 +891,7 @@ export function CandidatesPage() {
                 </DialogDescription>
               </DialogHeader>
               {convertError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
                   {convertError}
                 </div>
               )}
@@ -963,7 +962,7 @@ export function CandidatesPage() {
                   Cancel
                 </Button>
                 <Button onClick={handleConvert}>
-                  <UserPlus className="h-4 w-4" />
+                  <UserPlus className="size-4" />
                   Create employee
                 </Button>
               </DialogFooter>

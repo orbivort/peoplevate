@@ -12,8 +12,8 @@ export function MockModeBanner() {
   if (!config.useMock) return null;
 
   return (
-    <div className="flex items-center justify-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-xs font-semibold tracking-wide text-amber-800">
-      <FlaskConical className="h-3.5 w-3.5" />
+    <div className="flex items-center justify-center gap-2 border-b border-warning-200 bg-warning-50 px-4 py-1.5 text-xs font-semibold tracking-wide text-warning-800">
+      <FlaskConical className="size-3.5" />
       MOCK MODE — data is served locally, no backend required
     </div>
   );

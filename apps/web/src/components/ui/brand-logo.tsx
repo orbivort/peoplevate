@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 type BrandLogoProps = {
   /** Toggle dark tile background (e.g. dark header / mobile). Defaults to brand teal tile. */
   dark?: boolean;
-  /** Override size of the tile. Defaults to `h-8 w-8` (icon size scales automatically). */
+  /** Override size of the tile. Defaults to `size-8` (icon size scales automatically). */
   className?: string;
 };
 
@@ -18,7 +18,7 @@ export function BrandLogo({ dark = false, className }: BrandLogoProps) {
       className={cn(
         'flex shrink-0 items-center justify-center rounded-lg',
         dark ? 'bg-ink-900' : 'bg-accent-500',
-        className ?? 'h-8 w-8',
+        className ?? 'size-8',
       )}
     >
       <svg

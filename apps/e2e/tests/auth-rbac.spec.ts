@@ -27,11 +27,11 @@ test.describe('Auth & RBAC seam', () => {
     await loginThroughUI(page, 'employee');
     // HR/Admin-only nav must be hidden for an employee.
     await expect(page.getByText('Departments')).toHaveCount(0);
-    await expect(page.getByText('User Management')).toHaveCount(0);
-    await expect(page.getByText('Audit Log')).toHaveCount(0);
+    await expect(page.getByText('User management')).toHaveCount(0);
+    await expect(page.getByText('Audit log')).toHaveCount(0);
     // Always-visible nav is present.
     await expect(page.getByText('Employees').first()).toBeVisible();
-    await expect(page.getByText('Attendance & Leave').first()).toBeVisible();
+    await expect(page.getByText('Attendance & leave').first()).toBeVisible();
   });
 
   test('an employee is redirected away from an Admin-only route', async ({ page }) => {

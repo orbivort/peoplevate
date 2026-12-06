@@ -1007,7 +1007,7 @@ describe('OffboardingPage - settlement dialog branches', () => {
     expect(within(dialog).queryByText(/no pending dues recorded/i)).toBeNull();
     const removeButtons = within(dialog)
       .getAllByRole('button')
-      .filter((b) => b.className.includes('hover:text-red-500'));
+      .filter((b) => b.className.includes('hover:text-danger-500'));
     await user.click(removeButtons[0]!);
     expect(within(dialog).getByText(/no pending dues recorded/i)).toBeInTheDocument();
   });

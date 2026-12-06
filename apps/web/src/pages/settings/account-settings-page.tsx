@@ -21,13 +21,13 @@ const PASSWORD_POLICY = [
 function statusBadgeClass(status: string): string {
   switch (status) {
     case 'active':
-      return 'bg-green-100 text-green-700';
+      return 'bg-success-100 text-success-700';
     case 'pending_setup':
-      return 'bg-yellow-100 text-yellow-700';
+      return 'bg-warning-100 text-warning-700';
     case 'deactivated':
-      return 'bg-red-100 text-red-700';
+      return 'bg-danger-100 text-danger-700';
     default:
-      return 'bg-gray-100 text-gray-700';
+      return 'bg-ink-100 text-ink-700';
   }
 }
 
@@ -187,7 +187,7 @@ export function AccountSettingsPage() {
       {toast && (
         <div
           className={`fixed top-20 right-6 z-50 rounded-lg px-4 py-3 text-sm shadow-lg ${
-            toast.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'
+            toast.type === 'success' ? 'bg-success-600 text-white' : 'bg-danger-600 text-white'
           }`}
         >
           {toast.message}
@@ -196,7 +196,7 @@ export function AccountSettingsPage() {
 
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-ink-900">Account Settings</h1>
+        <h1 className="text-2xl font-bold text-foreground">Account Settings</h1>
         <p className="mt-1 text-sm text-ink-500">Manage your account credentials and preferences</p>
       </div>
 
@@ -208,24 +208,24 @@ export function AccountSettingsPage() {
         <CardContent className="divide-y divide-ink-100">
           <div className="flex items-start justify-between gap-4 py-2.5">
             <div className="flex items-center gap-2 text-sm text-ink-500">
-              <Mail className="h-4 w-4" />
+              <Mail className="size-4" />
               Email
             </div>
             <div className="text-right">
-              <div className="text-sm font-medium text-ink-900">{user.email}</div>
+              <div className="text-sm font-medium text-foreground">{user.email}</div>
               <p className="text-xs text-ink-400">Contact HR to change your email address.</p>
             </div>
           </div>
           <div className="flex items-start justify-between gap-4 py-2.5">
             <div className="flex items-center gap-2 text-sm text-ink-500">
-              <Shield className="h-4 w-4" />
+              <Shield className="size-4" />
               Role
             </div>
             <Badge variant="secondary">{user.role}</Badge>
           </div>
           <div className="flex items-start justify-between gap-4 py-2.5">
             <div className="flex items-center gap-2 text-sm text-ink-500">
-              <AlertCircle className="h-4 w-4" />
+              <AlertCircle className="size-4" />
               Account Status
             </div>
             <Badge className={statusBadgeClass(user.status)}>{statusLabel(user.status)}</Badge>
@@ -237,7 +237,7 @@ export function AccountSettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Lock className="h-4 w-4" />
+            <Lock className="size-4" />
             Change Password
           </CardTitle>
         </CardHeader>
@@ -251,11 +251,11 @@ export function AccountSettingsPage() {
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className={passwordErrors.currentPassword ? 'border-red-500' : ''}
+              className={passwordErrors.currentPassword ? 'border-danger-500' : ''}
               placeholder="Enter your current password"
             />
             {passwordErrors.currentPassword && (
-              <p className="text-xs text-red-500">{passwordErrors.currentPassword}</p>
+              <p className="text-xs text-danger-500">{passwordErrors.currentPassword}</p>
             )}
           </div>
           <div className="space-y-1.5">
@@ -267,11 +267,11 @@ export function AccountSettingsPage() {
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className={passwordErrors.newPassword ? 'border-red-500' : ''}
+              className={passwordErrors.newPassword ? 'border-danger-500' : ''}
               placeholder="Enter your new password"
             />
             {passwordErrors.newPassword && (
-              <p className="text-xs text-red-500">{passwordErrors.newPassword}</p>
+              <p className="text-xs text-danger-500">{passwordErrors.newPassword}</p>
             )}
           </div>
           <div className="space-y-1.5">
@@ -283,11 +283,11 @@ export function AccountSettingsPage() {
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className={passwordErrors.confirmPassword ? 'border-red-500' : ''}
+              className={passwordErrors.confirmPassword ? 'border-danger-500' : ''}
               placeholder="Re-enter your new password"
             />
             {passwordErrors.confirmPassword && (
-              <p className="text-xs text-red-500">{passwordErrors.confirmPassword}</p>
+              <p className="text-xs text-danger-500">{passwordErrors.confirmPassword}</p>
             )}
           </div>
           <div className="rounded-lg bg-ink-50 p-3">
@@ -314,12 +314,12 @@ export function AccountSettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <User className="h-4 w-4" />
+              <User className="size-4" />
               Profile Avatar
             </CardTitle>
           </CardHeader>
           <CardContent className="flex items-center gap-6">
-            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-accent-100 text-2xl font-semibold text-accent-700">
+            <div className="flex size-20 items-center justify-center overflow-hidden rounded-full bg-accent-100 text-2xl font-semibold text-accent-700">
               {employee?.avatarUrl ? (
                 <img
                   src={employee.avatarUrl}
@@ -337,12 +337,12 @@ export function AccountSettingsPage() {
                   disabled={uploadingAvatar}
                   onClick={() => document.getElementById('avatar-upload')?.click()}
                 >
-                  <Upload className="mr-2 h-4 w-4" />
+                  <Upload className="mr-2 size-4" />
                   {uploadingAvatar ? 'Uploading...' : 'Upload'}
                 </Button>
                 {employee?.avatarUrl && (
                   <Button variant="outline" onClick={handleAvatarRemove}>
-                    <Trash2 className="mr-2 h-4 w-4" />
+                    <Trash2 className="mr-2 size-4" />
                     Remove
                   </Button>
                 )}

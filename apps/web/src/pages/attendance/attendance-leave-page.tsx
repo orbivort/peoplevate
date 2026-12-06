@@ -75,34 +75,34 @@ const STORAGE_CLOCK_KEY = 'elms-clock-state';
 
 const attStatusConfig: Record<AttendanceStatus, { badge: string; dot: string }> = {
   Present: { badge: 'border-transparent bg-accent-100 text-accent-800', dot: 'bg-accent-500' },
-  Late: { badge: 'border-transparent bg-amber-100 text-amber-800', dot: 'bg-amber-500' },
-  Absent: { badge: 'border-transparent bg-red-100 text-red-700', dot: 'bg-red-500' },
+  Late: { badge: 'border-transparent bg-warning-100 text-warning-800', dot: 'bg-warning-500' },
+  Absent: { badge: 'border-transparent bg-danger-100 text-danger-700', dot: 'bg-danger-500' },
   'Early Departure': {
     badge: 'border-transparent bg-orange-100 text-orange-700',
     dot: 'bg-orange-500',
   },
-  'On Leave': { badge: 'border-transparent bg-blue-100 text-blue-700', dot: 'bg-blue-500' },
-  Holiday: { badge: 'border-transparent bg-emerald-100 text-emerald-800', dot: 'bg-emerald-500' },
+  'On Leave': { badge: 'border-transparent bg-info-100 text-info-700', dot: 'bg-info-500' },
+  Holiday: { badge: 'border-transparent bg-success-100 text-success-800', dot: 'bg-success-500' },
 };
 
 const leaveStatusConfig: Record<LeaveRequestStatus, { badge: string; dot: string }> = {
   'Pending Manager Approval': {
-    badge: 'border-transparent bg-amber-100 text-amber-800',
-    dot: 'bg-amber-500',
+    badge: 'border-transparent bg-warning-100 text-warning-800',
+    dot: 'bg-warning-500',
   },
   'Pending HR Approval': {
-    badge: 'border-transparent bg-blue-100 text-blue-700',
-    dot: 'bg-blue-500',
+    badge: 'border-transparent bg-info-100 text-info-700',
+    dot: 'bg-info-500',
   },
   Approved: { badge: 'border-transparent bg-accent-100 text-accent-800', dot: 'bg-accent-500' },
-  Rejected: { badge: 'border-transparent bg-red-100 text-red-700', dot: 'bg-red-500' },
+  Rejected: { badge: 'border-transparent bg-danger-100 text-danger-700', dot: 'bg-danger-500' },
   Withdrawn: { badge: 'border-transparent bg-ink-100 text-ink-600', dot: 'bg-ink-400' },
 };
 
 const leaveTypeColors: Record<LeaveType, string> = {
   Annual: 'bg-accent-100 text-accent-800',
-  Sick: 'bg-red-100 text-red-700',
-  Personal: 'bg-blue-100 text-blue-700',
+  Sick: 'bg-danger-100 text-danger-700',
+  Personal: 'bg-info-100 text-info-700',
   Unpaid: 'bg-ink-100 text-ink-700',
 };
 
@@ -665,7 +665,7 @@ export function AttendanceLeavePage() {
         }
         actions={
           <Button onClick={openLeaveDialog}>
-            <Plus className="h-4 w-4" />
+            <Plus className="size-4" />
             Request leave
           </Button>
         }
@@ -674,33 +674,33 @@ export function AttendanceLeavePage() {
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="clock">
-            <Fingerprint className="h-3.5 w-3.5" />
+            <Fingerprint className="size-3.5" />
             Clock
           </TabsTrigger>
           <TabsTrigger value="attendance">
-            <CalendarDays className="h-3.5 w-3.5" />
+            <CalendarDays className="size-3.5" />
             Attendance
           </TabsTrigger>
           <TabsTrigger value="leave">
-            <Plane className="h-3.5 w-3.5" />
+            <Plane className="size-3.5" />
             My leave
           </TabsTrigger>
           <TabsTrigger value="my-balance">
-            <BarChart3 className="h-3.5 w-3.5" />
+            <BarChart3 className="size-3.5" />
             My Balance
           </TabsTrigger>
           {(isHrOrAdmin || isManager) && (
             <TabsTrigger value="balances">
-              <Hourglass className="h-3.5 w-3.5" />
+              <Hourglass className="size-3.5" />
               Balances
             </TabsTrigger>
           )}
           {isHrOrAdmin || isManager ? (
             <TabsTrigger value="approvals">
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <CheckCircle2 className="size-3.5" />
               Approvals
               {myApprovals.length > 0 && (
-                <span className="ml-1.5 rounded-full bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                <span className="ml-1.5 rounded-full bg-warning-200 px-1.5 py-0.5 text-3xs font-semibold text-warning-800">
                   {myApprovals.length}
                 </span>
               )}
@@ -715,7 +715,7 @@ export function AttendanceLeavePage() {
             <Card className="lg:col-span-2">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Clock4 className="h-4 w-4 text-ink-400" />
+                  <Clock4 className="size-4 text-ink-400" />
                   Time tracking
                 </CardTitle>
               </CardHeader>
@@ -724,26 +724,26 @@ export function AttendanceLeavePage() {
                   <div className="relative">
                     <div
                       className={cn(
-                        'flex h-32 w-32 items-center justify-center rounded-full border-4 transition-all',
+                        'flex size-32 items-center justify-center rounded-full border-4 transition-all',
                         clockState.clockedIn
                           ? 'border-accent-500 bg-accent-50'
-                          : 'border-ink-200 bg-ink-50',
+                          : 'border-border bg-ink-50',
                       )}
                     >
                       <div className="text-center">
                         <Timer
                           className={cn(
-                            'mx-auto h-6 w-6',
+                            'mx-auto size-6',
                             clockState.clockedIn ? 'text-accent-600' : 'text-ink-400',
                           )}
                         />
-                        <div className="mt-1 font-display text-lg font-semibold text-ink-900">
+                        <div className="mt-1 font-display text-lg font-semibold text-foreground">
                           {new Date().toLocaleTimeString('en-US', {
                             hour: '2-digit',
                             minute: '2-digit',
                           })}
                         </div>
-                        <div className="text-[10px] tracking-wide text-ink-500 uppercase">
+                        <div className="text-3xs tracking-wide text-ink-500 uppercase">
                           {formatDateDisplay(new Date().toISOString())}
                         </div>
                       </div>
@@ -757,7 +757,7 @@ export function AttendanceLeavePage() {
                       disabled={clockState.clockedIn}
                       className="gap-2"
                     >
-                      <LogIn className="h-5 w-5" />
+                      <LogIn className="size-5" />
                       Clock in
                     </Button>
                     <Button
@@ -767,7 +767,7 @@ export function AttendanceLeavePage() {
                       disabled={!clockState.clockedIn}
                       className="gap-2"
                     >
-                      <LogOut className="h-5 w-5" />
+                      <LogOut className="size-5" />
                       Clock out
                     </Button>
                   </div>
@@ -798,13 +798,13 @@ export function AttendanceLeavePage() {
                     </motion.p>
                   )}
                   {isLate && (
-                    <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-700">
-                      <Clock4 className="mr-1.5 inline-block h-4 w-4" />
+                    <div className="rounded-lg border border-warning-200 bg-warning-50 p-3 text-center text-sm text-warning-700">
+                      <Clock4 className="mr-1.5 inline-block size-4" />
                       You clocked in late today. Late arrivals may affect your attendance record.
                     </div>
                   )}
                   {employee?.status === 'On Leave' && (
-                    <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-center text-sm text-blue-700">
+                    <div className="rounded-lg border border-info-200 bg-info-50 p-3 text-center text-sm text-info-700">
                       You are on approved leave today — clock-in is blocked.
                     </div>
                   )}
@@ -816,7 +816,7 @@ export function AttendanceLeavePage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Coffee className="h-4 w-4 text-ink-400" />
+                  <Coffee className="size-4 text-ink-400" />
                   Today
                 </CardTitle>
               </CardHeader>
@@ -850,28 +850,28 @@ export function AttendanceLeavePage() {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-7 w-7 rounded-full"
+                    className="size-7 rounded-full"
                     onClick={() => changeAttDate(-1)}
                   >
-                    <ChevronLeft className="h-3.5 w-3.5" />
+                    <ChevronLeft className="size-3.5" />
                   </Button>
                   <div className="flex items-center gap-2 rounded-lg border bg-ink-50 px-3 py-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-ink-500" />
+                    <Calendar className="size-3.5 text-ink-500" />
                     <input
                       type="date"
                       value={attendanceDate}
                       onChange={(e) => setAttendanceDate(e.target.value)}
-                      className="bg-transparent text-sm font-medium text-ink-800 [color-scheme:light] outline-none"
+                      className="bg-transparent text-sm font-medium text-ink-800 [color-scheme:light] outline-hidden"
                     />
                   </div>
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-7 w-7 rounded-full"
+                    className="size-7 rounded-full"
                     onClick={() => changeAttDate(1)}
                     disabled={attendanceDate >= todayDate}
                   >
-                    <ChevronRight className="h-3.5 w-3.5" />
+                    <ChevronRight className="size-3.5" />
                   </Button>
                 </div>
               </div>
@@ -914,14 +914,14 @@ export function AttendanceLeavePage() {
                               transition={{ delay: i * 0.03, duration: 0.2 }}
                               className="flex items-center gap-2.5"
                             >
-                              <Avatar className="h-8 w-8">
-                                <AvatarFallback className="bg-ink-900 text-[11px] text-ink-50">
+                              <Avatar className="size-8">
+                                <AvatarFallback className="bg-ink-900 text-2xs text-ink-50">
                                   {initials(rec.employeeName)}
                                 </AvatarFallback>
                               </Avatar>
                               <Link
                                 to={`/app/employees/${rec.employeeId}`}
-                                className="font-medium text-ink-900 transition-colors hover:text-accent-700"
+                                className="font-medium text-foreground transition-colors hover:text-accent-700"
                               >
                                 {rec.employeeName}
                               </Link>
@@ -948,7 +948,7 @@ export function AttendanceLeavePage() {
                           </TableCell>
                           <TableCell>
                             <Badge className={cn('gap-1.5', cfg.badge)}>
-                              <span className={cn('h-1.5 w-1.5 rounded-full', cfg.dot)} />
+                              <span className={cn('size-1.5 rounded-full', cfg.dot)} />
                               {rec.status}
                             </Badge>
                           </TableCell>
@@ -997,23 +997,23 @@ export function AttendanceLeavePage() {
                         <div className="flex items-start gap-3">
                           <div
                             className={cn(
-                              'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
+                              'flex size-9 shrink-0 items-center justify-center rounded-lg',
                               leaveTypeColors[lr.leaveType],
                             )}
                           >
-                            <Plane className="h-4 w-4" />
+                            <Plane className="size-4" />
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
                               <Badge
                                 className={cn(
-                                  'border-transparent text-[10px]',
+                                  'border-transparent text-3xs',
                                   leaveTypeColors[lr.leaveType],
                                 )}
                               >
                                 {lr.leaveType}
                               </Badge>
-                              <span className="text-sm font-medium text-ink-900">
+                              <span className="text-sm font-medium text-foreground">
                                 {lr.days} {lr.days === 1 ? 'day' : 'days'}
                               </span>
                             </div>
@@ -1022,8 +1022,8 @@ export function AttendanceLeavePage() {
                             </p>
                             <p className="mt-1 text-xs text-ink-500">{lr.reason}</p>
                             {lr.attachmentFilename && (
-                              <p className="mt-1 flex items-center gap-1 text-[11px] text-ink-400">
-                                <FileText className="h-3 w-3" />
+                              <p className="mt-1 flex items-center gap-1 text-2xs text-ink-400">
+                                <FileText className="size-3" />
                                 {lr.attachmentFilename}
                               </p>
                             )}
@@ -1031,10 +1031,10 @@ export function AttendanceLeavePage() {
                         </div>
                         <div className="flex flex-col items-start gap-2 sm:items-end">
                           <Badge className={cn('gap-1.5', cfg.badge)}>
-                            <span className={cn('h-1.5 w-1.5 rounded-full', cfg.dot)} />
+                            <span className={cn('size-1.5 rounded-full', cfg.dot)} />
                             {lr.status}
                           </Badge>
-                          <span className="text-[11px] text-ink-400">
+                          <span className="text-2xs text-ink-400">
                             Submitted {formatRelative(lr.submittedAt)}
                           </span>
                         </div>
@@ -1059,7 +1059,7 @@ export function AttendanceLeavePage() {
                 {isHrOrAdmin && (
                   <Button variant="outline" size="sm" asChild>
                     <Link to="/app/leave-holidays">
-                      <Settings2 className="h-3.5 w-3.5" />
+                      <Settings2 className="size-3.5" />
                       Manage policy groups
                     </Link>
                   </Button>
@@ -1075,7 +1075,7 @@ export function AttendanceLeavePage() {
                   <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-sm">
                       <thead>
-                        <tr className="border-b border-ink-200 bg-ink-50/70 text-left">
+                        <tr className="border-b border-border bg-ink-50/70 text-left">
                           <th className="px-4 py-3 font-medium text-ink-500">Employee</th>
                           <th className="px-4 py-3 font-medium text-ink-500">Policy</th>
                           {uniqueLeaveTypes.map((lt) => (
@@ -1085,7 +1085,7 @@ export function AttendanceLeavePage() {
                             >
                               <span
                                 className={cn(
-                                  'inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase',
+                                  'inline-block rounded-full px-2 py-0.5 text-3xs font-semibold tracking-wide uppercase',
                                   leaveTypeColors[lt],
                                 )}
                               >
@@ -1113,17 +1113,17 @@ export function AttendanceLeavePage() {
                               {/* Employee cell */}
                               <td className="px-4 py-3">
                                 <div className="flex items-center gap-3">
-                                  <Avatar className="h-8 w-8">
-                                    <AvatarFallback className="bg-ink-100 text-[10px] text-ink-600">
+                                  <Avatar className="size-8">
+                                    <AvatarFallback className="bg-ink-100 text-3xs text-ink-600">
                                       {initials(name)}
                                     </AvatarFallback>
                                   </Avatar>
                                   <div className="min-w-0">
-                                    <div className="truncate font-medium text-ink-900">{name}</div>
+                                    <div className="truncate font-medium text-foreground">
+                                      {name}
+                                    </div>
                                     {!isProvisioned && (
-                                      <div className="text-[11px] text-ink-400">
-                                        Not provisioned
-                                      </div>
+                                      <div className="text-2xs text-ink-400">Not provisioned</div>
                                     )}
                                   </div>
                                 </div>
@@ -1163,7 +1163,7 @@ export function AttendanceLeavePage() {
                                           {lb?.used ?? 0}
                                           <span className="text-ink-300">/0</span>
                                           <span
-                                            className="text-blue-600"
+                                            className="text-info-600"
                                             title="No leave entitlement during probation"
                                           >
                                             ◐
@@ -1205,7 +1205,7 @@ export function AttendanceLeavePage() {
                   </div>
                 )}
                 {groupedBalances.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-ink-100 px-4 py-2.5 text-[11px] text-ink-500">
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-ink-100 px-4 py-2.5 text-2xs text-ink-500">
                     <span className="flex items-center gap-1.5">
                       <span className="font-mono text-xs text-ink-400">
                         <span className="font-semibold text-ink-700">used</span>
@@ -1222,7 +1222,7 @@ export function AttendanceLeavePage() {
                       rounded to nearest 0.5 day
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="text-blue-600">◐</span>
+                      <span className="text-info-600">◐</span>
                       employee under probation — no entitlement until probation ends
                     </span>
                   </div>
@@ -1262,28 +1262,28 @@ export function AttendanceLeavePage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: idx * 0.08, duration: 0.3 }}
                   >
-                    <Card className="overflow-hidden border-ink-200 transition-shadow hover:shadow-md">
+                    <Card className="overflow-hidden border-border transition-shadow hover:shadow-md">
                       <CardHeader className="pb-2">
                         <CardTitle className="flex items-center justify-between gap-2 text-sm">
                           <Badge
                             className={cn(
-                              'border-transparent text-[10px]',
+                              'border-transparent text-3xs',
                               leaveTypeColors[lb.leaveType],
                             )}
                           >
                             {lb.leaveType}
                           </Badge>
                           {lb.probation ? (
-                            <span className="inline-block rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-blue-700 uppercase">
+                            <span className="inline-block rounded-full bg-info-100 px-2 py-0.5 text-3xs font-semibold tracking-wide text-info-700 uppercase">
                               Probation
                             </span>
                           ) : lb.prorated ? (
-                            <span className="inline-block rounded-full bg-accent-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-accent-800 uppercase">
+                            <span className="inline-block rounded-full bg-accent-100 px-2 py-0.5 text-3xs font-semibold tracking-wide text-accent-800 uppercase">
                               Pro-rated
                             </span>
                           ) : (
                             lb.policyGroupName && (
-                              <span className="truncate text-[11px] font-normal text-ink-400">
+                              <span className="truncate text-2xs font-normal text-ink-400">
                                 {lb.policyGroupName}
                               </span>
                             )
@@ -1293,11 +1293,11 @@ export function AttendanceLeavePage() {
                       <CardContent className="space-y-4">
                         {/* Probation notice — no leave entitlement until probation ends */}
                         {lb.probation && (
-                          <div className="rounded-lg border border-blue-100 bg-blue-50 p-3 text-center">
-                            <p className="text-sm font-semibold text-blue-800">
+                          <div className="rounded-lg border border-info-100 bg-info-50 p-3 text-center">
+                            <p className="text-sm font-semibold text-info-800">
                               No leave entitlement during probation
                             </p>
-                            <p className="mt-1 text-xs text-blue-600">
+                            <p className="mt-1 text-xs text-info-600">
                               Entitlement unlocks on{' '}
                               <span className="font-semibold">
                                 {formatDate(lb.probation.probationEndDate)}
@@ -1305,7 +1305,7 @@ export function AttendanceLeavePage() {
                               after your {lb.probation.probationMonths}-month probation.
                             </p>
                             {lb.probation.remainingDays > 0 && (
-                              <p className="mt-1 text-[11px] text-blue-500">
+                              <p className="mt-1 text-2xs text-info-500">
                                 {lb.probation.remainingDays} day
                                 {lb.probation.remainingDays === 1 ? '' : 's'} remaining
                               </p>
@@ -1315,7 +1315,7 @@ export function AttendanceLeavePage() {
 
                         {/* Big available number */}
                         <div className="text-center">
-                          <p className="text-4xl font-bold text-ink-900 tabular-nums">
+                          <p className="text-4xl font-bold text-foreground tabular-nums">
                             {available}
                           </p>
                           <p className="text-xs font-medium tracking-wide text-ink-400 uppercase">
@@ -1334,7 +1334,7 @@ export function AttendanceLeavePage() {
                             )}
                             {pendingPercent > 0 && (
                               <div
-                                className="bg-amber-300 transition-all"
+                                className="bg-warning-300 transition-all"
                                 style={{ width: `${pendingPercent}%` }}
                               />
                             )}
@@ -1345,19 +1345,19 @@ export function AttendanceLeavePage() {
                               }}
                             />
                           </div>
-                          <div className="flex items-center justify-between text-[11px] text-ink-500">
+                          <div className="flex items-center justify-between text-2xs text-ink-500">
                             <span className="flex items-center gap-1">
-                              <span className="h-2 w-2 rounded-full bg-ink-400" />
+                              <span className="size-2 rounded-full bg-ink-400" />
                               Used: {lb.used}
                             </span>
                             {lb.pending > 0 && (
                               <span className="flex items-center gap-1">
-                                <span className="h-2 w-2 rounded-full bg-amber-300" />
+                                <span className="size-2 rounded-full bg-warning-300" />
                                 Pending: {lb.pending}
                               </span>
                             )}
                             <span className="flex items-center gap-1">
-                              <span className="h-2 w-2 rounded-full bg-accent-400" />
+                              <span className="size-2 rounded-full bg-accent-400" />
                               Available: {available}
                             </span>
                           </div>
@@ -1376,16 +1376,16 @@ export function AttendanceLeavePage() {
 
                           {/* Pro-rated breakdown for mid-year joiners */}
                           {lb.prorated && lb.proration && (
-                            <div className="space-y-1.5 rounded-md border bg-white/60 p-2.5">
+                            <div className="space-y-1.5 rounded-md border bg-surface/60 p-2.5">
                               <div className="flex items-center gap-1.5">
-                                <span className="inline-block rounded-full bg-accent-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-accent-800 uppercase">
+                                <span className="inline-block rounded-full bg-accent-100 px-2 py-0.5 text-3xs font-semibold tracking-wide text-accent-800 uppercase">
                                   Pro-rated
                                 </span>
-                                <span className="text-[11px] text-ink-400">
+                                <span className="text-2xs text-ink-400">
                                   Joined {formatDate(lb.proration.hireDate)}
                                 </span>
                               </div>
-                              <div className="flex items-center justify-between text-[11px]">
+                              <div className="flex items-center justify-between text-2xs">
                                 <span className="text-ink-500">
                                   Full annual entitlement × remaining portion
                                 </span>
@@ -1394,7 +1394,7 @@ export function AttendanceLeavePage() {
                                   {Math.round(lb.proration.fraction * 100)}%
                                 </span>
                               </div>
-                              <div className="flex items-center justify-between text-[11px]">
+                              <div className="flex items-center justify-between text-2xs">
                                 <span className="text-ink-500">
                                   {lb.proration.remainingDays} of {lb.proration.totalDays} days
                                   remaining
@@ -1403,7 +1403,7 @@ export function AttendanceLeavePage() {
                                   ≈ {lb.proration.proratedEntitlement}
                                 </span>
                               </div>
-                              <div className="flex items-center justify-between text-[11px]">
+                              <div className="flex items-center justify-between text-2xs">
                                 <span className="text-ink-500">Rounded to nearest 0.5 day</span>
                                 <span className="font-mono text-ink-700">
                                   = {lb.entitlement} days
@@ -1481,7 +1481,7 @@ export function AttendanceLeavePage() {
             </DialogDescription>
           </DialogHeader>
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {error}
             </div>
           )}
@@ -1553,7 +1553,7 @@ export function AttendanceLeavePage() {
               Cancel
             </Button>
             <Button onClick={handleLeaveSubmit}>
-              <CalendarClock className="h-4 w-4" />
+              <CalendarClock className="size-4" />
               Submit request
             </Button>
           </DialogFooter>
@@ -1567,7 +1567,7 @@ function SummaryRow({ label, value }: { label: string; value: React.ReactNode })
   return (
     <div className="flex items-center justify-between">
       <span className="text-xs text-ink-500">{label}</span>
-      <span className="text-sm font-medium text-ink-900">{value}</span>
+      <span className="text-sm font-medium text-foreground">{value}</span>
     </div>
   );
 }
@@ -1589,16 +1589,16 @@ function ApprovalRow({
   return (
     <div className="px-6 py-4">
       <div className="flex items-start gap-3">
-        <Avatar className="h-9 w-9 shrink-0">
+        <Avatar className="size-9 shrink-0">
           <AvatarFallback className="bg-ink-900 text-xs text-ink-50">
             {initials(request.employeeName)}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium text-ink-900">{request.employeeName}</span>
+            <span className="font-medium text-foreground">{request.employeeName}</span>
             <Badge
-              className={cn('border-transparent text-[10px]', leaveTypeColors[request.leaveType])}
+              className={cn('border-transparent text-3xs', leaveTypeColors[request.leaveType])}
             >
               {request.leaveType}
             </Badge>
@@ -1606,7 +1606,7 @@ function ApprovalRow({
               {request.days} {request.days === 1 ? 'day' : 'days'}
             </span>
             <Badge className={cn('gap-1.5', badgeClass)}>
-              <span className={cn('h-1.5 w-1.5 rounded-full', dotClass)} />
+              <span className={cn('size-1.5 rounded-full', dotClass)} />
               {request.status}
             </Badge>
           </div>
@@ -1615,8 +1615,8 @@ function ApprovalRow({
           </p>
           <p className="mt-1 text-sm text-ink-700">{request.reason}</p>
           {request.attachmentFilename && (
-            <p className="mt-1 flex items-center gap-1 text-[11px] text-ink-400">
-              <FileText className="h-3 w-3" />
+            <p className="mt-1 flex items-center gap-1 text-2xs text-ink-400">
+              <FileText className="size-3" />
               {request.attachmentFilename}
             </p>
           )}
@@ -1628,16 +1628,16 @@ function ApprovalRow({
               className="h-8 text-xs"
             />
             <Button size="sm" variant="accent" onClick={() => onApprove(comment)} className="gap-1">
-              <Check className="h-3.5 w-3.5" />
+              <Check className="size-3.5" />
               Approve
             </Button>
             <Button
               size="sm"
               variant="outline"
               onClick={() => onReject(comment)}
-              className="gap-1 text-red-600 hover:bg-red-50"
+              className="gap-1 text-danger-600 hover:bg-danger-50"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="size-3.5" />
               Reject
             </Button>
           </div>

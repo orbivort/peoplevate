@@ -1,7 +1,6 @@
 {
   "extends": ["stylelint-config-standard"],
   "rules": {
-    "at-rule-no-deprecated": null,
     "at-rule-no-unknown": [
       true,
       {
@@ -19,6 +18,7 @@
       }
     ],
     "import-notation": "string",
+    "nesting-selector-no-missing-scoping-root": [true, { "ignoreAtRules": ["utility"] }],
     "no-descending-specificity": null
   }
 }

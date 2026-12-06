@@ -246,15 +246,15 @@ export function WeekTimesheetEditor({
         onFocus={(event) => event.currentTarget.select()}
         onKeyDown={(event) => handleCellKeyDown(event, rowIndex, date)}
         className={cn(
-          'rounded-md text-center font-mono tabular-nums transition-colors focus:outline-none',
+          'rounded-md text-center font-mono tabular-nums transition-colors focus-visible:outline-hidden',
           'disabled:cursor-not-allowed disabled:opacity-60',
           variant === 'matrix'
-            ? 'h-9 w-14 border border-transparent bg-transparent text-sm text-ink-800 placeholder:text-ink-300 hover:bg-ink-100 focus:border-accent-500 focus:bg-white focus:ring-2 focus:ring-accent-500/20'
-            : 'h-11 w-20 border border-ink-300 bg-white text-base text-ink-900 focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20',
-          hours > 0 && variant === 'matrix' && 'font-semibold text-ink-900',
+            ? 'h-9 w-14 border border-transparent bg-transparent text-sm text-ink-800 placeholder:text-ink-300 hover:bg-ink-100 focus-visible:border-accent-500 focus-visible:bg-surface focus-visible:ring-2 focus-visible:ring-accent-500/20'
+            : 'h-11 w-20 border border-ink-300 bg-surface text-base text-foreground focus-visible:border-accent-500 focus-visible:ring-2 focus-visible:ring-accent-500/20',
+          hours > 0 && variant === 'matrix' && 'font-semibold text-foreground',
           error !== undefined &&
             (variant === 'matrix'
-              ? 'border-danger-500 bg-red-50 text-danger-600 focus:border-danger-500 focus:ring-danger-500/20'
+              ? 'border-danger-500 bg-danger-50 text-danger-600 focus-visible:border-danger-500 focus-visible:ring-danger-500/20'
               : 'border-danger-500 ring-2 ring-danger-500/20'),
         )}
       />
@@ -297,7 +297,7 @@ export function WeekTimesheetEditor({
         badge={
           isDirty ? (
             <Badge variant="warning" className="gap-1.5" data-slot="unsaved-badge">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+              <span className="size-1.5 rounded-full bg-warning-500" />
               Unsaved
             </Badge>
           ) : null
@@ -311,7 +311,7 @@ export function WeekTimesheetEditor({
               disabled={!isDirty || saving}
               title="Discard unsaved edits"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="size-4" />
               Discard
             </Button>
             <Button
@@ -320,7 +320,7 @@ export function WeekTimesheetEditor({
               onClick={handleSave}
               disabled={!editable || !isDirty || blocking || saving}
             >
-              <Save className="h-4 w-4" />
+              <Save className="size-4" />
               {saving ? 'Saving…' : 'Save week'}
             </Button>
             <Button
@@ -328,7 +328,7 @@ export function WeekTimesheetEditor({
               onClick={onSubmit}
               disabled={!editable || isDirty || blocking || !hasHours || saving}
             >
-              <Send className="h-4 w-4" />
+              <Send className="size-4" />
               Submit week
             </Button>
           </>
@@ -349,7 +349,7 @@ export function WeekTimesheetEditor({
       )}
 
       {rows.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-ink-300 bg-white px-6 py-10 text-center">
+        <div className="rounded-xl border border-dashed border-ink-300 bg-surface px-6 py-10 text-center">
           <p className="font-medium text-ink-700">Nothing logged yet</p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-ink-500">
             Add a project row below, then type your hours across the week — you can save and submit
@@ -420,15 +420,15 @@ export function WeekTimesheetEditor({
             onClick={handleAddRow}
             disabled={addProjectId === '' || candidateExists}
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="size-4" />
             {candidateExists ? 'Row already added' : 'Add row'}
           </Button>
         </div>
       )}
 
       {isDirty && (
-        <p className="flex items-center gap-1.5 text-xs text-amber-700" data-slot="dirty-notice">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+        <p className="flex items-center gap-1.5 text-xs text-warning-700" data-slot="dirty-notice">
+          <span className="size-1.5 rounded-full bg-warning-500" />
           Unsaved changes — save the week before navigating away or submitting.
         </p>
       )}

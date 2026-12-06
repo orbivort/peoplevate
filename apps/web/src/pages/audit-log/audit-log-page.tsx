@@ -37,8 +37,8 @@ const REFRESH_INTERVAL_MS = 30_000;
 
 const actionColors: Record<string, string> = {
   CREATE: 'bg-accent-100 text-accent-800',
-  UPDATE: 'bg-blue-100 text-blue-700',
-  DELETE: 'bg-red-100 text-red-700',
+  UPDATE: 'bg-info-100 text-info-700',
+  DELETE: 'bg-danger-100 text-danger-700',
   LOGIN: 'bg-ink-100 text-ink-700',
   LOGOUT: 'bg-ink-100 text-ink-700',
 };
@@ -106,14 +106,14 @@ function ChangeSummary({ changes }: { changes?: AuditChange[] }) {
               {c.sensitive ? '[redacted]' : c.new}
             </span>
           ) : (
-            <span className="rounded bg-red-100 px-1.5 py-0.5 text-red-700 line-through">
+            <span className="rounded bg-danger-100 px-1.5 py-0.5 text-danger-700 line-through">
               {c.sensitive ? '[redacted]' : c.old}
             </span>
           )}
         </div>
       ))}
       {list.length > 6 && (
-        <span className="text-[10px] text-ink-400">+{list.length - 6} more fields</span>
+        <span className="text-3xs text-ink-400">+{list.length - 6} more fields</span>
       )}
     </div>
   );
@@ -124,10 +124,10 @@ function SkeletonRows({ count }: { count: number }) {
   return (
     <>
       {Array.from({ length: count }, (_, i) => (
-        <tr key={i} className="border-b border-ink-200">
+        <tr key={i} className="border-b border-border">
           <TableCell className="p-4">
             <div className="flex items-center gap-2.5">
-              <Skeleton className="h-7 w-7 rounded-full" />
+              <Skeleton className="size-7 rounded-full" />
               <div className="flex flex-col gap-1.5">
                 <Skeleton className="h-3.5 w-28" />
                 <Skeleton className="h-2.5 w-20" />
@@ -291,7 +291,7 @@ export function AuditLogPage() {
       <Card className="mb-4 p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1 sm:max-w-xs">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" />
             <Input
               placeholder="Search entity, values…"
               value={search}
@@ -300,7 +300,7 @@ export function AuditLogPage() {
             />
           </div>
           <div className="relative flex-1 sm:max-w-xs">
-            <User className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <User className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" />
             <Input
               placeholder="Filter by user (name or ID)"
               value={userFilter}
@@ -400,21 +400,21 @@ export function AuditLogPage() {
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.02, duration: 0.2 }}
-                  className="group border-b border-ink-200 transition-colors hover:bg-ink-50/60"
+                  className="group border-b border-border transition-colors hover:bg-ink-50/60"
                 >
                   <TableCell>
                     <div className="flex items-center gap-2.5">
-                      <Avatar className="h-7 w-7">
-                        <AvatarFallback className="bg-ink-100 text-[10px] text-ink-600">
+                      <Avatar className="size-7">
+                        <AvatarFallback className="bg-ink-100 text-3xs text-ink-600">
                           {entry.actorName ? initials(entry.actorName) : 'S'}
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        <div className="text-sm font-medium text-ink-900">
+                        <div className="text-sm font-medium text-foreground">
                           {entry.actorName || 'System'}
                         </div>
                         {entry.actorId && (
-                          <div className="font-mono text-[10px] text-ink-400">{entry.actorId}</div>
+                          <div className="font-mono text-3xs text-ink-400">{entry.actorId}</div>
                         )}
                       </div>
                     </div>
@@ -422,7 +422,7 @@ export function AuditLogPage() {
                   <TableCell>
                     <Badge
                       className={cn(
-                        'border-transparent font-mono text-[10px]',
+                        'border-transparent font-mono text-3xs',
                         actionColors[entry.action] ?? 'bg-ink-100 text-ink-700',
                       )}
                     >
@@ -434,14 +434,14 @@ export function AuditLogPage() {
                       <div className="text-sm text-ink-700">
                         {entry.entityLabel || entry.entity}
                       </div>
-                      <div className="font-mono text-[10px] text-ink-400">{entry.entityId}</div>
+                      <div className="font-mono text-3xs text-ink-400">{entry.entityId}</div>
                     </div>
                   </TableCell>
                   <TableCell>
                     <ChangeSummary changes={entry.changes} />
                   </TableCell>
                   <TableCell>
-                    <Badge className="border-transparent bg-accent-100 font-mono text-[10px] text-accent-800">
+                    <Badge className="border-transparent bg-accent-100 font-mono text-3xs text-accent-800">
                       {entry.status || 'Success'}
                     </Badge>
                   </TableCell>
@@ -475,8 +475,8 @@ export function AuditLogPage() {
         )}
       </Card>
 
-      <div className="mt-4 flex items-start gap-2 rounded-lg border border-ink-200 bg-white p-3 text-xs text-ink-500">
-        <FileClock className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" />
+      <div className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-surface p-3 text-xs text-ink-500">
+        <FileClock className="mt-0.5 size-4 shrink-0 text-ink-400" />
         <p>
           Audit entries are written by PostgreSQL triggers on every INSERT, UPDATE, and DELETE to
           protected tables — even when application logic is bypassed. The list refreshes

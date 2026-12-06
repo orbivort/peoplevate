@@ -1,30 +1,27 @@
 import { motion } from 'framer-motion';
 import {
-  Building2,
-  CalendarClock,
-  CalendarRange,
-  CheckCircle2,
-  ClipboardList,
-  FileClock,
-  FileText,
-  FolderKanban,
-  LayoutDashboard,
+  ChevronsLeft,
+  ChevronsRight,
   LogOut,
-  ScrollText,
+  Menu,
+  Search,
   Settings,
   ShieldCheck,
-  TrendingUp,
-  Users,
-  UserCheck,
-  UserCog,
-  UserMinus,
-  UserPlus,
+  UserRound,
 } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 
+import { CommandPalette } from '@/components/layout/command-palette';
+import { MockModeBanner } from '@/components/layout/mock-mode-banner';
+import {
+  resolveBreadcrumb,
+  visibleNavSections,
+  type NavItem,
+} from '@/components/layout/nav-config';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { BrandLogo } from '@/components/ui/brand-logo';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,251 +34,65 @@ import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAuth } from '@/contexts/auth-context';
 import { cn, initials } from '@/lib/utils';
-import { MockModeBanner } from '@/components/layout/mock-mode-banner';
 
-interface NavItem {
-  to: string;
-  label: string;
-  icon: typeof LayoutDashboard;
-  /** capability key from the permission matrix */
-  capability?:
-    | 'manageOrg'
-    | 'manageUsers'
-    | 'viewAllEmployees'
-    | 'viewDirectReports'
-    | 'viewAuditLog'
-    | 'manageOffboarding'
-    | 'manageRecruitment'
-    | 'manageRecruitmentDept'
-    | 'viewTeamAttendance'
-    | 'approveLeave'
-    | 'conductReviews'
-    | 'managePerformance'
-    | 'viewOwnOffboarding'
-    | 'viewFullAuditLog'
-    | 'manageRetention'
-    | 'manageDsar'
-    | 'manageBreach'
-    | 'manageConsentAndKeys'
-    | 'viewGdprAdmin';
-  /** fallback capability if primary capability is not granted */
-  fallbackCapability?:
-    | 'manageOrg'
-    | 'manageUsers'
-    | 'viewAllEmployees'
-    | 'viewDirectReports'
-    | 'viewAuditLog'
-    | 'manageOffboarding'
-    | 'manageRecruitment'
-    | 'manageRecruitmentDept'
-    | 'viewTeamAttendance'
-    | 'approveLeave'
-    | 'conductReviews'
-    | 'managePerformance'
-    | 'viewOwnOffboarding'
-    | 'viewFullAuditLog'
-    | 'manageRetention'
-    | 'manageDsar'
-    | 'manageBreach'
-    | 'manageConsentAndKeys'
-    | 'viewGdprAdmin';
-  /** Always visible but scoped at runtime (e.g. employee sees self) */
-  alwaysVisible?: boolean;
+const SIDEBAR_STORAGE_KEY = 'peoplevate:sidebar-collapsed';
+
+function readCollapsedPreference(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
 }
-
-const navSections: { title?: string; items: NavItem[] }[] = [
-  {
-    items: [
-      {
-        to: '/app',
-        label: 'Dashboard',
-        icon: LayoutDashboard,
-        alwaysVisible: true,
-      },
-    ],
-  },
-  {
-    title: 'People',
-    items: [
-      {
-        to: '/app/employees',
-        label: 'Employees',
-        icon: Users,
-        alwaysVisible: true,
-      },
-      {
-        to: '/app/attendance',
-        label: 'Attendance & Leave',
-        icon: CalendarClock,
-        alwaysVisible: true,
-      },
-      {
-        to: '/app/timesheets',
-        label: 'Timesheets',
-        icon: CalendarRange,
-        alwaysVisible: true,
-      },
-      {
-        to: '/app/timesheets/approvals',
-        label: 'Timesheet Approvals',
-        icon: CheckCircle2,
-        capability: 'viewDirectReports',
-      },
-      {
-        to: '/app/timesheets/reports',
-        label: 'Timesheet Reports',
-        icon: FileText,
-        capability: 'viewDirectReports',
-      },
-      {
-        to: '/app/my-data',
-        label: 'My Data & Privacy',
-        icon: ShieldCheck,
-        alwaysVisible: true,
-      },
-    ],
-  },
-  {
-    title: 'Talent',
-    items: [
-      {
-        to: '/app/recruitment',
-        label: 'Recruitment',
-        icon: UserPlus,
-        capability: 'manageRecruitment',
-        fallbackCapability: 'manageRecruitmentDept',
-      },
-      {
-        to: '/app/recruitment/candidates',
-        label: 'Candidates',
-        icon: Users,
-        capability: 'manageRecruitment',
-        fallbackCapability: 'manageRecruitmentDept',
-      },
-      {
-        to: '/app/recruitment/interviews',
-        label: 'Interviews',
-        icon: CalendarClock,
-        capability: 'manageRecruitment',
-        fallbackCapability: 'manageRecruitmentDept',
-      },
-      {
-        to: '/app/recruitment/offers',
-        label: 'Offer Letters',
-        icon: FileText,
-        // Offer Letters are HR-only — managers should not see this menu item.
-        capability: 'manageRecruitment',
-      },
-      {
-        to: '/app/recruitment/onboarding',
-        label: 'Onboarding',
-        icon: UserCheck,
-        capability: 'manageRecruitment',
-        fallbackCapability: 'manageRecruitmentDept',
-      },
-      {
-        to: '/app/performance',
-        label: 'Performance',
-        icon: TrendingUp,
-        alwaysVisible: true,
-      },
-    ],
-  },
-  {
-    title: 'Organization',
-    items: [
-      {
-        to: '/app/departments',
-        label: 'Departments',
-        icon: Building2,
-        capability: 'manageOrg',
-      },
-      {
-        to: '/app/positions',
-        label: 'Positions',
-        icon: ClipboardList,
-        capability: 'manageOrg',
-      },
-      {
-        to: '/app/leave-holidays',
-        label: 'Leave & Holidays',
-        icon: CalendarRange,
-        alwaysVisible: true,
-      },
-      {
-        to: '/app/admin/projects',
-        label: 'Projects',
-        icon: FolderKanban,
-        capability: 'manageOrg',
-      },
-      {
-        to: '/app/users',
-        label: 'User Management',
-        icon: UserCog,
-        capability: 'manageUsers',
-      },
-      {
-        to: '/app/offboarding',
-        label: 'Offboarding',
-        icon: UserMinus,
-        capability: 'manageOffboarding',
-        fallbackCapability: 'viewOwnOffboarding',
-      },
-    ],
-  },
-  {
-    title: 'Compliance',
-    items: [
-      {
-        to: '/app/audit-log',
-        label: 'Audit Log',
-        icon: FileClock,
-        capability: 'viewAuditLog',
-      },
-      {
-        to: '/app/compliance/retention',
-        label: 'Data Retention',
-        icon: CalendarClock,
-        capability: 'manageRetention',
-      },
-      {
-        to: '/app/compliance/data-subject-rights',
-        label: 'Data Subject Rights',
-        icon: UserCheck,
-        capability: 'manageDsar',
-      },
-      {
-        to: '/app/compliance/dsar',
-        label: 'DSAR Queue',
-        icon: ClipboardList,
-        capability: 'manageDsar',
-      },
-      {
-        to: '/app/compliance/consent',
-        label: 'Consent',
-        icon: FileText,
-        capability: 'manageConsentAndKeys',
-      },
-      {
-        to: '/app/compliance/breach',
-        label: 'Breach Register',
-        icon: ShieldCheck,
-        capability: 'manageBreach',
-      },
-      {
-        to: '/app/compliance/keys',
-        label: 'Encryption Keys',
-        icon: UserCog,
-        capability: 'manageConsentAndKeys',
-      },
-    ],
-  },
-];
 
 export function AppShell() {
   const { user, employee, logout, hasPermission } = useAuth();
   const navigate = useNavigate();
-  const [collapsed, setCollapsed] = useState(false);
+  const location = useLocation();
+  const [collapsed, setCollapsed] = useState(readCollapsedPreference);
+  // Overlay state is tied to the route that opened it: a navigation event
+  // closes the drawer and palette without an effect that cascades renders.
+  const [mobileNavPath, setMobileNavPath] = useState<string | null>(null);
+  const [palettePath, setPalettePath] = useState<string | null>(null);
+
+  const mobileNavOpen = mobileNavPath === location.pathname;
+  const paletteOpen = palettePath === location.pathname;
+
+  const sections = visibleNavSections(hasPermission);
+  const crumb = resolveBreadcrumb(location.pathname);
+  const isMac = typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.userAgent);
+
+  // Remember the desktop preference across reloads.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(collapsed));
+    } catch {
+      // Storage can be unavailable (private mode); the shell still works.
+    }
+  }, [collapsed]);
+
+  // ⌘K / Ctrl+K opens the destination switcher from anywhere in the shell.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPalettePath((current) => (current === location.pathname ? null : location.pathname));
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [location.pathname]);
+
+  // The drawer is a small-screen affordance; close it if the viewport grows.
+  useEffect(() => {
+    if (!mobileNavOpen || typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(min-width: 1024px)');
+    const handleChange = () => {
+      if (query.matches) setMobileNavPath(null);
+    };
+    query.addEventListener('change', handleChange);
+    return () => query.removeEventListener('change', handleChange);
+  }, [mobileNavOpen]);
 
   const handleLogout = () => {
     // Fire-and-forget: navigate immediately, matching the previous behaviour.
@@ -294,229 +105,329 @@ export function AppShell() {
   const displayName = employee ? `${employee.firstName} ${employee.lastName}` : user.email;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-ink-50">
-      {/* Sidebar */}
-      <aside
-        className={cn(
-          'flex flex-col border-r border-ink-200 bg-white transition-[width] duration-300 ease-out',
-          collapsed ? 'w-[68px]' : 'w-64',
-        )}
-      >
-        {/* Brand */}
-        <div className="flex h-16 items-center gap-2.5 border-b border-ink-200 px-4">
-          <BrandLogo />
-          {!collapsed && (
-            <div className="overflow-hidden">
-              <div className="font-display text-base leading-none font-semibold tracking-tight text-ink-900">
-                Peoplevate
-              </div>
-              <div className="mt-1 truncate text-[10px] tracking-wider text-ink-400 uppercase">
-                Employee Lifecycle
+    <TooltipProvider delayDuration={300}>
+      <div className="relative flex h-dvh overflow-hidden bg-background">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-ink-900 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink-50"
+        >
+          Skip to main content
+        </a>
+
+        {/* Desktop sidebar */}
+        <aside
+          id="app-sidebar"
+          aria-label="Sidebar"
+          className={cn(
+            'hidden shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-300 ease-out lg:flex',
+            collapsed ? 'w-[68px]' : 'w-[264px]',
+          )}
+        >
+          <SidebarPanel
+            collapsed={collapsed}
+            onToggleCollapse={() => setCollapsed((value) => !value)}
+          />
+        </aside>
+
+        {/* Mobile navigation drawer */}
+        <Dialog
+          open={mobileNavOpen}
+          onOpenChange={(open) => {
+            if (!open) setMobileNavPath(null);
+          }}
+        >
+          <DialogContent
+            id="app-sidebar-mobile"
+            className="top-0 left-0 h-dvh max-h-none w-[280px] max-w-[85vw] translate-x-0 translate-y-0 gap-0 rounded-none border-y-0 border-l-0 p-0 shadow-xl data-[state=open]:animate-fade-in"
+          >
+            <DialogTitle className="sr-only">Navigation menu</DialogTitle>
+            <SidebarPanel collapsed={false} onNavigate={() => setMobileNavPath(null)} />
+          </DialogContent>
+        </Dialog>
+
+        {/* Main column */}
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <MockModeBanner />
+
+          <header className="shrink-0 border-b border-border bg-surface">
+            <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+              <button
+                type="button"
+                onClick={() => setMobileNavPath(location.pathname)}
+                aria-label="Open navigation"
+                aria-expanded={mobileNavOpen}
+                aria-controls="app-sidebar-mobile"
+                className="-ml-1 inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900 lg:hidden"
+              >
+                <Menu className="size-5" aria-hidden="true" />
+              </button>
+
+              <nav aria-label="Breadcrumb" className="min-w-0">
+                <ol className="flex items-center gap-2 text-xs whitespace-nowrap">
+                  {crumb.section && (
+                    <li className="hidden shrink-0 text-ink-500 sm:block">{crumb.section}</li>
+                  )}
+                  {crumb.section && (
+                    <li aria-hidden="true" className="hidden text-ink-300 sm:block">
+                      /
+                    </li>
+                  )}
+                  <li aria-current="page" className="truncate font-medium text-ink-800">
+                    {crumb.label}
+                  </li>
+                </ol>
+              </nav>
+
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPalettePath(location.pathname)}
+                  aria-keyshortcuts="Meta+K Control+K"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-background/70 px-2 text-xs font-medium text-ink-500 transition-colors hover:border-ink-300 hover:bg-surface hover:text-ink-700 sm:px-2.5"
+                >
+                  <Search className="size-4" aria-hidden="true" />
+                  <span className="hidden md:inline">Search</span>
+                  <kbd className="ml-1 hidden rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-2xs text-ink-500 sm:inline">
+                    {isMac ? '⌘K' : 'Ctrl K'}
+                  </kbd>
+                </button>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span
+                      tabIndex={0}
+                      className="hidden h-8 items-center gap-1.5 rounded-full border border-border bg-background/70 px-2.5 text-xs font-medium text-ink-600 sm:inline-flex"
+                    >
+                      <ShieldCheck className="size-3.5 text-accent-600" aria-hidden="true" />
+                      <span className="sr-only">Signed-in role:</span>
+                      {user.role}
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">
+                    Your role controls which sections and actions are available.
+                  </TooltipContent>
+                </Tooltip>
+
+                <Separator orientation="vertical" className="hidden h-6 sm:block" />
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      aria-label={`Account menu for ${displayName}`}
+                      className="flex items-center gap-2.5 rounded-full py-1 pr-3 pl-1 transition-colors hover:bg-ink-100 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:outline-hidden"
+                    >
+                      <Avatar className="size-8">
+                        <AvatarFallback className="bg-ink-900 text-xs text-ink-50">
+                          {initials(displayName)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="hidden text-left sm:block">
+                        <div className="text-xs leading-tight font-medium text-foreground">
+                          {displayName}
+                        </div>
+                        <div className="text-2xs leading-tight text-ink-500">{user.email}</div>
+                      </div>
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel>
+                      <div className="font-medium text-foreground">{displayName}</div>
+                      <div className="mt-0.5 text-xs font-normal text-ink-500">{user.email}</div>
+                      <div className="mt-1 text-2xs font-normal tracking-wider text-ink-500 uppercase">
+                        {user.role}
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => navigate('/app/profile')}>
+                      <UserRound className="size-4" />
+                      My profile
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/app/settings')}>
+                      <Settings className="size-4" />
+                      Account settings
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      className="text-danger-600 focus-visible:text-danger-700"
+                      onClick={handleLogout}
+                    >
+                      <LogOut className="size-4" />
+                      Sign out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </div>
-          )}
+          </header>
+
+          {/* Page content */}
+          <main id="main-content" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="mx-auto max-w-7xl p-6 lg:p-8"
+            >
+              <Outlet />
+            </motion.div>
+          </main>
         </div>
 
-        {/* Nav */}
-        <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
-          {navSections.map((section, si) => {
-            const visibleItems = section.items.filter((item) => {
-              if (item.alwaysVisible) return true;
-              if (item.capability && hasPermission(item.capability)) return true;
-              if (item.fallbackCapability && hasPermission(item.fallbackCapability)) return true;
-              return false;
-            });
-            if (visibleItems.length === 0) return null;
-            return (
-              <div key={si}>
-                {section.title && !collapsed && (
-                  <div className="mb-2 px-3 text-[10px] font-semibold tracking-wider text-ink-400 uppercase">
-                    {section.title}
-                  </div>
-                )}
-                <div className="space-y-0.5">
-                  {visibleItems.map((item) => (
-                    <SidebarLink key={item.to} item={item} collapsed={collapsed} />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </nav>
+        <CommandPalette
+          open={paletteOpen}
+          onOpenChange={(open) => {
+            if (!open) setPalettePath(null);
+          }}
+          sections={sections}
+          onSelect={(to) => {
+            setPalettePath(null);
+            void navigate(to);
+          }}
+        />
+      </div>
+    </TooltipProvider>
+  );
+}
 
-        {/* Footer */}
-        <div className="border-t border-ink-200 p-3">
+interface SidebarPanelProps {
+  collapsed: boolean;
+  /** Omitted in the mobile drawer, where collapsing has no meaning. */
+  onToggleCollapse?: () => void;
+  onNavigate?: () => void;
+}
+
+function SidebarPanel({ collapsed, onToggleCollapse, onNavigate }: SidebarPanelProps) {
+  const { hasPermission } = useAuth();
+  const sections = visibleNavSections(hasPermission);
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      {/* Brand */}
+      <div
+        className={cn(
+          'flex h-16 shrink-0 items-center gap-2.5 border-b border-border px-4',
+          collapsed && 'justify-center px-0',
+        )}
+      >
+        <BrandLogo />
+        {!collapsed && (
+          <div className="min-w-0 overflow-hidden">
+            <div className="font-display text-[15px] leading-none font-semibold tracking-tight text-foreground">
+              Peoplevate
+            </div>
+            <div className="mt-1 truncate text-3xs tracking-[0.14em] text-ink-500 uppercase">
+              Employee lifecycle
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Nav */}
+      <nav aria-label="Primary" className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+        <ul className="space-y-5">
+          {sections.map((section, index) => (
+            <li key={section.key}>
+              {collapsed
+                ? index > 0 && <div aria-hidden="true" className="mx-2 mb-3 h-px bg-border" />
+                : section.title && (
+                    <div className="mb-1.5 flex items-center gap-2 px-3">
+                      <span className="text-2xs font-semibold tracking-[0.12em] text-ink-500 uppercase">
+                        {section.title}
+                      </span>
+                      <span aria-hidden="true" className="h-px flex-1 bg-border" />
+                    </div>
+                  )}
+              <ul className="space-y-0.5">
+                {section.items.map((item) => (
+                  <li key={item.to}>
+                    <SidebarLink item={item} collapsed={collapsed} onNavigate={onNavigate} />
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {onToggleCollapse && (
+        <div className="shrink-0 border-t border-border p-3">
           <button
             type="button"
-            onClick={() => setCollapsed((c) => !c)}
+            onClick={onToggleCollapse}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            aria-controls="app-sidebar"
             className={cn(
-              'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-700',
-              collapsed && 'justify-center',
+              'flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-xs font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900',
+              collapsed && 'justify-center px-0',
             )}
           >
-            <Settings className="h-4 w-4 shrink-0" />
+            {collapsed ? (
+              <ChevronsRight className="size-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <ChevronsLeft className="size-4 shrink-0" aria-hidden="true" />
+            )}
             {!collapsed && <span>Collapse sidebar</span>}
           </button>
         </div>
-      </aside>
-
-      {/* Main */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <MockModeBanner />
-        {/* Header */}
-        <header className="flex h-16 items-center justify-between border-b border-ink-200 bg-white px-6">
-          <div className="flex items-center gap-3">
-            <h1 className="font-display text-lg font-semibold tracking-tight text-ink-900">
-              {headerTitle()}
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div className="flex items-center gap-1.5 rounded-full border border-ink-200 px-2.5 py-1">
-                    <ShieldCheck className="h-3.5 w-3.5 text-accent-600" />
-                    <span className="text-xs font-medium text-ink-600">{user.role}</span>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent>Role-based access control is active</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-
-            <Separator orientation="vertical" className="h-6" />
-
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2.5 rounded-full py-1 pr-3 pl-1 transition-colors hover:bg-ink-100">
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-ink-900 text-xs text-ink-50">
-                      {initials(displayName)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="hidden text-left sm:block">
-                    <div className="text-xs leading-tight font-medium text-ink-900">
-                      {displayName}
-                    </div>
-                    <div className="text-[11px] leading-tight text-ink-500">{user.email}</div>
-                  </div>
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>
-                  <div className="font-medium text-ink-900">{displayName}</div>
-                  <div className="mt-0.5 text-xs font-normal text-ink-500">{user.email}</div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate('/app/profile')}>
-                  <Users className="h-4 w-4" />
-                  My profile
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate('/app/settings')}>
-                  <ScrollText className="h-4 w-4" />
-                  Account settings
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className="text-red-600 focus:text-red-700"
-                  onClick={handleLogout}
-                >
-                  <LogOut className="h-4 w-4" />
-                  Sign out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </header>
-
-        {/* Page content */}
-        <main className="flex-1 overflow-y-auto">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto max-w-7xl p-6 lg:p-8"
-          >
-            <Outlet />
-          </motion.div>
-        </main>
-      </div>
+      )}
     </div>
   );
 }
 
-function SidebarLink({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
+function SidebarLink({
+  item,
+  collapsed,
+  onNavigate,
+}: {
+  item: NavItem;
+  collapsed: boolean;
+  onNavigate?: (() => void) | undefined;
+}) {
   const Icon = item.icon;
   const link = (
     <NavLink
       to={item.to}
-      end={item.to === '/app'}
+      end={item.end || item.to === '/app'}
+      onClick={onNavigate}
+      aria-label={collapsed ? item.label : undefined}
       className={({ isActive }) =>
         cn(
-          'group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-all',
-          collapsed && 'justify-center',
+          'group relative flex h-9 items-center gap-2.5 rounded-lg px-3 text-[13px] font-medium transition-colors duration-150',
+          collapsed && 'justify-center px-0',
           isActive
             ? 'bg-ink-900 text-ink-50 shadow-sm'
-            : 'text-ink-600 hover:bg-ink-100 hover:text-ink-900',
+            : 'text-ink-600 hover:bg-ink-100/80 hover:text-ink-900',
         )
       }
     >
-      <Icon className="h-4 w-4 shrink-0" />
-      {!collapsed && <span className="truncate">{item.label}</span>}
+      {({ isActive }) => (
+        <>
+          <Icon
+            className={cn(
+              'size-4 shrink-0 transition-colors',
+              isActive ? 'text-accent-300' : 'text-ink-400 group-hover:text-ink-600',
+            )}
+            aria-hidden="true"
+          />
+          {!collapsed && <span className="truncate">{item.label}</span>}
+          {!collapsed && isActive && (
+            <span aria-hidden="true" className="ml-auto size-1.5 rounded-full bg-accent-400" />
+          )}
+        </>
+      )}
     </NavLink>
   );
-  if (collapsed) {
-    return (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>{link}</TooltipTrigger>
-          <TooltipContent side="right">{item.label}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    );
-  }
-  return link;
-}
 
-function headerTitle(): ReactNode {
-  const path = location.pathname;
-  if (path === '/app') return 'Dashboard';
-  if (path.startsWith('/app/recruitment/candidates')) return 'Candidates';
-  if (path.startsWith('/app/recruitment/interviews')) return 'Interviews';
-  if (path.startsWith('/app/recruitment/offers')) return 'Offer Letters';
-  if (path.startsWith('/app/recruitment/onboarding')) return 'Onboarding';
-  if (path.startsWith('/app/timesheets/approvals')) return 'Timesheet Approvals';
-  if (path.startsWith('/app/timesheets/reports')) return 'Timesheet Reports';
-  if (path.startsWith('/app/admin/projects')) return 'Projects';
-  const seg = path.split('/app/')[1]?.split('/')[0];
-  const map: Record<string, string> = {
-    employees: 'Employees',
-    departments: 'Departments',
-    positions: 'Positions',
-    'leave-holidays': 'Leave & Holidays',
-    'audit-log': 'Audit Log',
-    recruitment: 'Recruitment',
-    attendance: 'Attendance & Leave',
-    performance: 'Performance',
-    offboarding: 'Offboarding',
-    users: 'User Management',
-    profile: 'My Profile',
-    settings: 'Account Settings',
-    'my-data': 'My Data & Privacy',
-    timesheets: 'Timesheets',
-  };
-  if (path.startsWith('/app/compliance/')) {
-    const page = path.split('/app/compliance/')[1]?.split('/')[0];
-    const complianceMap: Record<string, string> = {
-      retention: 'Data Retention',
-      breach: 'Breach Register',
-      dsar: 'DSAR Queue',
-      consent: 'Consent',
-      keys: 'Encryption Keys',
-      'data-subject-rights': 'Data Subject Rights',
-    };
-    return complianceMap[page ?? ''] ?? 'Compliance';
-  }
-  return map[seg ?? ''] ?? 'ELMS';
+  if (!collapsed) return link;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{link}</TooltipTrigger>
+      <TooltipContent side="right" sideOffset={8}>
+        {item.label}
+      </TooltipContent>
+    </Tooltip>
+  );
 }

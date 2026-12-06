@@ -28,21 +28,21 @@ const TimelineNode = memo(function TimelineNode({
       {!last && <span className="absolute top-7 left-[13px] h-full w-px bg-ink-200" aria-hidden />}
       <span
         className={cn(
-          'z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
+          'z-10 flex size-7 shrink-0 items-center justify-center rounded-full',
           iconClass,
         )}
       >
         {icon}
       </span>
       <div className="min-w-0 pt-0.5">
-        <p className="text-sm font-medium text-ink-900">{title}</p>
+        <p className="text-sm font-medium text-foreground">{title}</p>
         <p className="text-xs text-ink-500">{meta}</p>
         {comment && (
           <p
             className={cn(
               'mt-1.5 rounded-lg border p-2.5 text-sm',
               highlightComment
-                ? 'border-amber-200 bg-amber-50 text-amber-800'
+                ? 'border-warning-200 bg-warning-50 text-warning-800'
                 : 'border-ink-100 bg-ink-50/60 text-ink-700',
             )}
           >
@@ -76,8 +76,8 @@ export function ApprovalHistoryTimeline({
       <ul className="relative">
         {submittedAt && (
           <TimelineNode
-            icon={<Send className="h-3.5 w-3.5" />}
-            iconClass="bg-blue-100 text-blue-700"
+            icon={<Send className="size-3.5" />}
+            iconClass="bg-info-100 text-info-700"
             title="Submitted for approval"
             meta={formatDateTime(submittedAt)}
             comment={null}
@@ -89,13 +89,11 @@ export function ApprovalHistoryTimeline({
             <TimelineNode
               key={approval.id}
               icon={
-                rejected ? (
-                  <XCircle className="h-3.5 w-3.5" />
-                ) : (
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                )
+                rejected ? <XCircle className="size-3.5" /> : <CheckCircle2 className="size-3.5" />
               }
-              iconClass={rejected ? 'bg-red-100 text-red-600' : 'bg-accent-100 text-accent-700'}
+              iconClass={
+                rejected ? 'bg-danger-100 text-danger-600' : 'bg-accent-100 text-accent-700'
+              }
               title={rejected ? 'Rejected' : 'Approved'}
               meta={`${approval.approverEmail} · ${formatDateTime(approval.createdAt)}`}
               comment={approval.comment}

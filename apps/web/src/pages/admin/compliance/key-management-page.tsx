@@ -65,12 +65,12 @@ export function KeyManagementPage() {
       />
 
       {feedback && (
-        <div className="mb-4 rounded-lg border border-ink-200 bg-white p-3 text-sm text-ink-700">
+        <div className="mb-4 rounded-lg border border-border bg-surface p-3 text-sm text-ink-700">
           {feedback}
         </div>
       )}
       {mode === 'fallback' && (
-        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+        <div className="mb-4 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-800">
           Backend unavailable — showing demo data.
         </div>
       )}
@@ -80,10 +80,10 @@ export function KeyManagementPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="rounded-lg bg-accent-100 p-2 text-accent-700">
-                <Lock className="h-5 w-5" />
+                <Lock className="size-5" />
               </div>
               <div>
-                <div className="text-sm font-semibold text-ink-900">
+                <div className="text-sm font-semibold text-foreground">
                   {purposeLabels.DATA_ENCRYPTION}
                 </div>
                 <div className="text-xs text-ink-500">{purposeDescriptions.DATA_ENCRYPTION}</div>
@@ -100,9 +100,9 @@ export function KeyManagementPage() {
               </Button>
             )}
           </div>
-          <div className="mt-4 flex items-center justify-between rounded-lg border border-ink-200 bg-ink-50 px-3 py-2">
+          <div className="mt-4 flex items-center justify-between rounded-lg border border-border bg-ink-50 px-3 py-2">
             <div className="flex items-center gap-2 font-mono text-xs text-ink-600">
-              <KeyRound className="h-4 w-4 text-ink-400" />
+              <KeyRound className="size-4 text-ink-400" />
               {activeData ? `Active: ${activeData.keyId}` : 'No active version'}
             </div>
             <Badge variant={activeData?.status === 'ACTIVE' ? 'success' : 'warning'}>
@@ -113,11 +113,11 @@ export function KeyManagementPage() {
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="rounded-lg bg-blue-100 p-2 text-blue-700">
-                <Unlock className="h-5 w-5" />
+              <div className="rounded-lg bg-info-100 p-2 text-info-700">
+                <Unlock className="size-5" />
               </div>
               <div>
-                <div className="text-sm font-semibold text-ink-900">
+                <div className="text-sm font-semibold text-foreground">
                   {purposeLabels.TOKEN_SIGNING}
                 </div>
                 <div className="text-xs text-ink-500">{purposeDescriptions.TOKEN_SIGNING}</div>
@@ -130,9 +130,9 @@ export function KeyManagementPage() {
               </Button>
             )}
           </div>
-          <div className="mt-4 flex items-center justify-between rounded-lg border border-ink-200 bg-ink-50 px-3 py-2">
+          <div className="mt-4 flex items-center justify-between rounded-lg border border-border bg-ink-50 px-3 py-2">
             <div className="flex items-center gap-2 font-mono text-xs text-ink-600">
-              <KeyRound className="h-4 w-4 text-ink-400" />
+              <KeyRound className="size-4 text-ink-400" />
               {activeToken ? `Active: ${activeToken.keyId}` : 'No active version'}
             </div>
             <Badge variant={activeToken?.status === 'ACTIVE' ? 'success' : 'warning'}>
@@ -151,7 +151,7 @@ export function KeyManagementPage() {
           />
         ) : (
           <div>
-            <div className="border-b border-ink-200 px-4 py-2 text-xs font-medium tracking-wide text-ink-500">
+            <div className="border-b border-border px-4 py-2 text-xs font-medium tracking-wide text-ink-500">
               All key versions
             </div>
             <div className="divide-y divide-ink-200">
@@ -165,10 +165,10 @@ export function KeyManagementPage() {
                 >
                   <div className="flex items-center gap-3">
                     <div className="rounded bg-ink-100 p-1.5 text-ink-500">
-                      <KeyRound className="h-4 w-4" />
+                      <KeyRound className="size-4" />
                     </div>
                     <div>
-                      <div className="font-mono text-sm font-medium text-ink-900">{v.keyId}</div>
+                      <div className="font-mono text-sm font-medium text-foreground">{v.keyId}</div>
                       <div className="text-xs text-ink-500">
                         {purposeLabels[v.purpose] ?? v.purpose} · {v.algorithm}
                       </div>
@@ -189,9 +189,9 @@ export function KeyManagementPage() {
                     </div>
                     <Badge
                       className={cn(
-                        'font-mono text-[10px]',
+                        'font-mono text-3xs',
                         v.status === 'ACTIVE'
-                          ? 'border-transparent bg-green-100 text-green-700'
+                          ? 'border-transparent bg-success-100 text-success-700'
                           : 'border-transparent bg-ink-100 text-ink-600',
                       )}
                     >
@@ -205,8 +205,8 @@ export function KeyManagementPage() {
         )}
       </Card>
 
-      <div className="mt-4 flex items-start gap-2 rounded-lg border border-ink-200 bg-white p-3 text-xs text-ink-500">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" />
+      <div className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-surface p-3 text-xs text-ink-500">
+        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent-600" />
         <p>
           Key rotation never blocks reads: new records use the new key version while existing
           ciphertext is re-encrypted in the background. For field-level data, the rotating keys
@@ -226,8 +226,8 @@ export function KeyManagementPage() {
               created and activated; the previous version is retired.
             </p>
             {rotatePurpose === 'DATA_ENCRYPTION' && (
-              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                <RefreshCw className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="flex items-start gap-2 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-800">
+                <RefreshCw className="mt-0.5 size-4 shrink-0" />
                 <p>
                   After rotation, an operator must run{' '}
                   <code className="font-mono">pnpm key:rotate</code> to update the environment

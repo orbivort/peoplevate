@@ -41,8 +41,8 @@ const REJECT_ERROR_ID = 'reject-comment-error';
 function QueueStat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold tracking-wider text-ink-500 uppercase">{label}</p>
-      <p className="font-mono text-lg leading-tight font-semibold text-ink-900 tabular-nums">
+      <p className="text-2xs font-semibold tracking-wider text-ink-500 uppercase">{label}</p>
+      <p className="font-mono text-lg leading-tight font-semibold text-foreground tabular-nums">
         {value}
       </p>
     </div>
@@ -259,7 +259,7 @@ export function TimesheetApprovalsPage() {
               }}
               disabled={refreshing}
             >
-              <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
+              <RefreshCw className={cn('size-4', refreshing && 'animate-spin')} />
               Refresh
             </Button>
             <Button
@@ -267,7 +267,7 @@ export function TimesheetApprovalsPage() {
               onClick={() => void handleBatchApprove()}
               disabled={selected.size === 0 || batchBusy}
             >
-              <CheckCircle2 className="h-4 w-4" />
+              <CheckCircle2 className="size-4" />
               {batchBusy ? 'Approving…' : `Approve selected (${selected.size})`}
             </Button>
           </div>
@@ -281,7 +281,7 @@ export function TimesheetApprovalsPage() {
               Loading approval queue…
             </div>
           ) : loadError ? (
-            <div className="m-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <div className="m-4 rounded-lg border border-danger-200 bg-danger-50 p-4 text-sm text-danger-700">
               {loadError}
             </div>
           ) : queue.length === 0 ? (
@@ -332,21 +332,21 @@ export function TimesheetApprovalsPage() {
                               aria-label={`Select ${employeeName(row)}'s timesheet`}
                               checked={selected.has(row.id)}
                               onChange={() => toggleSelected(row.id)}
-                              className="h-4 w-4 cursor-pointer rounded border-ink-300 accent-ink-900"
+                              className="size-4 cursor-pointer rounded border-ink-300 accent-ink-900"
                             />
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center gap-2.5">
-                              <Avatar className="h-9 w-9">
-                                <AvatarFallback className="bg-ink-900 text-[11px] text-ink-50">
+                              <Avatar className="size-9">
+                                <AvatarFallback className="bg-ink-900 text-2xs text-ink-50">
                                   {initials(employeeName(row))}
                                 </AvatarFallback>
                               </Avatar>
                               <div className="min-w-0">
-                                <div className="truncate font-medium text-ink-900">
+                                <div className="truncate font-medium text-foreground">
                                   {employeeName(row)}
                                 </div>
-                                <div className="font-mono text-[11px] text-ink-400">
+                                <div className="font-mono text-2xs text-ink-400">
                                   {row.employee.employeeNo}
                                 </div>
                               </div>
@@ -357,12 +357,12 @@ export function TimesheetApprovalsPage() {
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center gap-1.5">
-                              <Clock className="h-3.5 w-3.5 text-ink-300" />
-                              <span className="font-mono text-sm font-semibold text-ink-900 tabular-nums">
+                              <Clock className="size-3.5 text-ink-300" />
+                              <span className="font-mono text-sm font-semibold text-foreground tabular-nums">
                                 {formatHours(row.weeklyTotalHours)}h
                               </span>
                             </div>
-                            <p className="mt-0.5 text-[11px] text-ink-400">
+                            <p className="mt-0.5 text-2xs text-ink-400">
                               {row.entryCount} {row.entryCount === 1 ? 'entry' : 'entries'}
                             </p>
                           </TableCell>
@@ -381,7 +381,7 @@ export function TimesheetApprovalsPage() {
                             >
                               <span
                                 className={cn(
-                                  'h-1.5 w-1.5 rounded-full',
+                                  'size-1.5 rounded-full',
                                   timesheetStatusConfig[row.status].dot,
                                 )}
                               />
@@ -396,9 +396,9 @@ export function TimesheetApprovalsPage() {
                               onClick={() => toggleExpanded(row)}
                             >
                               {expanded ? (
-                                <ChevronUp className="h-4 w-4" />
+                                <ChevronUp className="size-4" />
                               ) : (
-                                <ChevronDown className="h-4 w-4" />
+                                <ChevronDown className="size-4" />
                               )}
                               <span className="hidden sm:inline">
                                 {expanded ? 'Close' : 'Review'}
@@ -418,10 +418,10 @@ export function TimesheetApprovalsPage() {
                                 <div className="space-y-5 p-4 sm:p-5" data-slot="review-panel">
                                   <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div>
-                                      <p className="text-[11px] font-semibold tracking-wider text-ink-500 uppercase">
+                                      <p className="text-2xs font-semibold tracking-wider text-ink-500 uppercase">
                                         Reviewing
                                       </p>
-                                      <p className="font-display text-xl font-semibold text-ink-900">
+                                      <p className="font-display text-xl font-semibold text-foreground">
                                         {employeeName(row)} · {formatWeekLabel(detail.periodStart)}
                                       </p>
                                     </div>
@@ -433,7 +433,7 @@ export function TimesheetApprovalsPage() {
                                     >
                                       <span
                                         className={cn(
-                                          'h-1.5 w-1.5 rounded-full',
+                                          'size-1.5 rounded-full',
                                           timesheetStatusConfig[detail.status].dot,
                                         )}
                                       />
@@ -444,7 +444,7 @@ export function TimesheetApprovalsPage() {
                                   <WeekReviewLedger timesheet={detail} />
 
                                   <div className="grid gap-6 lg:grid-cols-2">
-                                    <div className="rounded-xl border border-ink-200 bg-white p-4">
+                                    <div className="rounded-xl border border-border bg-surface p-4">
                                       <h3 className="mb-3 text-xs font-semibold tracking-wide text-ink-500 uppercase">
                                         Approval history
                                       </h3>
@@ -454,9 +454,9 @@ export function TimesheetApprovalsPage() {
                                       />
                                     </div>
 
-                                    <aside className="space-y-3 rounded-xl border border-ink-200 bg-white p-4">
+                                    <aside className="space-y-3 rounded-xl border border-border bg-surface p-4">
                                       <div>
-                                        <h3 className="text-sm font-semibold text-ink-900">
+                                        <h3 className="text-sm font-semibold text-foreground">
                                           Your decision
                                         </h3>
                                         <p className="mt-0.5 text-xs text-ink-500">
@@ -486,13 +486,13 @@ export function TimesheetApprovalsPage() {
                                           disabled={actionBusy}
                                           onClick={() => void handleApprove(row, comment)}
                                         >
-                                          <CheckCircle2 className="h-4 w-4" />
+                                          <CheckCircle2 className="size-4" />
                                           Approve
                                         </Button>
                                         <Button
                                           variant="outline"
                                           size="sm"
-                                          className="gap-1 text-red-600 hover:bg-red-50"
+                                          className="gap-1 text-danger-600 hover:bg-danger-50"
                                           disabled={actionBusy}
                                           onClick={() => {
                                             setRejecting(row);
@@ -502,7 +502,7 @@ export function TimesheetApprovalsPage() {
                                             setRejectError(null);
                                           }}
                                         >
-                                          <X className="h-4 w-4" />
+                                          <X className="size-4" />
                                           Reject
                                         </Button>
                                       </div>
@@ -541,7 +541,7 @@ export function TimesheetApprovalsPage() {
             <div
               id={REJECT_ERROR_ID}
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+              className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700"
             >
               {rejectError}
             </div>

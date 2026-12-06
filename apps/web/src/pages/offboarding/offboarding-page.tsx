@@ -67,13 +67,13 @@ import type {
 
 const statusConfig: Record<OffboardingStatus, { dot: string; badge: string; label: string }> = {
   Initiated: {
-    dot: 'bg-blue-500',
-    badge: 'border-transparent bg-blue-100 text-blue-700',
+    dot: 'bg-info-500',
+    badge: 'border-transparent bg-info-100 text-info-700',
     label: 'Initiated',
   },
   'Clearance In Progress': {
-    dot: 'bg-amber-500',
-    badge: 'border-transparent bg-amber-100 text-amber-800',
+    dot: 'bg-warning-500',
+    badge: 'border-transparent bg-warning-100 text-warning-800',
     label: 'Clearance',
   },
   'Exit Interview': {
@@ -94,9 +94,9 @@ const statusConfig: Record<OffboardingStatus, { dot: string; badge: string; labe
 };
 
 const separationColors: Record<SeparationType, string> = {
-  Resignation: 'bg-blue-100 text-blue-700',
-  Dismissal: 'bg-red-100 text-red-700',
-  'End of Contract': 'bg-amber-100 text-amber-800',
+  Resignation: 'bg-info-100 text-info-700',
+  Dismissal: 'bg-danger-100 text-danger-700',
+  'End of Contract': 'bg-warning-100 text-warning-800',
 };
 
 const categoryIcons: Record<ClearanceCategory, typeof Laptop> = {
@@ -429,13 +429,13 @@ export function OffboardingPage() {
                   setResignOpen(true);
                 }}
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="size-4" />
                 Submit resignation
               </Button>
             )}
             {isHrOrAdmin && (
               <Button onClick={() => setCreateOpen(true)}>
-                <Plus className="h-4 w-4" />
+                <Plus className="size-4" />
                 Initiate offboarding
               </Button>
             )}
@@ -505,17 +505,17 @@ export function OffboardingPage() {
                     onClick={() => setActiveId(rec.id)}
                     className="flex w-full items-center gap-4 px-6 py-4 text-left transition-colors hover:bg-ink-50"
                   >
-                    <Avatar className="h-10 w-10 shrink-0">
+                    <Avatar className="size-10 shrink-0">
                       <AvatarFallback className="bg-ink-900 text-xs text-ink-50">
                         {initials(rec.employeeName)}
                       </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-ink-900">{rec.employeeName}</span>
+                        <span className="font-medium text-foreground">{rec.employeeName}</span>
                         <Badge
                           className={cn(
-                            'border-transparent text-[10px]',
+                            'border-transparent text-3xs',
                             separationColors[rec.separationType],
                           )}
                         >
@@ -529,7 +529,7 @@ export function OffboardingPage() {
                     </div>
                     <div className="hidden items-center gap-3 sm:flex">
                       <div className="w-24">
-                        <div className="mb-1 flex justify-between text-[10px] text-ink-500">
+                        <div className="mb-1 flex justify-between text-3xs text-ink-500">
                           <span>Clearance</span>
                           <span>
                             {complete}/{total}
@@ -544,10 +544,10 @@ export function OffboardingPage() {
                       </div>
                     </div>
                     <Badge className={cn('gap-1.5', cfg.badge)}>
-                      <span className={cn('h-1.5 w-1.5 rounded-full', cfg.dot)} />
+                      <span className={cn('size-1.5 rounded-full', cfg.dot)} />
                       {cfg.label}
                     </Badge>
-                    <ArrowRight className="h-4 w-4 text-ink-400" />
+                    <ArrowRight className="size-4 text-ink-400" />
                   </motion.button>
                 );
               })}
@@ -566,7 +566,7 @@ export function OffboardingPage() {
             </DialogDescription>
           </DialogHeader>
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {error}
             </div>
           )}
@@ -646,7 +646,7 @@ export function OffboardingPage() {
               Cancel
             </Button>
             <Button variant="danger" onClick={handleCreate}>
-              <LogOut className="h-4 w-4" />
+              <LogOut className="size-4" />
               Initiate
             </Button>
           </DialogFooter>
@@ -664,7 +664,7 @@ export function OffboardingPage() {
             </DialogDescription>
           </DialogHeader>
           {selfError && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {selfError}
             </div>
           )}
@@ -701,16 +701,16 @@ export function OffboardingPage() {
                 <p className="text-xs text-ink-400">System access is revoked on this date.</p>
               </div>
             </div>
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-warning-200 bg-warning-50 p-3">
               <input
                 type="checkbox"
                 checked={selfForm.acknowledged}
                 onChange={(e) => setSelfForm((f) => ({ ...f, acknowledged: e.target.checked }))}
-                className="mt-0.5 h-4 w-4 rounded border-amber-300 text-amber-600"
+                className="mt-0.5 size-4 rounded border-warning-300 text-warning-600"
               />
               <div>
-                <p className="text-sm font-medium text-amber-800">I understand</p>
-                <p className="text-xs text-amber-600">
+                <p className="text-sm font-medium text-warning-800">I understand</p>
+                <p className="text-xs text-warning-600">
                   Submitting this resignation will begin the offboarding process. Your system access
                   will be revoked on your deactivation date. This action cannot be undone without HR
                   intervention.
@@ -723,7 +723,7 @@ export function OffboardingPage() {
               Cancel
             </Button>
             <Button variant="danger" onClick={handleSelfResign}>
-              <LogOut className="h-4 w-4" />
+              <LogOut className="size-4" />
               Submit resignation
             </Button>
           </DialogFooter>
@@ -754,7 +754,7 @@ export function OffboardingPage() {
               Cancel
             </Button>
             <Button onClick={handleWaive} disabled={!waiveReason.trim()}>
-              <ShieldAlert className="h-4 w-4" />
+              <ShieldAlert className="size-4" />
               Approve waiver
             </Button>
           </DialogFooter>
@@ -815,40 +815,40 @@ function OffboardingDetail({
     <div>
       <button
         onClick={onBack}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 transition-colors hover:text-ink-900"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 transition-colors hover:text-foreground"
       >
         ← Back to offboarding
       </button>
 
       {/* Header */}
       <Card className="mb-6 overflow-hidden">
-        <div className="relative h-20 bg-gradient-to-r from-ink-900 to-ink-700">
+        <div className="relative h-20 bg-linear-to-r from-ink-900 to-ink-700">
           <div className="absolute inset-0 opacity-20">
-            <div className="absolute -top-8 right-12 h-32 w-32 rounded-full bg-accent-500/40 blur-3xl" />
+            <div className="absolute -top-8 right-12 size-32 rounded-full bg-accent-500/40 blur-3xl" />
           </div>
         </div>
         <div className="px-6 pb-6">
           <div className="flex items-end gap-4">
-            <Avatar className="-mt-8 h-16 w-16 border-4 border-white shadow-md">
+            <Avatar className="-mt-8 size-16 border-4 border-white shadow-md">
               <AvatarFallback className="bg-ink-900 text-lg text-ink-50">
                 {initials(record.employeeName)}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 pb-1">
               <div className="flex flex-wrap items-center gap-3">
-                <h2 className="font-display text-xl font-semibold tracking-tight text-ink-900">
+                <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
                   {record.employeeName}
                 </h2>
                 <Badge
                   className={cn(
-                    'border-transparent text-[10px]',
+                    'border-transparent text-3xs',
                     separationColors[record.separationType],
                   )}
                 >
                   {record.separationType}
                 </Badge>
                 <Badge className={cn('gap-1.5', cfg.badge)}>
-                  <span className={cn('h-1.5 w-1.5 rounded-full', cfg.dot)} />
+                  <span className={cn('size-1.5 rounded-full', cfg.dot)} />
                   {cfg.label}
                 </Badge>
               </div>
@@ -860,7 +860,7 @@ function OffboardingDetail({
             {!isEmployeeView && canAdvance && (
               <Button variant="accent" onClick={onAdvance}>
                 Advance stage
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="size-4" />
               </Button>
             )}
           </div>
@@ -893,7 +893,7 @@ function OffboardingDetail({
       <Card className="mb-6">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm">
-            <MessageSquare className="h-4 w-4 text-ink-400" />
+            <MessageSquare className="size-4 text-ink-400" />
             Reason for separation
           </CardTitle>
         </CardHeader>
@@ -906,16 +906,16 @@ function OffboardingDetail({
       <Card className="mb-6">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <ClipboardList className="h-4 w-4 text-ink-400" />
+            <ClipboardList className="size-4 text-ink-400" />
             Clearance checklist
             {!allClear && (
-              <Badge className="border-transparent bg-amber-100 text-[10px] text-amber-800">
+              <Badge className="border-transparent bg-warning-100 text-3xs text-warning-800">
                 {record.clearanceItems.filter((ci) => ci.status === 'Pending').length} pending
               </Badge>
             )}
             {allClear && (
-              <Badge className="border-transparent bg-accent-100 text-[10px] text-accent-800">
-                <CheckCircle2 className="h-3 w-3" />
+              <Badge className="border-transparent bg-accent-100 text-3xs text-accent-800">
+                <CheckCircle2 className="size-3" />
                 All clear
               </Badge>
             )}
@@ -934,12 +934,12 @@ function OffboardingDetail({
                   'flex items-start gap-3 rounded-lg border p-4 transition-colors',
                   ci.status === 'Complete' && 'border-accent-200 bg-accent-50/40',
                   ci.status === 'Waived' && 'border-purple-200 bg-purple-50/40',
-                  ci.status === 'Pending' && 'border-ink-200 bg-white',
+                  ci.status === 'Pending' && 'border-border bg-surface',
                 )}
               >
                 <div
                   className={cn(
-                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
+                    'flex size-9 shrink-0 items-center justify-center rounded-lg',
                     ci.status === 'Complete'
                       ? 'bg-accent-100 text-accent-700'
                       : ci.status === 'Waived'
@@ -947,7 +947,7 @@ function OffboardingDetail({
                         : 'bg-ink-100 text-ink-500',
                   )}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="size-4" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -955,12 +955,12 @@ function OffboardingDetail({
                       {ci.category}
                     </p>
                     {ci.status === 'Waived' && (
-                      <Badge className="border-transparent bg-purple-100 text-[10px] text-purple-700">
+                      <Badge className="border-transparent bg-purple-100 text-3xs text-purple-700">
                         Waived
                       </Badge>
                     )}
                   </div>
-                  <p className="mt-0.5 text-sm font-medium text-ink-900">{ci.description}</p>
+                  <p className="mt-0.5 text-sm font-medium text-foreground">{ci.description}</p>
                   <p className="mt-1 text-xs text-ink-500">
                     Responsible: {ci.responsibleParty}
                     {ci.signOffBy && ` · Signed off by ${ci.signOffBy}`}
@@ -980,7 +980,7 @@ function OffboardingDetail({
                           onClick={() => onToggleClearance(ci.id)}
                           className="gap-1"
                         >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          <CheckCircle2 className="size-3.5" />
                           Mark complete
                         </Button>
                         <Button
@@ -1008,11 +1008,11 @@ function OffboardingDetail({
 
       {/* Closure warning */}
       {record.status === 'Clearance In Progress' && !allClear && (
-        <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+        <div className="mb-6 flex items-start gap-3 rounded-lg border border-warning-200 bg-warning-50 p-4">
+          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning-600" />
           <div>
-            <p className="text-sm font-medium text-amber-800">Clearance incomplete</p>
-            <p className="mt-1 text-xs text-amber-700">
+            <p className="text-sm font-medium text-warning-800">Clearance incomplete</p>
+            <p className="mt-1 text-xs text-warning-700">
               Offboarding cannot proceed to closure until all clearance items are marked complete or
               waived. Outstanding items:{' '}
               {record.clearanceItems
@@ -1030,12 +1030,12 @@ function OffboardingDetail({
         <Card className="mb-6">
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <CardTitle className="flex items-center gap-2">
-              <FileSignature className="h-4 w-4 text-ink-400" />
+              <FileSignature className="size-4 text-ink-400" />
               Exit interview
             </CardTitle>
             {!isEmployeeView && (
               <Button variant="outline" size="sm" onClick={() => setInterviewOpen(true)}>
-                <Pencil className="h-3.5 w-3.5" />
+                <Pencil className="size-3.5" />
                 Edit
               </Button>
             )}
@@ -1046,14 +1046,14 @@ function OffboardingDetail({
               {formatDate(record.exitInterview.conductedAt)}
             </p>
             {record.exitInterview.declined && (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              <div className="rounded-lg border border-warning-200 bg-warning-50 p-3 text-sm text-warning-800">
                 Employee declined the exit interview.
               </div>
             )}
             {record.exitInterview.responses.map((qa, i) => (
               <div key={i} className="rounded-lg bg-ink-50 p-3">
                 <p className="text-xs font-medium text-ink-500">{qa.question}</p>
-                <p className="mt-1 text-sm text-ink-900">{qa.answer}</p>
+                <p className="mt-1 text-sm text-foreground">{qa.answer}</p>
               </div>
             ))}
           </CardContent>
@@ -1062,7 +1062,7 @@ function OffboardingDetail({
         <Card className="mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <FileSignature className="h-4 w-4 text-ink-400" />
+              <FileSignature className="size-4 text-ink-400" />
               Exit interview
             </CardTitle>
           </CardHeader>
@@ -1078,7 +1078,7 @@ function OffboardingDetail({
         <Card className="mb-6">
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <CardTitle className="flex items-center gap-2">
-              <FileSignature className="h-4 w-4 text-ink-400" />
+              <FileSignature className="size-4 text-ink-400" />
               Exit interview
             </CardTitle>
             {!isEmployeeView && (
@@ -1097,7 +1097,7 @@ function OffboardingDetail({
                   setInterviewOpen(true);
                 }}
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="size-3.5" />
                 Conduct interview
               </Button>
             )}
@@ -1116,7 +1116,7 @@ function OffboardingDetail({
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <CardTitle className="flex items-center gap-2">
-              <DollarSign className="h-4 w-4 text-ink-400" />
+              <DollarSign className="size-4 text-ink-400" />
               Final settlement
             </CardTitle>
             {!isEmployeeView && (
@@ -1142,7 +1142,7 @@ function OffboardingDetail({
                   setSettlementOpen(true);
                 }}
               >
-                <Pencil className="h-3.5 w-3.5" />
+                <Pencil className="size-3.5" />
                 Edit
               </Button>
             )}
@@ -1152,13 +1152,13 @@ function OffboardingDetail({
               <div className="flex items-center justify-between border-b border-ink-100 pb-3">
                 <div>
                   <p className="text-xs text-ink-500">Last working day</p>
-                  <p className="text-sm font-medium text-ink-900">
+                  <p className="text-sm font-medium text-foreground">
                     {formatDate(record.settlement.lastWorkingDay)}
                   </p>
                 </div>
                 <div>
                   <p className="text-xs text-ink-500">Leave encashment</p>
-                  <p className="text-sm font-medium text-ink-900">
+                  <p className="text-sm font-medium text-foreground">
                     {record.settlement.leaveEncashmentDays} days ·{' '}
                     <span className="font-mono">
                       ${record.settlement.leaveEncashmentAmount.toLocaleString()}
@@ -1172,10 +1172,10 @@ function OffboardingDetail({
                   {record.settlement.pendingDues.map((due, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between rounded-lg bg-amber-50 p-2 text-sm"
+                      className="flex items-center justify-between rounded-lg bg-warning-50 p-2 text-sm"
                     >
-                      <span className="text-amber-800">{due.description}</span>
-                      <span className="font-mono text-amber-800">
+                      <span className="text-warning-800">{due.description}</span>
+                      <span className="font-mono text-warning-800">
                         ${due.amount.toLocaleString()}
                       </span>
                     </div>
@@ -1183,19 +1183,19 @@ function OffboardingDetail({
                 </div>
               )}
               <div className="flex items-center justify-between border-t border-ink-100 pt-3">
-                <span className="text-sm font-medium text-ink-900">Total settlement</span>
+                <span className="text-sm font-medium text-foreground">Total settlement</span>
                 <span className="font-mono text-lg font-bold text-accent-700">
                   ${record.settlement.totalAmount.toLocaleString()}
                 </span>
               </div>
               {record.settlement.outstandingFlagged && (
-                <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700">
-                  <AlertTriangle className="h-4 w-4" />
+                <div className="flex items-center gap-2 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-700">
+                  <AlertTriangle className="size-4" />
                   Outstanding dues flagged for manual resolution.
                 </div>
               )}
               <p className="text-xs text-ink-400">
-                <Sparkles className="mr-1 inline h-3 w-3" />
+                <Sparkles className="mr-1 inline size-3" />
                 Note: This is an informational summary. No payroll is processed in this module.
                 Settlement amount is for documentation purposes.
               </p>
@@ -1206,7 +1206,7 @@ function OffboardingDetail({
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <CardTitle className="flex items-center gap-2">
-              <DollarSign className="h-4 w-4 text-ink-400" />
+              <DollarSign className="size-4 text-ink-400" />
               Final settlement
             </CardTitle>
             {!isEmployeeView && (
@@ -1222,7 +1222,7 @@ function OffboardingDetail({
                   setSettlementOpen(true);
                 }}
               >
-                <Calculator className="h-3.5 w-3.5" />
+                <Calculator className="size-3.5" />
                 Generate settlement
               </Button>
             )}
@@ -1239,7 +1239,7 @@ function OffboardingDetail({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <DollarSign className="h-4 w-4 text-ink-400" />
+              <DollarSign className="size-4 text-ink-400" />
               Final settlement
             </CardTitle>
           </CardHeader>
@@ -1256,7 +1256,7 @@ function OffboardingDetail({
       {/* Access revocation note */}
       {record.status === 'Closed' && (
         <div className="mt-6 flex items-start gap-3 rounded-lg border border-accent-200 bg-accent-50 p-4">
-          <KeyRound className="mt-0.5 h-5 w-5 shrink-0 text-accent-600" />
+          <KeyRound className="mt-0.5 size-5 shrink-0 text-accent-600" />
           <div>
             <p className="text-sm font-medium text-accent-800">Access revoked</p>
             <p className="mt-1 text-xs text-accent-700">
@@ -1278,7 +1278,7 @@ function OffboardingDetail({
             </DialogDescription>
           </DialogHeader>
           {interviewError && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {interviewError}
             </div>
           )}
@@ -1294,12 +1294,12 @@ function OffboardingDetail({
                 />
               </div>
               <div className="flex items-end">
-                <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-ink-200 px-4 py-2.5 transition-colors hover:bg-ink-50">
+                <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-4 py-2.5 transition-colors hover:bg-ink-50">
                   <input
                     type="checkbox"
                     checked={interviewDeclined}
                     onChange={(e) => setInterviewDeclined(e.target.checked)}
-                    className="h-4 w-4 rounded border-ink-300 text-ink-600"
+                    className="size-4 rounded border-ink-300 text-ink-600"
                   />
                   <span className="text-sm text-ink-700">Employee declined interview</span>
                 </label>
@@ -1353,7 +1353,7 @@ function OffboardingDetail({
                       setInterviewQa((prev) => [...prev, { question: '', answer: '' }])
                     }
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="size-3.5" />
                     Add question
                   </Button>
                   {interviewQa.length > 1 && (
@@ -1362,7 +1362,7 @@ function OffboardingDetail({
                       size="sm"
                       onClick={() => setInterviewQa((prev) => prev.slice(0, -1))}
                     >
-                      <Minus className="h-3.5 w-3.5" />
+                      <Minus className="size-3.5" />
                       Remove last
                     </Button>
                   )}
@@ -1401,7 +1401,7 @@ function OffboardingDetail({
                 setInterviewOpen(false);
               }}
             >
-              <FileText className="h-4 w-4" />
+              <FileText className="size-4" />
               Save interview
             </Button>
           </DialogFooter>
@@ -1419,7 +1419,7 @@ function OffboardingDetail({
             </DialogDescription>
           </DialogHeader>
           {settlementError && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {settlementError}
             </div>
           )}
@@ -1452,7 +1452,7 @@ function OffboardingDetail({
                   />
                 </div>
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-white p-3">
+              <div className="flex items-center justify-between rounded-lg bg-surface p-3">
                 <span className="text-sm text-ink-600">Leave encashment amount</span>
                 <span className="font-mono text-lg font-bold text-accent-700">
                   $
@@ -1480,7 +1480,7 @@ function OffboardingDetail({
                     ])
                   }
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="size-3.5" />
                   Add due
                 </Button>
               </div>
@@ -1520,26 +1520,26 @@ function OffboardingDetail({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="mt-0.5 h-8 w-8 text-ink-400 hover:text-red-500"
+                    className="mt-0.5 size-8 text-ink-400 hover:text-danger-500"
                     onClick={() => setSettlementDues((prev) => prev.filter((_, i) => i !== idx))}
                   >
-                    <X className="h-4 w-4" />
+                    <X className="size-4" />
                   </Button>
                 </div>
               ))}
             </div>
 
             {/* Outstanding flag */}
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
+            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-warning-200 bg-warning-50 p-3">
               <input
                 type="checkbox"
                 checked={settlementOutstanding}
                 onChange={(e) => setSettlementOutstanding(e.target.checked)}
-                className="h-4 w-4 rounded border-amber-300 text-amber-600"
+                className="size-4 rounded border-warning-300 text-warning-600"
               />
               <div>
-                <p className="text-sm font-medium text-amber-800">Flag outstanding issues</p>
-                <p className="text-xs text-amber-600">
+                <p className="text-sm font-medium text-warning-800">Flag outstanding issues</p>
+                <p className="text-xs text-warning-600">
                   Check if there are unresolved dues requiring manual resolution after offboarding.
                 </p>
               </div>
@@ -1595,7 +1595,7 @@ function OffboardingDetail({
                 setSettlementOpen(false);
               }}
             >
-              <FileText className="h-4 w-4" />
+              <FileText className="size-4" />
               Save settlement
             </Button>
           </DialogFooter>
@@ -1621,17 +1621,17 @@ function MetaCard({
       <CardContent className="flex items-center gap-3 p-4">
         <div
           className={cn(
-            'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg',
+            'flex size-9 shrink-0 items-center justify-center rounded-lg',
             tone === 'accent' && 'bg-accent-100 text-accent-700',
-            tone === 'amber' && 'bg-amber-100 text-amber-600',
+            tone === 'amber' && 'bg-warning-100 text-warning-600',
             tone === 'neutral' && 'bg-ink-100 text-ink-600',
           )}
         >
-          <Icon className="h-4 w-4" />
+          <Icon className="size-4" />
         </div>
         <div className="min-w-0">
-          <p className="text-[10px] tracking-wide text-ink-400 uppercase">{label}</p>
-          <p className="truncate text-sm font-medium text-ink-900">{value}</p>
+          <p className="text-3xs tracking-wide text-ink-400 uppercase">{label}</p>
+          <p className="truncate text-sm font-medium text-foreground">{value}</p>
         </div>
       </CardContent>
     </Card>
@@ -1661,16 +1661,16 @@ function StatTile({
         <CardContent className="flex items-center gap-3 p-4">
           <div
             className={cn(
-              'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
+              'flex size-10 shrink-0 items-center justify-center rounded-lg',
               tone === 'accent' && 'bg-accent-100 text-accent-700',
-              tone === 'amber' && 'bg-amber-100 text-amber-600',
+              tone === 'amber' && 'bg-warning-100 text-warning-600',
               tone === 'neutral' && 'bg-ink-100 text-ink-600',
             )}
           >
-            <Icon className="h-5 w-5" />
+            <Icon className="size-5" />
           </div>
           <div>
-            <div className="font-display text-2xl font-semibold tracking-tight text-ink-900">
+            <div className="font-display text-2xl font-semibold tracking-tight text-foreground">
               {value}
             </div>
             <div className="text-xs text-ink-500">{label}</div>

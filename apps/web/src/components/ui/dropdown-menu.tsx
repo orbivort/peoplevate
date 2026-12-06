@@ -24,7 +24,7 @@ function DropdownMenuContent({
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         className={cn(
-          'z-50 min-w-[10rem] overflow-hidden rounded-md border border-ink-200 bg-white p-1 shadow-lg',
+          'z-50 min-w-[10rem] overflow-hidden rounded-md border border-border bg-surface p-1 shadow-lg',
           'data-[state=open]:animate-scale-in',
           className,
         )}
@@ -45,8 +45,8 @@ function DropdownMenuItem({
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        'relative flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-ink-700 transition-colors outline-none select-none',
-        'focus:bg-ink-100 focus:text-ink-900',
+        'relative flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-ink-700 outline-hidden transition-colors select-none',
+        'focus-visible:bg-ink-100 focus-visible:text-foreground',
         'data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         inset && 'pl-8',
         className,

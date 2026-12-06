@@ -79,7 +79,7 @@ export function WeekReviewLedger({ timesheet }: WeekReviewLedgerProps) {
         )}
         {description && (
           <span
-            className="mt-1 h-1 w-1 rounded-full bg-ink-300"
+            className="mt-1 size-1 rounded-full bg-ink-300"
             aria-hidden="true"
             data-slot="note-marker"
           />
@@ -103,7 +103,7 @@ export function WeekReviewLedger({ timesheet }: WeekReviewLedgerProps) {
       />
 
       {matrix.rows.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-ink-300 bg-white px-4 py-6 text-center text-sm text-ink-500">
+        <p className="rounded-xl border border-dashed border-ink-300 bg-surface px-4 py-6 text-center text-sm text-ink-500">
           This week has no entries.
         </p>
       ) : (

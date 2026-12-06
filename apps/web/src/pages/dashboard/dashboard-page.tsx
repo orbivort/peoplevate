@@ -137,7 +137,7 @@ export function DashboardPage() {
               <Button variant="ghost" size="sm" asChild>
                 <Link to="/app/audit-log">
                   View all
-                  <ArrowUpRight className="h-3.5 w-3.5" />
+                  <ArrowUpRight className="size-3.5" />
                 </Link>
               </Button>
             )}
@@ -151,8 +151,8 @@ export function DashboardPage() {
                 transition={{ delay: 0.1 + i * 0.04, duration: 0.3 }}
                 className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-ink-50"
               >
-                <Avatar className="h-8 w-8">
-                  <AvatarFallback className="bg-ink-100 text-[11px] text-ink-600">
+                <Avatar className="size-8">
+                  <AvatarFallback className="bg-ink-100 text-2xs text-ink-600">
                     {initials(entry.actorName)}
                   </AvatarFallback>
                 </Avatar>
@@ -167,7 +167,7 @@ export function DashboardPage() {
                   </p>
                   <p className="text-xs text-ink-400">{formatRelative(entry.timestamp)}</p>
                 </div>
-                <Badge variant="outline" className="shrink-0 font-mono text-[10px]">
+                <Badge variant="outline" className="shrink-0 font-mono text-3xs">
                   {entry.action}
                 </Badge>
               </motion.div>
@@ -180,7 +180,7 @@ export function DashboardPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-amber-500" />
+                <AlertTriangle className="size-4 text-warning-500" />
                 Document alerts
               </CardTitle>
             </CardHeader>
@@ -194,23 +194,23 @@ export function DashboardPage() {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 + i * 0.05, duration: 0.3 }}
-                    className="flex items-start gap-3 rounded-lg border border-ink-200 p-3"
+                    className="flex items-start gap-3 rounded-lg border border-border p-3"
                   >
                     <div
                       className={cn(
-                        'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
-                        alert.severity === 'expired' ? 'bg-red-100' : 'bg-amber-100',
+                        'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg',
+                        alert.severity === 'expired' ? 'bg-danger-100' : 'bg-warning-100',
                       )}
                     >
                       <FileText
                         className={cn(
-                          'h-4 w-4',
-                          alert.severity === 'expired' ? 'text-red-600' : 'text-amber-600',
+                          'size-4',
+                          alert.severity === 'expired' ? 'text-danger-600' : 'text-warning-600',
                         )}
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-ink-900">{alert.employeeName}</p>
+                      <p className="text-sm font-medium text-foreground">{alert.employeeName}</p>
                       <p className="text-xs text-ink-500">
                         {alert.documentType} ·{' '}
                         {alert.severity === 'expired'
@@ -232,13 +232,13 @@ export function DashboardPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center gap-3">
-                <Avatar className="h-12 w-12">
+                <Avatar className="size-12">
                   <AvatarFallback className="bg-ink-900 text-ink-50">
                     {initials(`${employee.firstName} ${employee.lastName}`)}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="font-medium text-ink-900">
+                  <p className="font-medium text-foreground">
                     {employee.firstName} {employee.lastName}
                   </p>
                   <p className="text-sm text-ink-500">{employee.positionName}</p>
@@ -299,22 +299,22 @@ function StatCard({
             </span>
             <div
               className={cn(
-                'flex h-8 w-8 items-center justify-center rounded-lg',
+                'flex size-8 items-center justify-center rounded-lg',
                 tone === 'warning'
-                  ? 'bg-amber-100 text-amber-600'
+                  ? 'bg-warning-100 text-warning-600'
                   : 'bg-accent-100 text-accent-700',
               )}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="size-4" />
             </div>
           </div>
         </CardHeader>
         <CardContent>
-          <div className="font-display text-2xl font-semibold tracking-tight text-ink-900">
+          <div className="font-display text-2xl font-semibold tracking-tight text-foreground">
             {value}
           </div>
           <div
-            className={cn('mt-1 text-xs', tone === 'warning' ? 'text-amber-600' : 'text-ink-500')}
+            className={cn('mt-1 text-xs', tone === 'warning' ? 'text-warning-600' : 'text-ink-500')}
           >
             {trend}
           </div>

@@ -83,8 +83,8 @@ export function ProjectFormDialog({
         </DialogHeader>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
@@ -156,7 +156,7 @@ export function ProjectFormDialog({
               type="checkbox"
               checked={isBillable}
               onChange={(e) => setIsBillable(e.target.checked)}
-              className="h-4 w-4 cursor-pointer rounded border-ink-300 accent-ink-900"
+              className="size-4 cursor-pointer rounded border-ink-300 accent-ink-900"
             />
             Billable project
           </label>

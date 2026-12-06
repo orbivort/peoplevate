@@ -161,7 +161,7 @@ export function ProjectsPage() {
               }}
               disabled={loading}
             >
-              <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
+              <RefreshCw className={cn('size-4', loading && 'animate-spin')} />
               Refresh
             </Button>
             <Button
@@ -171,7 +171,7 @@ export function ProjectsPage() {
                 setFormOpen(true);
               }}
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="size-4" />
               New project
             </Button>
           </div>
@@ -185,7 +185,7 @@ export function ProjectsPage() {
               Loading projects…
             </div>
           ) : loadError ? (
-            <div className="m-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <div className="m-4 rounded-lg border border-danger-200 bg-danger-50 p-4 text-sm text-danger-700">
               {loadError}
             </div>
           ) : projects.length === 0 ? (
@@ -231,17 +231,17 @@ export function ProjectsPage() {
                             onClick={() => setExpandedId(expanded ? null : project.id)}
                           >
                             {expanded ? (
-                              <ChevronUp className="h-4 w-4" />
+                              <ChevronUp className="size-4" />
                             ) : (
-                              <ChevronDown className="h-4 w-4" />
+                              <ChevronDown className="size-4" />
                             )}
                           </Button>
                         </TableCell>
-                        <TableCell className="font-mono text-sm font-semibold text-ink-900">
+                        <TableCell className="font-mono text-sm font-semibold text-foreground">
                           {project.code}
                         </TableCell>
                         <TableCell>
-                          <div className="font-medium text-ink-900">{project.name}</div>
+                          <div className="font-medium text-foreground">{project.name}</div>
                           {project.description && (
                             <div
                               className="max-w-64 truncate text-xs text-ink-400"
@@ -292,16 +292,16 @@ export function ProjectsPage() {
                                 setFormOpen(true);
                               }}
                             >
-                              <Pencil className="h-3.5 w-3.5" />
+                              <Pencil className="size-3.5" />
                             </Button>
                             <Button
                               variant="ghost"
                               size="icon-sm"
                               aria-label={`Delete project ${project.code}`}
-                              className="text-ink-400 hover:text-red-600"
+                              className="text-ink-400 hover:text-danger-600"
                               onClick={() => setDeleting(project)}
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <Trash2 className="size-3.5" />
                             </Button>
                           </div>
                         </TableCell>

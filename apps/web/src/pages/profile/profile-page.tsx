@@ -45,7 +45,7 @@ function FieldRow({ label, value, icon }: FieldRowProps) {
         {icon}
         {label}
       </div>
-      <div className="text-right text-sm font-medium text-ink-900">{value || '—'}</div>
+      <div className="text-right text-sm font-medium text-foreground">{value || '—'}</div>
     </div>
   );
 }
@@ -75,7 +75,7 @@ function EditableField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className={error ? 'border-red-500' : ''}
+          className={error ? 'border-danger-500' : ''}
           rows={2}
         />
       ) : (
@@ -83,10 +83,10 @@ function EditableField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className={error ? 'border-red-500' : ''}
+          className={error ? 'border-danger-500' : ''}
         />
       )}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p className="text-xs text-danger-500">{error}</p>}
     </div>
   );
 }
@@ -219,8 +219,8 @@ export function ProfilePage() {
   if (!employee) {
     return (
       <div className="flex flex-col items-center justify-center py-16">
-        <AlertCircle className="h-12 w-12 text-ink-300" />
-        <h2 className="mt-4 text-lg font-semibold text-ink-900">No employee profile linked</h2>
+        <AlertCircle className="size-12 text-ink-300" />
+        <h2 className="mt-4 text-lg font-semibold text-foreground">No employee profile linked</h2>
         <p className="mt-1 text-sm text-ink-500">
           No employee profile is linked to your account. Please contact HR.
         </p>
@@ -236,7 +236,7 @@ export function ProfilePage() {
       {toast && (
         <div
           className={`fixed top-20 right-6 z-50 rounded-lg px-4 py-3 text-sm shadow-lg ${
-            toast.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'
+            toast.type === 'success' ? 'bg-success-600 text-white' : 'bg-danger-600 text-white'
           }`}
         >
           {toast.message}
@@ -246,22 +246,22 @@ export function ProfilePage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-ink-900">My Profile</h1>
+          <h1 className="text-2xl font-bold text-foreground">My Profile</h1>
           <p className="mt-1 text-sm text-ink-500">View and manage your personal information</p>
         </div>
         {!editMode ? (
           <Button onClick={enterEditMode} variant="default">
-            <Pencil className="mr-2 h-4 w-4" />
+            <Pencil className="mr-2 size-4" />
             Edit
           </Button>
         ) : (
           <div className="flex gap-2">
             <Button onClick={() => setEditMode(false)} variant="outline" disabled={saving}>
-              <X className="mr-2 h-4 w-4" />
+              <X className="mr-2 size-4" />
               Cancel
             </Button>
             <Button onClick={handleSave} disabled={saving}>
-              <Save className="mr-2 h-4 w-4" />
+              <Save className="mr-2 size-4" />
               {saving ? 'Saving...' : 'Save'}
             </Button>
           </div>
@@ -277,28 +277,28 @@ export function ProfilePage() {
           <FieldRow
             label="Employee No."
             value={employee.employeeNo}
-            icon={<IdCard className="h-4 w-4" />}
+            icon={<IdCard className="size-4" />}
           />
           <FieldRow
             label="First Name"
             value={employee.firstName}
-            icon={<User className="h-4 w-4" />}
+            icon={<User className="size-4" />}
           />
           <FieldRow
             label="Last Name"
             value={employee.lastName}
-            icon={<User className="h-4 w-4" />}
+            icon={<User className="size-4" />}
           />
           <FieldRow
             label="Date of Birth"
             value={formatDate(employee.dateOfBirth)}
-            icon={<Calendar className="h-4 w-4" />}
+            icon={<Calendar className="size-4" />}
           />
-          <FieldRow label="Gender" value={employee.gender} icon={<User className="h-4 w-4" />} />
+          <FieldRow label="Gender" value={employee.gender} icon={<User className="size-4" />} />
           <FieldRow
             label="National ID"
             value={canAccessSalary ? employee.nationalId : '••••••••'}
-            icon={<IdCard className="h-4 w-4" />}
+            icon={<IdCard className="size-4" />}
           />
         </CardContent>
       </Card>
@@ -336,12 +336,12 @@ export function ProfilePage() {
             </div>
           ) : (
             <div className="divide-y divide-ink-100">
-              <FieldRow label="Email" value={employee.email} icon={<Mail className="h-4 w-4" />} />
-              <FieldRow label="Phone" value={employee.phone} icon={<Phone className="h-4 w-4" />} />
+              <FieldRow label="Email" value={employee.email} icon={<Mail className="size-4" />} />
+              <FieldRow label="Phone" value={employee.phone} icon={<Phone className="size-4" />} />
               <FieldRow
                 label="Address"
                 value={employee.address}
-                icon={<MapPin className="h-4 w-4" />}
+                icon={<MapPin className="size-4" />}
               />
             </div>
           )}
@@ -382,13 +382,13 @@ export function ProfilePage() {
               <FieldRow
                 label="Contact Name"
                 value={employee.emergencyContactName}
-                icon={<User className="h-4 w-4" />}
+                icon={<User className="size-4" />}
               />
               <FieldRow label="Relationship" value={employee.emergencyContactRelationship} />
               <FieldRow
                 label="Contact Phone"
                 value={employee.emergencyContactPhone}
-                icon={<Phone className="h-4 w-4" />}
+                icon={<Phone className="size-4" />}
               />
             </div>
           ) : (
@@ -410,22 +410,22 @@ export function ProfilePage() {
           <FieldRow
             label="Department"
             value={employee.departmentName}
-            icon={<Briefcase className="h-4 w-4" />}
+            icon={<Briefcase className="size-4" />}
           />
           <FieldRow
             label="Position"
             value={employee.positionName}
-            icon={<Briefcase className="h-4 w-4" />}
+            icon={<Briefcase className="size-4" />}
           />
           <FieldRow
             label="Manager"
             value={employee.managerName}
-            icon={<User className="h-4 w-4" />}
+            icon={<User className="size-4" />}
           />
           <FieldRow
             label="Hire Date"
             value={formatDate(employee.hireDate)}
-            icon={<Calendar className="h-4 w-4" />}
+            icon={<Calendar className="size-4" />}
           />
           <FieldRow label="Employment Type" value={employee.employmentType} />
           <FieldRow
@@ -437,21 +437,21 @@ export function ProfilePage() {
                   : '—'
                 : null
             }
-            icon={<Briefcase className="h-4 w-4" />}
+            icon={<Briefcase className="size-4" />}
           />
           <div className="flex items-start justify-between gap-4 py-2.5">
             <div className="flex items-center gap-2 text-sm text-ink-500">
-              <Briefcase className="h-4 w-4" />
+              <Briefcase className="size-4" />
               Status
             </div>
             <Badge
               variant={employee.status === 'Active' ? 'default' : 'secondary'}
               className={
                 employee.status === 'Active'
-                  ? 'bg-green-100 text-green-700'
+                  ? 'bg-success-100 text-success-700'
                   : employee.status === 'On Leave'
-                    ? 'bg-yellow-100 text-yellow-700'
-                    : 'bg-gray-100 text-gray-700'
+                    ? 'bg-warning-100 text-warning-700'
+                    : 'bg-ink-100 text-ink-700'
               }
             >
               {employee.status}

@@ -47,8 +47,8 @@ const categoryLabels: Record<string, string> = {
 };
 
 const actionStyles: Record<string, string> = {
-  HARD_DELETE: 'border-transparent bg-red-100 text-red-700',
-  ANONYMIZE: 'border-transparent bg-blue-100 text-blue-700',
+  HARD_DELETE: 'border-transparent bg-danger-100 text-danger-700',
+  ANONYMIZE: 'border-transparent bg-info-100 text-info-700',
 };
 
 interface PolicyFormState {
@@ -134,7 +134,7 @@ export function RetentionPoliciesPage() {
                   setPurgeOpen(true);
                 }}
               >
-                <AlertTriangle className="text-amber-600" />
+                <AlertTriangle className="text-warning-600" />
                 Dry run purge
               </Button>
               <Button
@@ -156,13 +156,13 @@ export function RetentionPoliciesPage() {
       />
 
       {feedback && (
-        <div className="mb-4 rounded-lg border border-ink-200 bg-white p-3 text-sm text-ink-700">
+        <div className="mb-4 rounded-lg border border-border bg-surface p-3 text-sm text-ink-700">
           {feedback}
         </div>
       )}
 
       {mode === 'fallback' && (
-        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+        <div className="mb-4 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-800">
           Backend unavailable — showing demo data.
         </div>
       )}
@@ -171,21 +171,21 @@ export function RetentionPoliciesPage() {
         <Card className="p-4">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-accent-100 p-2 text-accent-700">
-              <Database className="h-5 w-5" />
+              <Database className="size-5" />
             </div>
             <div>
-              <div className="text-2xl font-semibold text-ink-900">{policies.length}</div>
+              <div className="text-2xl font-semibold text-foreground">{policies.length}</div>
               <div className="text-xs text-ink-500">Policy categories</div>
             </div>
           </div>
         </Card>
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-blue-100 p-2 text-blue-700">
-              <Clock className="h-5 w-5" />
+            <div className="rounded-lg bg-info-100 p-2 text-info-700">
+              <Clock className="size-5" />
             </div>
             <div>
-              <div className="text-2xl font-semibold text-ink-900">
+              <div className="text-2xl font-semibold text-foreground">
                 {policies.reduce((acc, p) => Math.max(acc, p.retentionYears), 0)}y
               </div>
               <div className="text-xs text-ink-500">Longest retention</div>
@@ -194,11 +194,11 @@ export function RetentionPoliciesPage() {
         </Card>
         <Card className="p-4">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-green-100 p-2 text-green-700">
-              <ShieldCheck className="h-5 w-5" />
+            <div className="rounded-lg bg-success-100 p-2 text-success-700">
+              <ShieldCheck className="size-5" />
             </div>
             <div>
-              <div className="text-2xl font-semibold text-ink-900">
+              <div className="text-2xl font-semibold text-foreground">
                 {policies.filter((p) => p.action === 'HARD_DELETE').length}
               </div>
               <div className="text-xs text-ink-500">Hard-delete categories</div>
@@ -232,11 +232,11 @@ export function RetentionPoliciesPage() {
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.02, duration: 0.2 }}
-                  className="group border-b border-ink-200 transition-colors hover:bg-ink-50/60"
+                  className="group border-b border-border transition-colors hover:bg-ink-50/60"
                 >
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <div className="text-sm font-medium text-ink-900">
+                      <div className="text-sm font-medium text-foreground">
                         {categoryLabels[policy.dataCategory] ?? policy.dataCategory}
                       </div>
                       {policy.isDefault && <Badge variant="secondary">default</Badge>}
@@ -244,12 +244,12 @@ export function RetentionPoliciesPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1.5 text-sm text-ink-700">
-                      <CalendarClock className="h-4 w-4 text-ink-400" />
+                      <CalendarClock className="size-4 text-ink-400" />
                       {policy.retentionYears} years
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge className={cn('font-mono text-[10px]', actionStyles[policy.action])}>
+                    <Badge className={cn('font-mono text-3xs', actionStyles[policy.action])}>
                       {policy.action}
                     </Badge>
                   </TableCell>
@@ -266,8 +266,8 @@ export function RetentionPoliciesPage() {
         )}
       </Card>
 
-      <div className="mt-4 flex items-start gap-2 rounded-lg border border-ink-200 bg-white p-3 text-xs text-ink-500">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" />
+      <div className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-surface p-3 text-xs text-ink-500">
+        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent-600" />
         <p>
           Expired records are processed by a scheduled job (default daily). Hard-delete removes the
           row permanently and writes an audit entry; anonymize replaces identifying fields with
@@ -378,13 +378,13 @@ export function RetentionPoliciesPage() {
                 type="checkbox"
                 checked={purgeDryRun}
                 onChange={(e) => setPurgeDryRun(e.target.checked)}
-                className="h-4 w-4 rounded border-ink-300 text-accent-600 focus:ring-accent-500"
+                className="size-4 rounded border-ink-300 text-accent-600 focus-visible:ring-accent-500"
               />
               <Label htmlFor="dry-run">Dry run (no data deleted)</Label>
             </div>
             {!purgeDryRun && (
-              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-                <Trash2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 p-3 text-xs text-danger-700">
+                <Trash2 className="mt-0.5 size-4 shrink-0" />
                 <p>
                   This permanently deletes expired records and writes audit entries. This cannot be
                   undone.

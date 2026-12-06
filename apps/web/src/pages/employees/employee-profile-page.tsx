@@ -60,9 +60,9 @@ import type { ChangeType, DocumentType } from '@/types';
 
 const changeTypeColors: Record<ChangeType, string> = {
   Promotion: 'bg-accent-100 text-accent-800',
-  Transfer: 'bg-blue-100 text-blue-700',
+  Transfer: 'bg-info-100 text-info-700',
   'Manager Change': 'bg-ink-100 text-ink-700',
-  'Salary Adjustment': 'bg-amber-100 text-amber-800',
+  'Salary Adjustment': 'bg-warning-100 text-warning-800',
   'Status Change': 'bg-purple-100 text-purple-700',
 };
 
@@ -174,30 +174,30 @@ export function EmployeeProfilePage() {
     <div>
       <Link
         to="/app/employees"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 transition-colors hover:text-ink-900"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="size-4" />
         Back to employees
       </Link>
 
       {/* Header card */}
       <Card className="mb-6 overflow-hidden">
-        <div className="relative h-24 bg-gradient-to-r from-ink-900 to-ink-700">
+        <div className="relative h-24 bg-linear-to-r from-ink-900 to-ink-700">
           <div className="absolute inset-0 opacity-20">
-            <div className="absolute -top-8 right-12 h-32 w-32 rounded-full bg-accent-500/40 blur-3xl" />
+            <div className="absolute -top-8 right-12 size-32 rounded-full bg-accent-500/40 blur-3xl" />
           </div>
         </div>
         <div className="px-6 pb-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-end gap-4">
-              <Avatar className="-mt-10 h-20 w-20 border-4 border-white shadow-md">
+              <Avatar className="-mt-10 size-20 border-4 border-white shadow-md">
                 <AvatarFallback className="bg-ink-900 text-xl text-ink-50">
                   {initials(`${employee.firstName} ${employee.lastName}`)}
                 </AvatarFallback>
               </Avatar>
               <div className="pb-1">
                 <div className="flex items-center gap-3">
-                  <h1 className="font-display text-2xl font-semibold tracking-tight text-ink-900">
+                  <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
                     {employee.firstName} {employee.lastName}
                   </h1>
                   <StatusBadge status={employee.status} />
@@ -211,7 +211,7 @@ export function EmployeeProfilePage() {
               <div className="flex gap-2">
                 <Button variant="outline" asChild>
                   <Link to={`/app/employees/${employee.id}/edit`}>
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="size-4" />
                     Edit profile
                   </Link>
                 </Button>
@@ -226,13 +226,13 @@ export function EmployeeProfilePage() {
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="documents">
             Documents
-            <span className="ml-1.5 rounded-full bg-ink-200 px-1.5 py-0.5 text-[10px] text-ink-600">
+            <span className="ml-1.5 rounded-full bg-ink-200 px-1.5 py-0.5 text-3xs text-ink-600">
               {empDocuments.length}
             </span>
           </TabsTrigger>
           <TabsTrigger value="changes">
             Change history
-            <span className="ml-1.5 rounded-full bg-ink-200 px-1.5 py-0.5 text-[10px] text-ink-600">
+            <span className="ml-1.5 rounded-full bg-ink-200 px-1.5 py-0.5 text-3xs text-ink-600">
               {empChanges.length}
             </span>
           </TabsTrigger>
@@ -246,7 +246,7 @@ export function EmployeeProfilePage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <User className="h-4 w-4 text-ink-400" />
+                    <User className="size-4 text-ink-400" />
                     Personal information
                   </CardTitle>
                 </CardHeader>
@@ -266,7 +266,7 @@ export function EmployeeProfilePage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Mail className="h-4 w-4 text-ink-400" />
+                    <Mail className="size-4 text-ink-400" />
                     Contact details
                   </CardTitle>
                 </CardHeader>
@@ -281,7 +281,7 @@ export function EmployeeProfilePage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Shield className="h-4 w-4 text-ink-400" />
+                    <Shield className="size-4 text-ink-400" />
                     Emergency contact
                   </CardTitle>
                 </CardHeader>
@@ -298,7 +298,7 @@ export function EmployeeProfilePage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Briefcase className="h-4 w-4 text-ink-400" />
+                    <Briefcase className="size-4 text-ink-400" />
                     Employment
                   </CardTitle>
                 </CardHeader>
@@ -317,12 +317,12 @@ export function EmployeeProfilePage() {
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-ink-500">Salary</span>
                     {canAccessSensitive ? (
-                      <span className="font-mono text-sm font-semibold text-ink-900">
+                      <span className="font-mono text-sm font-semibold text-foreground">
                         ${employee.salary.toLocaleString()}
                       </span>
                     ) : (
-                      <Badge variant="outline" className="gap-1 text-[10px] text-ink-500">
-                        <Shield className="h-3 w-3" />
+                      <Badge variant="outline" className="gap-1 text-3xs text-ink-500">
+                        <Shield className="size-3" />
                         Restricted
                       </Badge>
                     )}
@@ -362,7 +362,7 @@ export function EmployeeProfilePage() {
               <CardTitle>Documents</CardTitle>
               {canUpload && (
                 <Button size="sm" variant="outline" onClick={() => setUploadOpen(true)}>
-                  <Plus className="h-4 w-4" />
+                  <Plus className="size-4" />
                   Upload
                 </Button>
               )}
@@ -398,7 +398,7 @@ export function EmployeeProfilePage() {
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center gap-2">
-                              <FileText className="h-4 w-4 text-ink-400" />
+                              <FileText className="size-4 text-ink-400" />
                               <span className="font-mono text-xs text-ink-700">
                                 {doc.originalFilename}
                               </span>
@@ -413,16 +413,16 @@ export function EmployeeProfilePage() {
                               <span
                                 className={cn(
                                   'inline-flex items-center gap-1.5 text-xs font-medium',
-                                  expired && 'text-red-600',
-                                  soon && !expired && 'text-amber-600',
+                                  expired && 'text-danger-600',
+                                  soon && !expired && 'text-warning-600',
                                   !expired && !soon && 'text-ink-600',
                                 )}
                               >
                                 {expired && (
-                                  <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                                  <span className="size-1.5 rounded-full bg-danger-500" />
                                 )}
                                 {soon && !expired && (
-                                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                                  <span className="size-1.5 rounded-full bg-warning-500" />
                                 )}
                                 {formatDate(doc.expiryDate)}
                                 {expired && ' · Expired'}
@@ -434,7 +434,7 @@ export function EmployeeProfilePage() {
                           </TableCell>
                           <TableCell>
                             <Button variant="ghost" size="icon-sm" title="Download">
-                              <Download className="h-3.5 w-3.5" />
+                              <Download className="size-3.5" />
                             </Button>
                           </TableCell>
                         </TableRow>
@@ -454,7 +454,7 @@ export function EmployeeProfilePage() {
               <CardTitle>Employment change history</CardTitle>
               {canRecordChange && (
                 <Button size="sm" variant="outline" onClick={() => setChangeOpen(true)}>
-                  <Plus className="h-4 w-4" />
+                  <Plus className="size-4" />
                   Record change
                 </Button>
               )}
@@ -482,11 +482,11 @@ export function EmployeeProfilePage() {
                       )}
                       <div
                         className={cn(
-                          'relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
+                          'relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full',
                           changeTypeColors[change.changeType],
                         )}
                       >
-                        <Briefcase className="h-3.5 w-3.5" />
+                        <Briefcase className="size-3.5" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -502,7 +502,7 @@ export function EmployeeProfilePage() {
                             {formatDate(change.effectiveDate)}
                           </span>
                           {change.status === 'Pending' && (
-                            <Badge variant="outline" className="text-[10px]">
+                            <Badge variant="outline" className="text-3xs">
                               Pending
                             </Badge>
                           )}
@@ -519,7 +519,7 @@ export function EmployeeProfilePage() {
                         {change.reason && (
                           <p className="mt-1.5 text-xs text-ink-500">{change.reason}</p>
                         )}
-                        <p className="mt-1.5 text-[11px] text-ink-400">
+                        <p className="mt-1.5 text-2xs text-ink-400">
                           Recorded by {change.recordedBy} · {formatRelative(change.recordedAt)}
                         </p>
                       </div>
@@ -587,11 +587,11 @@ function InfoRow({
   return (
     <div>
       <div className="flex items-center gap-1.5 text-xs text-ink-500">
-        {Icon && <Icon className="h-3 w-3" />}
+        {Icon && <Icon className="size-3" />}
         {label}
-        {sensitive && <Shield className="h-3 w-3 text-amber-500" />}
+        {sensitive && <Shield className="size-3 text-warning-500" />}
       </div>
-      <div className={cn('mt-1 text-sm text-ink-900', mono && 'font-mono')}>{value}</div>
+      <div className={cn('mt-1 text-sm text-foreground', mono && 'font-mono')}>{value}</div>
     </div>
   );
 }
@@ -689,7 +689,7 @@ function UploadDocumentDialog({
           <div className="space-y-1.5">
             <Label>File</Label>
             <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-ink-300 bg-ink-50 px-4 py-6 text-center transition-colors hover:border-accent-400 hover:bg-accent-50">
-              <Upload className="h-6 w-6 text-ink-400" />
+              <Upload className="size-6 text-ink-400" />
               <span className="text-sm text-ink-600">
                 {fileSelected && filename ? (
                   <span className="font-mono text-xs text-ink-800">{filename}</span>

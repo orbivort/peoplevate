@@ -218,7 +218,7 @@ export function DepartmentsPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
           className={cn(
-            'group flex items-center gap-2 rounded-lg border border-transparent px-2 py-2 transition-colors hover:border-ink-200 hover:bg-ink-50',
+            'group flex items-center gap-2 rounded-lg border border-transparent px-2 py-2 transition-colors hover:border-border hover:bg-ink-50',
           )}
           style={{ paddingLeft: depth * 24 + 8 }}
         >
@@ -226,30 +226,30 @@ export function DepartmentsPage() {
             type="button"
             onClick={() => hasChildren && toggleExpand(dept.id)}
             className={cn(
-              'flex h-5 w-5 items-center justify-center rounded text-ink-400 transition-colors',
+              'flex size-5 items-center justify-center rounded text-ink-400 transition-colors',
               hasChildren ? 'hover:bg-ink-200 hover:text-ink-700' : 'opacity-30',
             )}
           >
             {hasChildren ? (
               isExpanded ? (
-                <ChevronDown className="h-4 w-4" />
+                <ChevronDown className="size-4" />
               ) : (
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="size-4" />
               )
             ) : (
-              <span className="h-1 w-1 rounded-full bg-ink-300" />
+              <span className="size-1 rounded-full bg-ink-300" />
             )}
           </button>
 
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-100 text-accent-700">
-            <Building2 className="h-4 w-4" />
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent-100 text-accent-700">
+            <Building2 className="size-4" />
           </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="truncate text-sm font-medium text-ink-900">{dept.name}</span>
+              <span className="truncate text-sm font-medium text-foreground">{dept.name}</span>
               {depth === 0 && (
-                <Badge variant="outline" className="shrink-0 text-[10px]">
+                <Badge variant="outline" className="shrink-0 text-3xs">
                   Root
                 </Badge>
               )}
@@ -271,10 +271,10 @@ export function DepartmentsPage() {
               onClick={() => openCreate(dept.id)}
               title="Add sub-department"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="size-3.5" />
             </Button>
             <Button variant="ghost" size="icon-sm" onClick={() => openEdit(dept)} title="Edit">
-              <Pencil className="h-3.5 w-3.5" />
+              <Pencil className="size-3.5" />
             </Button>
             <Button
               variant="ghost"
@@ -282,12 +282,12 @@ export function DepartmentsPage() {
               onClick={() => handleDeleteClick(dept)}
               title="Delete"
               disabled={deletingId === dept.id}
-              className="text-red-500 hover:text-red-600"
+              className="text-danger-500 hover:text-danger-600"
             >
               {deletingId === dept.id ? (
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-red-500 border-t-transparent" />
+                <span className="size-3.5 animate-spin rounded-full border-2 border-danger-500 border-t-transparent" />
               ) : (
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash2 className="size-3.5" />
               )}
             </Button>
           </div>
@@ -309,7 +309,7 @@ export function DepartmentsPage() {
         description="Organize your company into a hierarchical structure of departments."
         actions={
           <Button onClick={() => openCreate()}>
-            <Plus className="h-4 w-4" />
+            <Plus className="size-4" />
             Add department
           </Button>
         }
@@ -323,7 +323,7 @@ export function DepartmentsPage() {
             description="Create your first department to start organizing your organization structure."
             action={
               <Button onClick={() => openCreate()}>
-                <Plus className="h-4 w-4" />
+                <Plus className="size-4" />
                 Add department
               </Button>
             }
@@ -331,8 +331,8 @@ export function DepartmentsPage() {
         ) : (
           <div className="space-y-0.5">
             {/* Header row */}
-            <div className="flex items-center gap-2 border-b border-ink-200 px-2 pb-2">
-              <div className="h-5 w-5" />
+            <div className="flex items-center gap-2 border-b border-border px-2 pb-2">
+              <div className="size-5" />
               <div className="w-8" />
               <div className="flex-1 text-xs font-semibold tracking-wide text-ink-400 uppercase">
                 Name
@@ -353,8 +353,8 @@ export function DepartmentsPage() {
       </Card>
 
       {/* Tree visualization note */}
-      <div className="mt-4 flex items-start gap-2 rounded-lg border border-ink-200 bg-white p-3 text-xs text-ink-500">
-        <GitBranch className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" />
+      <div className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-surface p-3 text-xs text-ink-500">
+        <GitBranch className="mt-0.5 size-4 shrink-0 text-ink-400" />
         <p>
           Departments support unlimited nesting via parent relationships. Circular references are
           detected and rejected at save time. Deletion is blocked when a department has active
@@ -375,7 +375,7 @@ export function DepartmentsPage() {
           </DialogHeader>
 
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {error}
             </div>
           )}
@@ -450,7 +450,7 @@ export function DepartmentsPage() {
           </DialogHeader>
 
           {deleteError && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {deleteError}
             </div>
           )}

@@ -32,9 +32,9 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
       data-slot="tabs-trigger"
       className={cn(
         'inline-flex items-center justify-center rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all',
-        'focus-visible:ring-2 focus-visible:ring-accent-500/40 focus-visible:outline-none',
+        'focus-visible:ring-2 focus-visible:ring-accent-500/40 focus-visible:outline-hidden',
         'disabled:pointer-events-none disabled:opacity-50',
-        'data-[state=active]:bg-white data-[state=active]:text-ink-900 data-[state=active]:shadow-sm',
+        'data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:shadow-sm',
         'cursor-pointer',
         className,
       )}
@@ -47,7 +47,7 @@ function TabsContent({ className, ...props }: React.ComponentProps<typeof TabsPr
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn('flex-1 outline-none', className)}
+      className={cn('flex-1 outline-hidden', className)}
       {...props}
     />
   );

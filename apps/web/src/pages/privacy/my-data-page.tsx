@@ -186,7 +186,7 @@ export function MyDataPage() {
       />
 
       {feedback && (
-        <div className="mb-4 rounded-lg border border-ink-200 bg-white p-3 text-sm text-ink-700">
+        <div className="mb-4 rounded-lg border border-border bg-surface p-3 text-sm text-ink-700">
           {feedback}
         </div>
       )}
@@ -196,10 +196,10 @@ export function MyDataPage() {
         <Card className="p-5">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-accent-100 p-2 text-accent-700">
-              <FileArchive className="h-5 w-5" />
+              <FileArchive className="size-5" />
             </div>
             <div>
-              <h3 className="font-display text-base font-semibold text-ink-900">
+              <h3 className="font-display text-base font-semibold text-foreground">
                 Access &amp; portability
               </h3>
               <p className="text-xs text-ink-500">Art. 15 &amp; 20</p>
@@ -224,11 +224,11 @@ export function MyDataPage() {
         {/* Erasure */}
         <Card className="p-5">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-red-100 p-2 text-red-700">
-              <Trash2 className="h-5 w-5" />
+            <div className="rounded-lg bg-danger-100 p-2 text-danger-700">
+              <Trash2 className="size-5" />
             </div>
             <div>
-              <h3 className="font-display text-base font-semibold text-ink-900">
+              <h3 className="font-display text-base font-semibold text-foreground">
                 Right to erasure
               </h3>
               <p className="text-xs text-ink-500">Art. 17 — “right to be forgotten”</p>
@@ -248,11 +248,11 @@ export function MyDataPage() {
         {/* Submit a request */}
         <Card className="p-5">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-blue-100 p-2 text-blue-700">
-              <FileCheck2 className="h-5 w-5" />
+            <div className="rounded-lg bg-info-100 p-2 text-info-700">
+              <FileCheck2 className="size-5" />
             </div>
             <div>
-              <h3 className="font-display text-base font-semibold text-ink-900">
+              <h3 className="font-display text-base font-semibold text-foreground">
                 Submit a data request
               </h3>
               <p className="text-xs text-ink-500">Art. 15–18</p>
@@ -263,7 +263,7 @@ export function MyDataPage() {
           </p>
           <div className="mt-4">
             <Button onClick={() => setDsarOpen(true)} disabled={busy}>
-              <HelpCircle className="h-4 w-4" />
+              <HelpCircle className="size-4" />
               Start a request
             </Button>
           </div>
@@ -272,27 +272,27 @@ export function MyDataPage() {
         {/* Consent */}
         <Card className="p-5">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-green-100 p-2 text-green-700">
-              <ShieldCheck className="h-5 w-5" />
+            <div className="rounded-lg bg-success-100 p-2 text-success-700">
+              <ShieldCheck className="size-5" />
             </div>
             <div>
-              <h3 className="font-display text-base font-semibold text-ink-900">Your consent</h3>
+              <h3 className="font-display text-base font-semibold text-foreground">Your consent</h3>
               <p className="text-xs text-ink-500">Records of consent you have given</p>
             </div>
           </div>
           <div className="mt-3 space-y-2">
             {consents.length === 0 ? (
-              <div className="rounded-lg border border-ink-200 bg-ink-50 px-3 py-2 text-sm text-ink-500">
+              <div className="rounded-lg border border-border bg-ink-50 px-3 py-2 text-sm text-ink-500">
                 No consent records found.
               </div>
             ) : (
               consents.map((c) => (
                 <div
                   key={c.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-ink-200 px-3 py-2"
+                  className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2"
                 >
                   <div>
-                    <div className="text-sm font-medium text-ink-900">
+                    <div className="text-sm font-medium text-foreground">
                       {purposeLabels[c.processingPurpose] ?? c.processingPurpose}
                     </div>
                     <div className="text-xs text-ink-500">
@@ -304,7 +304,9 @@ export function MyDataPage() {
                       Withdraw
                     </Button>
                   ) : (
-                    <Badge className="border-transparent bg-red-100 text-red-700">Withdrawn</Badge>
+                    <Badge className="border-transparent bg-danger-100 text-danger-700">
+                      Withdrawn
+                    </Badge>
                   )}
                 </div>
               ))
@@ -313,8 +315,8 @@ export function MyDataPage() {
         </Card>
       </div>
 
-      <div className="mt-4 flex items-start gap-2 rounded-lg border border-ink-200 bg-white p-3 text-xs text-ink-500">
-        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" />
+      <div className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-surface p-3 text-xs text-ink-500">
+        <Lock className="mt-0.5 size-4 shrink-0 text-accent-600" />
         <p>
           All requests are logged with a unique reference and audited. Sensitive fields (national
           ID, salary) are encrypted at rest and only decrypted for the requester after identity
@@ -382,7 +384,7 @@ export function MyDataPage() {
             <div className="space-y-1.5">
               <Label>Details (optional)</Label>
               <textarea
-                className="min-h-[90px] w-full rounded-md border border-ink-300 bg-white px-3 py-2 text-sm focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 focus:outline-none"
+                className="min-h-[90px] w-full rounded-md border border-ink-300 bg-surface px-3 py-2 text-sm focus-visible:border-accent-500 focus-visible:ring-2 focus-visible:ring-accent-500/20 focus-visible:outline-hidden"
                 value={dsarDescription}
                 onChange={(e) => setDsarDescription(e.target.value)}
                 placeholder="Describe what you need"
@@ -416,16 +418,16 @@ export function MyDataPage() {
               and employment records).
             </p>
             {isPrivileged ? (
-              <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-                <Trash2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 p-3 text-xs text-danger-700">
+                <Trash2 className="mt-0.5 size-4 shrink-0" />
                 <p>
                   As an admin/HR user, confirming will erase the target data directly. Your account
                   will be deactivated and your personal data scheduled for deletion.
                 </p>
               </div>
             ) : (
-              <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700">
-                <HelpCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="flex items-start gap-2 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-700">
+                <HelpCircle className="mt-0.5 size-4 shrink-0" />
                 <p>
                   Continue to submit an erasure request. Our team will verify your identity and
                   process it before any data is deleted.

@@ -175,8 +175,8 @@ const NotFoundPage = lazy(() =>
 
 function PageFallback() {
   return (
-    <div className="flex h-screen items-center justify-center bg-ink-50">
-      <span className="h-8 w-8 animate-spin rounded-full border-2 border-ink-200 border-t-accent-500" />
+    <div className="flex h-dvh items-center justify-center bg-ink-50">
+      <span className="size-8 animate-spin rounded-full border-2 border-border border-t-accent-500" />
     </div>
   );
 }

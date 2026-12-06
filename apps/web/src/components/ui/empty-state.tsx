@@ -27,8 +27,8 @@ function EmptyState({
       )}
       {...props}
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-ink-100">
-        <Icon className="h-6 w-6 text-ink-400" />
+      <div className="flex size-14 items-center justify-center rounded-full bg-ink-100">
+        <Icon className="size-6 text-ink-400" />
       </div>
       <div className="space-y-1">
         <p className="font-medium text-ink-800">{title}</p>

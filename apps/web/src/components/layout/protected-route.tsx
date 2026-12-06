@@ -14,9 +14,9 @@ export function ProtectedRoute({ roles }: ProtectedRouteProps) {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-ink-50">
+      <div className="flex h-dvh items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
-          <span className="h-8 w-8 animate-spin rounded-full border-2 border-ink-200 border-t-accent-500" />
+          <span className="size-8 animate-spin rounded-full border-2 border-border border-t-accent-500" />
           <p className="text-sm text-ink-500">Loading workspace…</p>
         </div>
       </div>

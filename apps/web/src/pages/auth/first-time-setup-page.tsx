@@ -24,7 +24,7 @@ export function FirstTimeSetupPage() {
   const [pw, setPw] = useState('');
 
   return (
-    <div className="bg-dots flex min-h-screen items-center justify-center bg-ink-50 p-6">
+    <div className="flex min-h-dvh items-center justify-center bg-background bg-dots p-6">
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -32,14 +32,16 @@ export function FirstTimeSetupPage() {
         className="w-full max-w-md"
       >
         <div className="mb-6 flex items-center justify-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-500">
-            <ShieldCheck className="h-5 w-5 text-white" />
+          <div className="flex size-9 items-center justify-center rounded-lg bg-accent-500">
+            <ShieldCheck className="size-5 text-white" />
           </div>
-          <span className="font-display text-lg tracking-tight text-ink-900">Account Setup</span>
+          <span className="font-display text-lg tracking-tight text-foreground">Account Setup</span>
         </div>
 
-        <div className="rounded-2xl border border-ink-200 bg-white p-8 shadow-lg">
-          <h1 className="font-display text-2xl tracking-tight text-ink-900">Set your password</h1>
+        <div className="rounded-2xl border border-border bg-surface p-8 shadow-lg">
+          <h1 className="font-display text-2xl tracking-tight text-foreground">
+            Set your password
+          </h1>
           <p className="mt-2 text-sm text-ink-500">
             Your administrator has created your account. Choose a secure password to activate it.
           </p>
@@ -74,11 +76,11 @@ export function FirstTimeSetupPage() {
                     placeholder="••••••••"
                     onInput={(e: React.ChangeEvent<HTMLInputElement>) => setPw(e.target.value)}
                     className={[
-                      'mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm text-ink-900 transition-colors placeholder:text-ink-400',
-                      'focus:ring-2 focus:outline-none',
+                      'mt-1.5 h-11 w-full rounded-lg border bg-surface px-3 text-sm text-foreground transition-colors placeholder:text-ink-400',
+                      'focus-visible:ring-2 focus-visible:outline-hidden',
                       touched.password && errors.password
-                        ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-                        : 'border-ink-300 focus:border-accent-500 focus:ring-accent-500/20',
+                        ? 'border-danger-300 focus-visible:border-danger-500 focus-visible:ring-danger-500/20'
+                        : 'border-ink-300 focus-visible:border-accent-500 focus-visible:ring-accent-500/20',
                     ].join(' ')}
                   />
                   {/* Live policy checklist */}
@@ -93,11 +95,11 @@ export function FirstTimeSetupPage() {
                           }`}
                         >
                           <span
-                            className={`flex h-4 w-4 items-center justify-center rounded-full transition-colors ${
+                            className={`flex size-4 items-center justify-center rounded-full transition-colors ${
                               ok ? 'bg-accent-100' : 'bg-ink-100'
                             }`}
                           >
-                            {ok && <Check className="h-2.5 w-2.5" />}
+                            {ok && <Check className="size-2.5" />}
                           </span>
                           {rule.label}
                         </li>
@@ -120,15 +122,15 @@ export function FirstTimeSetupPage() {
                     autoComplete="new-password"
                     placeholder="••••••••"
                     className={[
-                      'mt-1.5 h-11 w-full rounded-lg border bg-white px-3 text-sm text-ink-900 transition-colors placeholder:text-ink-400',
-                      'focus:ring-2 focus:outline-none',
+                      'mt-1.5 h-11 w-full rounded-lg border bg-surface px-3 text-sm text-foreground transition-colors placeholder:text-ink-400',
+                      'focus-visible:ring-2 focus-visible:outline-hidden',
                       touched.confirmPassword && errors.confirmPassword
-                        ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-                        : 'border-ink-300 focus:border-accent-500 focus:ring-accent-500/20',
+                        ? 'border-danger-300 focus-visible:border-danger-500 focus-visible:ring-danger-500/20'
+                        : 'border-ink-300 focus-visible:border-accent-500 focus-visible:ring-accent-500/20',
                     ].join(' ')}
                   />
                   {touched.confirmPassword && errors.confirmPassword && (
-                    <p className="mt-1.5 text-xs text-red-600">{errors.confirmPassword}</p>
+                    <p className="mt-1.5 text-xs text-danger-600">{errors.confirmPassword}</p>
                   )}
                 </div>
 
@@ -139,13 +141,13 @@ export function FirstTimeSetupPage() {
                 >
                   {isSubmitting ? (
                     <>
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                      <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
                       Activating…
                     </>
                   ) : (
                     <>
                       Activate account
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                      <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                     </>
                   )}
                 </button>

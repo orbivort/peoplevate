@@ -112,12 +112,12 @@ export function DataSubjectRightsPage() {
       />
 
       {feedback && (
-        <div className="mb-4 rounded-lg border border-ink-200 bg-white p-3 text-sm text-ink-700">
+        <div className="mb-4 rounded-lg border border-border bg-surface p-3 text-sm text-ink-700">
           {feedback}
         </div>
       )}
       {mode === 'fallback' && (
-        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+        <div className="mb-4 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-800">
           Backend unavailable — showing demo data.
         </div>
       )}
@@ -155,11 +155,11 @@ export function DataSubjectRightsPage() {
           </div>
         </div>
         {matchedUser ? (
-          <div className="mt-3 rounded-lg border border-ink-200 bg-ink-50 px-3 py-2 text-sm text-ink-700">
+          <div className="mt-3 rounded-lg border border-border bg-ink-50 px-3 py-2 text-sm text-ink-700">
             Selected: <strong>{matchedUser.email}</strong> ({matchedUser.role})
           </div>
         ) : subjectInput ? (
-          <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <div className="mt-3 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2 text-sm text-warning-800">
             No user matches “{subjectInput}”.
           </div>
         ) : null}
@@ -167,7 +167,7 @@ export function DataSubjectRightsPage() {
 
       {/* Anomaly alerts */}
       <div className="mb-2 flex items-center gap-2">
-        <h2 className="font-display text-base font-semibold text-ink-900">Anomaly alerts</h2>
+        <h2 className="font-display text-base font-semibold text-foreground">Anomaly alerts</h2>
         {openAlerts.length > 0 && <Badge variant="danger">{openAlerts.length} open</Badge>}
       </div>
       <Card>
@@ -192,14 +192,14 @@ export function DataSubjectRightsPage() {
                     className={cn(
                       'rounded-lg p-2',
                       alert.severity === 'HIGH'
-                        ? 'bg-red-100 text-red-600'
-                        : 'bg-amber-100 text-amber-700',
+                        ? 'bg-danger-100 text-danger-600'
+                        : 'bg-warning-100 text-warning-700',
                     )}
                   >
-                    <AlertOctagon className="h-4 w-4" />
+                    <AlertOctagon className="size-4" />
                   </div>
                   <div>
-                    <div className="text-sm font-medium text-ink-900">
+                    <div className="text-sm font-medium text-foreground">
                       {alert.alertType.replace(/_/g, ' ')}
                     </div>
                     <div className="text-xs text-ink-500">
@@ -222,9 +222,9 @@ export function DataSubjectRightsPage() {
                   )}
                   <Badge
                     className={cn(
-                      'text-[10px]',
+                      'text-3xs',
                       alert.status === 'OPEN'
-                        ? 'border-transparent bg-amber-100 text-amber-800'
+                        ? 'border-transparent bg-warning-100 text-warning-800'
                         : 'border-transparent bg-ink-100 text-ink-600',
                     )}
                   >
@@ -237,8 +237,8 @@ export function DataSubjectRightsPage() {
         )}
       </Card>
 
-      <div className="mt-4 flex items-start gap-2 rounded-lg border border-ink-200 bg-white p-3 text-xs text-ink-500">
-        <DatabaseZap className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" />
+      <div className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-surface p-3 text-xs text-ink-500">
+        <DatabaseZap className="mt-0.5 size-4 shrink-0 text-accent-600" />
         <p>
           Anomaly detection flags high-risk access patterns. Dismissing an alert records the
           reviewer and reason in the audit log. Erasure performs a soft-delete and schedules hard
@@ -287,8 +287,8 @@ export function DataSubjectRightsPage() {
               Initiate erasure for <strong>{matchedUser?.email}</strong>. The account is deactivated
               immediately; personal data is hard-deleted according to the retention schedule.
             </p>
-            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-              <Trash2 className="mt-0.5 h-4 w-4 shrink-0" />
+            <div className="flex items-start gap-2 rounded-lg border border-danger-200 bg-danger-50 p-3 text-xs text-danger-700">
+              <Trash2 className="mt-0.5 size-4 shrink-0" />
               <p>This cannot be undone. The audit trail of the deletion itself is preserved.</p>
             </div>
           </div>

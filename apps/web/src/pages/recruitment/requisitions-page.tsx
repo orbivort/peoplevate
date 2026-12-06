@@ -56,13 +56,13 @@ const statusConfig: Record<RequisitionStatus, { dot: string; badge: string; labe
     label: 'Draft',
   },
   'Pending Approval': {
-    dot: 'bg-amber-500',
-    badge: 'border-transparent bg-amber-100 text-amber-800',
+    dot: 'bg-warning-500',
+    badge: 'border-transparent bg-warning-100 text-warning-800',
     label: 'Pending Approval',
   },
   Approved: {
-    dot: 'bg-blue-500',
-    badge: 'border-transparent bg-blue-100 text-blue-700',
+    dot: 'bg-info-500',
+    badge: 'border-transparent bg-info-100 text-info-700',
     label: 'Approved',
   },
   Published: {
@@ -270,7 +270,7 @@ export function RequisitionsPage() {
         actions={
           canCreateReq && (
             <Button onClick={openCreate}>
-              <Plus className="h-4 w-4" />
+              <Plus className="size-4" />
               New requisition
             </Button>
           )
@@ -304,7 +304,7 @@ export function RequisitionsPage() {
       </div>
 
       {/* Filter bar */}
-      <div className="mt-6 mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-ink-200 bg-white px-4 py-3 shadow-sm">
+      <div className="mt-6 mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm">
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="h-9 w-[180px] text-sm">
             <SelectValue placeholder="All statuses" />
@@ -342,10 +342,10 @@ export function RequisitionsPage() {
               onClick={clearFilters}
               className="h-8 gap-1.5 text-xs text-ink-500 hover:text-ink-700"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="size-3.5" />
               Clear filters
             </Button>
-            <Badge className="border-transparent bg-accent-100 text-[11px] text-accent-800">
+            <Badge className="border-transparent bg-accent-100 text-2xs text-accent-800">
               {filtered.length} result{filtered.length !== 1 ? 's' : ''}
             </Badge>
           </>
@@ -395,7 +395,7 @@ export function RequisitionsPage() {
                         >
                           <Link
                             to={`/app/recruitment/candidates?req=${req.id}`}
-                            className="font-medium text-ink-900 transition-colors hover:text-accent-700"
+                            className="font-medium text-foreground transition-colors hover:text-accent-700"
                           >
                             {req.title}
                           </Link>
@@ -407,13 +407,13 @@ export function RequisitionsPage() {
                         {req.headcount}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-3xs">
                           {req.employmentType}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         <Badge className={cn('gap-1.5', cfg.badge)}>
-                          <span className={cn('h-1.5 w-1.5 rounded-full', cfg.dot)} />
+                          <span className={cn('size-1.5 rounded-full', cfg.dot)} />
                           {cfg.label}
                         </Badge>
                       </TableCell>
@@ -465,7 +465,7 @@ export function RequisitionsPage() {
           </DialogHeader>
 
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {error}
             </div>
           )}
@@ -577,7 +577,7 @@ export function RequisitionsPage() {
               Cancel
             </Button>
             <Button onClick={handleSubmit}>
-              <Send className="h-4 w-4" />
+              <Send className="size-4" />
               Submit for approval
             </Button>
           </DialogFooter>
@@ -585,8 +585,8 @@ export function RequisitionsPage() {
       </Dialog>
 
       {/* Pipeline hint */}
-      <div className="mt-4 flex items-start gap-2 rounded-lg border border-ink-200 bg-white p-3 text-xs text-ink-500">
-        <FileText className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" />
+      <div className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-surface p-3 text-xs text-ink-500">
+        <FileText className="mt-0.5 size-4 shrink-0 text-ink-400" />
         <p>
           Requisitions follow a 5-stage pipeline: Draft → Pending Approval → Approved → Published →
           Closed. Approved requisitions become internal job postings visible to all employees.
@@ -620,16 +620,16 @@ function PipelineCard({
         <CardContent className="flex items-center gap-3 p-4">
           <div
             className={cn(
-              'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
+              'flex size-10 shrink-0 items-center justify-center rounded-lg',
               tone === 'accent' && 'bg-accent-100 text-accent-700',
-              tone === 'warning' && 'bg-amber-100 text-amber-600',
+              tone === 'warning' && 'bg-warning-100 text-warning-600',
               tone === 'neutral' && 'bg-ink-100 text-ink-600',
             )}
           >
-            <Icon className="h-5 w-5" />
+            <Icon className="size-5" />
           </div>
           <div>
-            <div className="font-display text-2xl font-semibold tracking-tight text-ink-900">
+            <div className="font-display text-2xl font-semibold tracking-tight text-foreground">
               {value}
             </div>
             <div className="text-xs text-ink-500">{label}</div>

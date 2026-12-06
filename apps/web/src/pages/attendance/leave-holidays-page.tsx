@@ -106,7 +106,7 @@ export function LeaveHolidaysPage() {
         actions={
           !canManage ? (
             <Badge variant="secondary" className="gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-accent-600" />
+              <ShieldCheck className="size-3.5 text-accent-600" />
               View only
             </Badge>
           ) : undefined
@@ -116,11 +116,11 @@ export function LeaveHolidaysPage() {
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="policies">
-            <ShieldCheck className="h-3.5 w-3.5" />
+            <ShieldCheck className="size-3.5" />
             Leave Policies
           </TabsTrigger>
           <TabsTrigger value="holidays">
-            <Landmark className="h-3.5 w-3.5" />
+            <Landmark className="size-3.5" />
             Holiday Calendar
           </TabsTrigger>
         </TabsList>
@@ -214,9 +214,9 @@ function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
         onClick={() => setYear((y) => y - 1)}
         aria-label="Previous year"
       >
-        <ChevronLeft className="h-4 w-4" />
+        <ChevronLeft className="size-4" />
       </Button>
-      <span className="min-w-[72px] text-center font-display text-lg font-semibold text-ink-900">
+      <span className="min-w-[72px] text-center font-display text-lg font-semibold text-foreground">
         {year}
       </span>
       <Button
@@ -225,7 +225,7 @@ function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
         onClick={() => setYear((y) => y + 1)}
         aria-label="Next year"
       >
-        <ChevronRight className="h-4 w-4" />
+        <ChevronRight className="size-4" />
       </Button>
     </div>
   );
@@ -235,7 +235,7 @@ function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
       <Card className="p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2 text-sm text-ink-500">
-            <CalendarRange className="h-4 w-4 text-ink-400" />
+            <CalendarRange className="size-4 text-ink-400" />
             Entitlement policies by employee segment. Matching employees are entitled automatically
             based on their employment attributes.
           </div>
@@ -249,13 +249,13 @@ function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center gap-2 rounded-lg border border-accent-200 bg-accent-50 px-3 py-2 text-sm text-accent-800"
         >
-          <Check className="h-4 w-4" />
+          <Check className="size-4" />
           {toast}
         </motion.div>
       )}
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-700">
           {error}
         </div>
       )}
@@ -279,7 +279,7 @@ function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
                   setDialogOpen(true);
                 }}
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="size-4" />
                 Create Policy Group
               </Button>
             )}
@@ -288,7 +288,7 @@ function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
         <CardContent className="pt-4">
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-12 text-ink-400">
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="size-4 animate-spin" />
               Loading policies&hellip;
             </div>
           ) : leaveTypes.length === 0 ? (
@@ -329,15 +329,15 @@ function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="group border-b border-ink-200 hover:bg-ink-50/60"
+                        className="group border-b border-border hover:bg-ink-50/60"
                       >
                         <TableCell>
                           <div className="flex items-center gap-3">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-100 text-accent-700">
-                              <ShieldCheck className="h-4 w-4" />
+                            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent-100 text-accent-700">
+                              <ShieldCheck className="size-4" />
                             </div>
                             <div className="min-w-0">
-                              <div className="font-medium text-ink-900">{group.name}</div>
+                              <div className="font-medium text-foreground">{group.name}</div>
                               <div className="flex flex-wrap items-center gap-1 text-xs text-ink-400">
                                 {group.employment_type && (
                                   <span className="rounded bg-ink-100 px-1.5 py-0.5">
@@ -371,7 +371,7 @@ function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
                           return (
                             <TableCell key={lt.id} className="text-center">
                               {ent ? (
-                                <span className="inline-flex h-7 min-w-[40px] items-center justify-center rounded-md bg-ink-50 px-2 text-sm font-medium text-ink-900">
+                                <span className="inline-flex h-7 min-w-[40px] items-center justify-center rounded-md bg-ink-50 px-2 text-sm font-medium text-foreground">
                                   {ent.annual_days}
                                 </span>
                               ) : (
@@ -392,18 +392,18 @@ function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
                                   setDialogOpen(true);
                                 }}
                               >
-                                <Edit3 className="h-3 w-3" />
+                                <Edit3 className="size-3" />
                                 Edit
                               </Button>
                               <Button
                                 type="button"
                                 size="sm"
                                 variant="ghost"
-                                className="h-7 w-7 p-0 text-ink-400 hover:text-red-600"
+                                className="size-7 p-0 text-ink-400 hover:text-danger-600"
                                 onClick={() => handleDeleteGroup(group)}
                                 aria-label={`Delete ${group.name}`}
                               >
-                                <Trash2 className="h-3.5 w-3.5" />
+                                <Trash2 className="size-3.5" />
                               </Button>
                             </div>
                           </TableCell>
@@ -420,7 +420,7 @@ function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
 
       <Card className="p-4">
         <div className="flex items-start gap-2 text-xs text-ink-500">
-          <RefreshCcw className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" />
+          <RefreshCcw className="mt-0.5 size-4 shrink-0 text-ink-400" />
           <p>
             <span className="font-medium text-ink-700">Policy groups</span> define entitlement by
             employment attributes (type, grade) and leave type. This ensures all employees receive
@@ -459,7 +459,7 @@ function LeavePoliciesTab({ canManage }: { canManage: boolean }) {
               Cancel
             </Button>
             <Button variant="danger" onClick={confirmDeleteGroup} disabled={deleting}>
-              {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {deleting && <Loader2 className="size-4 animate-spin" />}
               Delete
             </Button>
           </DialogFooter>
@@ -577,7 +577,7 @@ function PolicyGroupDialog({
 
         <div className="space-y-4">
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-700">
               {error}
             </div>
           )}
@@ -608,7 +608,7 @@ function PolicyGroupDialog({
             />
           </div>
 
-          <div className="rounded-lg border border-ink-200 p-3">
+          <div className="rounded-lg border border-border p-3">
             <div className="mb-2 text-xs font-semibold tracking-wide text-ink-500 uppercase">
               Eligibility Criteria
             </div>
@@ -657,7 +657,7 @@ function PolicyGroupDialog({
                       setGradeInput('');
                     }}
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="size-4" />
                     Add
                   </Button>
                 </div>
@@ -671,11 +671,11 @@ function PolicyGroupDialog({
                         {g}
                         <button
                           type="button"
-                          className="text-ink-400 transition-colors hover:text-red-600"
+                          className="text-ink-400 transition-colors hover:text-danger-600"
                           onClick={() => setGrades((prev) => prev.filter((x) => x !== g))}
                           aria-label={`Remove grade ${g}`}
                         >
-                          <X className="h-3 w-3" />
+                          <X className="size-3" />
                         </button>
                       </span>
                     ))}
@@ -688,7 +688,7 @@ function PolicyGroupDialog({
                     type="checkbox"
                     checked={proration}
                     onChange={(e) => setProration(e.target.checked)}
-                    className="h-4 w-4 rounded border-ink-300 text-accent-600"
+                    className="size-4 rounded border-ink-300 text-accent-600"
                   />
                   Prorate for mid-year joiners
                 </label>
@@ -696,7 +696,7 @@ function PolicyGroupDialog({
             </div>
           </div>
 
-          <div className="rounded-lg border border-ink-200 p-3">
+          <div className="rounded-lg border border-border p-3">
             <div className="mb-2 text-xs font-semibold tracking-wide text-ink-500 uppercase">
               Entitlements (days per year)
             </div>
@@ -725,7 +725,7 @@ function PolicyGroupDialog({
             Cancel
           </Button>
           <Button variant="default" onClick={handleSave} disabled={saving}>
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+            {saving ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
             {editingGroup ? 'Save changes' : 'Create & save'}
           </Button>
         </DialogFooter>
@@ -908,29 +908,29 @@ function HolidayCalendarTab({ canManage }: { canManage: boolean }) {
       <Card className="p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2 text-sm text-ink-500">
-            <Landmark className="h-4 w-4 text-ink-400" />
+            <Landmark className="size-4 text-ink-400" />
             Mark statutory &amp; company holidays — employees show “Holiday” instead of “Absent”.
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 rounded-lg border border-ink-200 p-1">
+            <div className="flex items-center gap-1 rounded-lg border border-border p-1">
               <Button
                 variant="ghost"
                 size="icon-sm"
                 onClick={prevMonth}
                 aria-label="Previous month"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="size-4" />
               </Button>
               <span className="min-w-[130px] text-center text-sm font-medium text-ink-800">
                 {MONTHS[month]} {year}
               </span>
               <Button variant="ghost" size="icon-sm" onClick={nextMonth} aria-label="Next month">
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="size-4" />
               </Button>
             </div>
             {canManage && (
               <Button variant="default" onClick={() => openAdd()}>
-                <Plus className="h-4 w-4" />
+                <Plus className="size-4" />
                 Add holiday
               </Button>
             )}
@@ -944,13 +944,13 @@ function HolidayCalendarTab({ canManage }: { canManage: boolean }) {
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center gap-2 rounded-lg border border-accent-200 bg-accent-50 px-3 py-2 text-sm text-accent-800"
         >
-          <Check className="h-4 w-4" />
+          <Check className="size-4" />
           {toast}
         </motion.div>
       )}
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-700">
           {error}
         </div>
       )}
@@ -968,7 +968,7 @@ function HolidayCalendarTab({ canManage }: { canManage: boolean }) {
           <CardContent className="pt-4">
             {loading ? (
               <div className="flex items-center justify-center gap-2 py-12 text-ink-400">
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="size-4 animate-spin" />
                 Loading calendar…
               </div>
             ) : (
@@ -977,7 +977,7 @@ function HolidayCalendarTab({ canManage }: { canManage: boolean }) {
                   {WEEKDAYS.map((d) => (
                     <div
                       key={d}
-                      className="py-1 text-[11px] font-medium tracking-wider text-ink-400 uppercase"
+                      className="py-1 text-2xs font-medium tracking-wider text-ink-400 uppercase"
                     >
                       {d}
                     </div>
@@ -995,15 +995,15 @@ function HolidayCalendarTab({ canManage }: { canManage: boolean }) {
                         onClick={() => canManage && (holiday ? openEdit(holiday) : openAdd(key))}
                         className={cn(
                           'flex h-16 flex-col items-center justify-center gap-1 rounded-lg border text-sm transition-all',
-                          'focus-visible:ring-2 focus-visible:ring-accent-500/40 focus-visible:outline-none',
+                          'focus-visible:ring-2 focus-visible:ring-accent-500/40 focus-visible:outline-hidden',
                           holiday
                             ? 'border-accent-200 bg-accent-50 text-accent-900 shadow-sm hover:border-accent-300'
-                            : 'border-ink-100 bg-white text-ink-700 hover:border-accent-300 hover:bg-ink-50',
+                            : 'border-ink-100 bg-surface text-ink-700 hover:border-accent-300 hover:bg-ink-50',
                         )}
                       >
                         <span className={cn('font-medium', holiday && 'font-semibold')}>{day}</span>
                         {holiday && (
-                          <span className="max-w-[80%] truncate text-[10px] leading-tight font-medium text-accent-700">
+                          <span className="max-w-[80%] truncate text-3xs leading-tight font-medium text-accent-700">
                             {holiday.name}
                           </span>
                         )}
@@ -1037,7 +1037,7 @@ function HolidayCalendarTab({ canManage }: { canManage: boolean }) {
                   if (!items || items.length === 0) return null;
                   return (
                     <div key={m}>
-                      <div className="sticky top-0 mb-1.5 bg-white py-1 text-[11px] font-semibold tracking-wider text-ink-400 uppercase">
+                      <div className="sticky top-0 mb-1.5 bg-surface py-1 text-2xs font-semibold tracking-wider text-ink-400 uppercase">
                         {monthName}
                       </div>
                       <ul className="space-y-2">
@@ -1048,32 +1048,32 @@ function HolidayCalendarTab({ canManage }: { canManage: boolean }) {
                               key={h.id}
                               initial={{ opacity: 0, x: -6 }}
                               animate={{ opacity: 1, x: 0 }}
-                              className="group flex items-start gap-3 rounded-lg border border-ink-100 p-2.5 hover:border-ink-200"
+                              className="group flex items-start gap-3 rounded-lg border border-ink-100 p-2.5 hover:border-border"
                             >
-                              <div className="flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-lg bg-ink-900 text-ink-50">
+                              <div className="flex size-9 shrink-0 flex-col items-center justify-center rounded-lg bg-ink-900 text-ink-50">
                                 <span className="text-sm leading-none font-bold">
                                   {new Date(h.date).getDate()}
                                 </span>
-                                <span className="text-[9px] leading-none text-ink-400 uppercase">
+                                <span className="text-4xs leading-none text-ink-400 uppercase">
                                   {(MONTHS[new Date(h.date).getMonth()] ?? '').slice(0, 3)}
                                 </span>
                               </div>
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="truncate text-sm font-medium text-ink-900">
+                                  <span className="truncate text-sm font-medium text-foreground">
                                     {h.name}
                                   </span>
                                   {h.recurring && (
-                                    <Badge variant="outline" className="text-[10px]">
+                                    <Badge variant="outline" className="text-3xs">
                                       annual
                                     </Badge>
                                   )}
                                 </div>
                                 <div className="mt-0.5 flex items-center gap-2">
-                                  <Badge variant={badge.variant} className="text-[10px]">
+                                  <Badge variant={badge.variant} className="text-3xs">
                                     {badge.text}
                                   </Badge>
-                                  <span className="text-[11px] text-ink-400">
+                                  <span className="text-2xs text-ink-400">
                                     {formatDate(h.date)}
                                   </span>
                                 </div>
@@ -1082,15 +1082,15 @@ function HolidayCalendarTab({ canManage }: { canManage: boolean }) {
                                 <Button
                                   variant="ghost"
                                   size="icon-sm"
-                                  className="text-red-500 opacity-0 transition-opacity group-hover:opacity-100 hover:text-red-600"
+                                  className="text-danger-500 opacity-0 transition-opacity group-hover:opacity-100 hover:text-danger-600"
                                   onClick={() => handleDelete(h)}
                                   disabled={deletingId === h.id}
                                   aria-label={`Delete ${h.name}`}
                                 >
                                   {deletingId === h.id ? (
-                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    <Loader2 className="size-3.5 animate-spin" />
                                   ) : (
-                                    <Trash2 className="h-3.5 w-3.5" />
+                                    <Trash2 className="size-3.5" />
                                   )}
                                 </Button>
                               )}
@@ -1118,7 +1118,7 @@ function HolidayCalendarTab({ canManage }: { canManage: boolean }) {
             </DialogHeader>
 
             {error && (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
                 {error}
               </div>
             )}
@@ -1165,7 +1165,7 @@ function HolidayCalendarTab({ canManage }: { canManage: boolean }) {
                   type="checkbox"
                   checked={form.recurring}
                   onChange={(e) => setForm((f) => ({ ...f, recurring: e.target.checked }))}
-                  className="h-4 w-4 rounded border-ink-300 text-accent-600 focus:ring-accent-500"
+                  className="size-4 rounded border-ink-300 text-accent-600 focus-visible:ring-accent-500"
                 />
                 Recur every year (auto-applies to future years)
               </label>
@@ -1177,9 +1177,9 @@ function HolidayCalendarTab({ canManage }: { canManage: boolean }) {
               </Button>
               <Button variant="default" onClick={handleSave} disabled={saving}>
                 {saving ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" />
                 ) : (
-                  <Check className="h-4 w-4" />
+                  <Check className="size-4" />
                 )}
                 {saving ? 'Saving…' : 'Save holiday'}
               </Button>

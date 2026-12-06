@@ -408,19 +408,19 @@ describe('ProfilePage', () => {
       renderProfile({ employee: { ...mockEmployee, status: 'Active' } });
       const badge = screen.getByText('Active');
       expect(badge).toBeInTheDocument();
-      expect(badge.className).toContain('bg-green-100');
+      expect(badge.className).toContain('bg-success-100');
     });
 
     it('renders On Leave badge in yellow', () => {
       renderProfile({ employee: { ...mockEmployee, status: 'On Leave' } });
       const badge = screen.getByText('On Leave');
-      expect(badge.className).toContain('bg-yellow-100');
+      expect(badge.className).toContain('bg-warning-100');
     });
 
     it('renders other status badge in gray', () => {
       renderProfile({ employee: { ...mockEmployee, status: 'Terminated' } });
       const badge = screen.getByText('Terminated');
-      expect(badge.className).toContain('bg-gray-100');
+      expect(badge.className).toContain('bg-ink-100');
     });
   });
 

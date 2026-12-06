@@ -95,7 +95,7 @@ function Pagination({
     <div
       data-slot="pagination"
       className={cn(
-        'flex flex-col gap-3 border-t border-ink-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between',
+        'flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between',
         className,
       )}
     >

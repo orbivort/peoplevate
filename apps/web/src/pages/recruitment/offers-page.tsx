@@ -40,9 +40,9 @@ import type { Candidate, JobRequisition, OfferLetter, OfferStatus } from '@/type
 
 const statusStyles: Record<OfferStatus, string> = {
   Draft: 'bg-ink-100 text-ink-700',
-  Sent: 'bg-blue-100 text-blue-700',
+  Sent: 'bg-info-100 text-info-700',
   Accepted: 'bg-accent-100 text-accent-800',
-  Declined: 'bg-red-100 text-red-700',
+  Declined: 'bg-danger-100 text-danger-700',
 };
 
 interface OfferForm {
@@ -235,7 +235,7 @@ export function OffersPage() {
         actions={
           canViewOffers && (
             <Button onClick={openCreate}>
-              <Plus className="h-4 w-4" />
+              <Plus className="size-4" />
               Create offer
             </Button>
           )
@@ -243,7 +243,7 @@ export function OffersPage() {
       />
 
       {/* Filter bar */}
-      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-ink-200 bg-white px-4 py-3 shadow-sm">
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-sm">
         <Select value={reqFilter} onValueChange={setReqFilter}>
           <SelectTrigger className="h-9 w-[280px] text-sm">
             <SelectValue placeholder="All requisitions" />
@@ -287,10 +287,10 @@ export function OffersPage() {
               onClick={clearFilters}
               className="h-8 gap-1.5 text-xs text-ink-500 hover:text-ink-700"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="size-3.5" />
               Clear filters
             </Button>
-            <Badge className="border-transparent bg-accent-100 text-[11px] text-accent-800">
+            <Badge className="border-transparent bg-accent-100 text-2xs text-accent-800">
               {filtered.length} result{filtered.length !== 1 ? 's' : ''}
             </Badge>
           </>
@@ -307,7 +307,7 @@ export function OffersPage() {
               'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
               statusFilter === s
                 ? 'bg-ink-900 text-ink-50'
-                : 'bg-white text-ink-600 hover:bg-ink-100',
+                : 'bg-surface text-ink-600 hover:bg-ink-100',
             )}
           >
             {s === 'all' ? 'All' : s}
@@ -331,7 +331,7 @@ export function OffersPage() {
             action={
               canViewOffers ? (
                 <Button onClick={openCreate}>
-                  <Plus className="h-4 w-4" />
+                  <Plus className="size-4" />
                   Create offer
                 </Button>
               ) : undefined
@@ -363,7 +363,7 @@ export function OffersPage() {
                     transition={{ delay: i * 0.03, duration: 0.2 }}
                     className="group"
                   >
-                    <TableCell className="font-medium text-ink-900">
+                    <TableCell className="font-medium text-foreground">
                       {offer.candidateName}
                     </TableCell>
                     <TableCell className="text-sm text-ink-600">{offer.position}</TableCell>
@@ -381,7 +381,7 @@ export function OffersPage() {
                     </TableCell>
                     <TableCell>
                       <Badge
-                        className={cn('border-transparent text-[10px]', statusStyles[offer.status])}
+                        className={cn('border-transparent text-3xs', statusStyles[offer.status])}
                       >
                         {offer.status}
                       </Badge>
@@ -396,7 +396,7 @@ export function OffersPage() {
                             onClick={() => updateStatus(offer.id, 'Sent')}
                             title="Send offer"
                           >
-                            <Send className="h-3.5 w-3.5" />
+                            <Send className="size-3.5" />
                             Send
                           </Button>
                         )}
@@ -410,16 +410,16 @@ export function OffersPage() {
                               onClick={() => updateStatus(offer.id, 'Accepted')}
                               title="Mark accepted"
                             >
-                              <Check className="h-3.5 w-3.5" />
+                              <Check className="size-3.5" />
                             </Button>
                             <Button
                               size="icon-sm"
                               variant="ghost"
-                              className="text-red-400 hover:text-red-600"
+                              className="text-danger-400 hover:text-danger-600"
                               onClick={() => updateStatus(offer.id, 'Declined')}
                               title="Mark declined"
                             >
-                              <XCircle className="h-3.5 w-3.5" />
+                              <XCircle className="size-3.5" />
                             </Button>
                           </>
                         )}
@@ -428,11 +428,11 @@ export function OffersPage() {
                           <Button
                             size="icon-sm"
                             variant="ghost"
-                            className="text-ink-400 hover:text-red-600"
+                            className="text-ink-400 hover:text-danger-600"
                             onClick={() => removeOffer(offer.id)}
                             title="Delete"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="size-3.5" />
                           </Button>
                         )}
                       </div>
@@ -455,7 +455,7 @@ export function OffersPage() {
             </DialogDescription>
           </DialogHeader>
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {error}
             </div>
           )}
@@ -517,11 +517,11 @@ export function OffersPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
-              <X className="h-4 w-4" />
+              <X className="size-4" />
               Cancel
             </Button>
             <Button onClick={handleCreate}>
-              <FileText className="h-4 w-4" />
+              <FileText className="size-4" />
               Create draft
             </Button>
           </DialogFooter>

@@ -18,7 +18,7 @@ export function PageHeader({ title, description, actions, className }: PageHeade
       )}
     >
       <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {title}
         </h1>
         {description && <p className="mt-1.5 text-sm text-ink-500">{description}</p>}

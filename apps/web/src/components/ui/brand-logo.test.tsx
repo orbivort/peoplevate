@@ -18,7 +18,7 @@ describe('BrandLogo', () => {
   });
 
   it('accepts a custom className for sizing', () => {
-    const { container } = render(<BrandLogo className="h-9 w-9" />);
-    expect(container.querySelector('.h-9.w-9')).toBeInTheDocument();
+    const { container } = render(<BrandLogo className="size-9" />);
+    expect(container.querySelector('.size-9')).toBeInTheDocument();
   });
 });

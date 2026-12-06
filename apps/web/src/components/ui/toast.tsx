@@ -34,7 +34,7 @@ export function useToast(durationMs = 4000) {
       role="status"
       className={cn(
         'fixed top-20 right-6 z-50 rounded-lg px-4 py-3 text-sm shadow-lg',
-        toast.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white',
+        toast.type === 'success' ? 'bg-success-600 text-white' : 'bg-danger-600 text-white',
       )}
     >
       {toast.message}

@@ -205,7 +205,7 @@ export function PositionsPage() {
         description="Define job titles and associate them with departments."
         actions={
           <Button onClick={openCreate}>
-            <Plus className="h-4 w-4" />
+            <Plus className="size-4" />
             Add position
           </Button>
         }
@@ -247,7 +247,7 @@ export function PositionsPage() {
             description="Adjust your filters or create a new position to get started."
             action={
               <Button onClick={openCreate}>
-                <Plus className="h-4 w-4" />
+                <Plus className="size-4" />
                 Add position
               </Button>
             }
@@ -270,15 +270,15 @@ export function PositionsPage() {
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.02, duration: 0.2 }}
-                  className="group border-b border-ink-200 transition-colors hover:bg-ink-50/60"
+                  className="group border-b border-border transition-colors hover:bg-ink-50/60"
                 >
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink-100 text-ink-600">
-                        <ClipboardList className="h-4 w-4" />
+                      <div className="flex size-8 items-center justify-center rounded-lg bg-ink-100 text-ink-600">
+                        <ClipboardList className="size-4" />
                       </div>
                       <div>
-                        <div className="font-medium text-ink-900">{pos.name}</div>
+                        <div className="font-medium text-foreground">{pos.name}</div>
                         {pos.description && (
                           <div className="max-w-md truncate text-xs text-ink-500">
                             {pos.description}
@@ -299,26 +299,26 @@ export function PositionsPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <span className="inline-flex items-center gap-1 text-sm text-ink-600">
-                      <Users className="h-3.5 w-3.5 text-ink-400" />
+                      <Users className="size-3.5 text-ink-400" />
                       {pos.employeeCount}
                     </span>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                       <Button variant="ghost" size="icon-sm" onClick={() => openEdit(pos)}>
-                        <Pencil className="h-3.5 w-3.5" />
+                        <Pencil className="size-3.5" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon-sm"
                         onClick={() => handleDeleteClick(pos)}
                         disabled={deletingId === pos.id}
-                        className="text-red-500 hover:text-red-600"
+                        className="text-danger-500 hover:text-danger-600"
                       >
                         {deletingId === pos.id ? (
-                          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-red-500 border-t-transparent" />
+                          <span className="size-3.5 animate-spin rounded-full border-2 border-danger-500 border-t-transparent" />
                         ) : (
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="size-3.5" />
                         )}
                       </Button>
                     </div>
@@ -330,8 +330,8 @@ export function PositionsPage() {
         )}
       </Card>
 
-      <div className="mt-4 flex items-start gap-2 rounded-lg border border-ink-200 bg-white p-3 text-xs text-ink-500">
-        <ClipboardList className="mt-0.5 h-4 w-4 shrink-0 text-ink-400" />
+      <div className="mt-4 flex items-start gap-2 rounded-lg border border-border bg-surface p-3 text-xs text-ink-500">
+        <ClipboardList className="mt-0.5 size-4 shrink-0 text-ink-400" />
         <p>
           Positions are linked to departments via a foreign key, so renaming a position
           automatically updates all referencing employee records. Deletion is blocked when employees
@@ -352,7 +352,7 @@ export function PositionsPage() {
           </DialogHeader>
 
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {error}
             </div>
           )}
@@ -435,7 +435,7 @@ export function PositionsPage() {
           </DialogHeader>
 
           {deleteError && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700">
               {deleteError}
             </div>
           )}

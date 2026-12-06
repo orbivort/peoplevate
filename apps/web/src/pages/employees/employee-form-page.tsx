@@ -298,9 +298,9 @@ export function EmployeeFormPage() {
     <div>
       <Link
         to={isEdit ? `/app/employees/${id}` : '/app/employees'}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 transition-colors hover:text-ink-900"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink-600 transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="size-4" />
         {isEdit ? 'Back to profile' : 'Back to employees'}
       </Link>
 
@@ -317,7 +317,7 @@ export function EmployeeFormPage() {
               <Link to={isEdit ? `/app/employees/${id}` : '/app/employees'}>Cancel</Link>
             </Button>
             <Button type="submit" form="employee-form" disabled={submitting}>
-              <Save className="h-4 w-4" />
+              <Save className="size-4" />
               {submitting
                 ? isEdit
                   ? 'Saving…'
@@ -334,7 +334,7 @@ export function EmployeeFormPage() {
         {submitError && (
           <div
             role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+            className="rounded-lg border border-danger-200 bg-danger-50 p-3 text-sm text-danger-700"
           >
             {submitError}
           </div>
@@ -344,7 +344,7 @@ export function EmployeeFormPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <User className="h-4 w-4 text-ink-400" />
+              <User className="size-4 text-ink-400" />
               Personal information
             </CardTitle>
           </CardHeader>
@@ -467,7 +467,7 @@ export function EmployeeFormPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Briefcase className="h-4 w-4 text-ink-400" />
+              <Briefcase className="size-4 text-ink-400" />
               Employment details
             </CardTitle>
           </CardHeader>
@@ -589,9 +589,9 @@ export function EmployeeFormPage() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="flex items-start gap-2.5 rounded-lg border border-ink-200 bg-white p-4 text-xs text-ink-500"
+          className="flex items-start gap-2.5 rounded-lg border border-border bg-surface p-4 text-xs text-ink-500"
         >
-          <Shield className="mt-0.5 h-4 w-4 shrink-0 text-accent-600" />
+          <Shield className="mt-0.5 size-4 shrink-0 text-accent-600" />
           <p>
             All changes to this employee record are captured in the immutable audit log with actor,
             action, old/new values, and timestamp. Sensitive fields (national ID, salary) are
@@ -625,14 +625,14 @@ function Field({
     <div className={className}>
       <Label className="flex items-center gap-1.5">
         {label}
-        {required && <span className="text-red-500">*</span>}
-        {sensitive && <Shield className="h-3 w-3 text-amber-500" />}
+        {required && <span className="text-danger-500">*</span>}
+        {sensitive && <Shield className="size-3 text-warning-500" />}
       </Label>
       <div className="mt-1.5">{children}</div>
       {error ? (
-        <p className="mt-1 text-xs text-red-600">{error}</p>
+        <p className="mt-1 text-xs text-danger-600">{error}</p>
       ) : hint ? (
-        <p className="mt-1 text-[11px] text-ink-400">{hint}</p>
+        <p className="mt-1 text-2xs text-ink-400">{hint}</p>
       ) : null}
     </div>
   );
