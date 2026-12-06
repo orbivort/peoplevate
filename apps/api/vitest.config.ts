@@ -14,8 +14,10 @@ export default defineConfig({
     // Backend tests exercise Node.js APIs (Express routes, services, utils),
     // so the plain `node` environment is the correct choice.
     environment: 'node',
-    // Load test-only env before any module (e.g. src/config/env.ts) is imported.
-    envFile: './.env.test',
+    // Load the single repository-root env file before any module (e.g.
+    // src/config/env.ts) is imported. `src/test/setup.ts` then routes the suite
+    // to TEST_DATABASE_URL via the shared test-database helper.
+    envFile: '../../.env',
     setupFiles: ['./src/test/setup.ts'],
     // Co-locate test files next to the source they exercise. Tests import
     // vitest APIs explicitly rather than relying on global injection.

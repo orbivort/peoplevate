@@ -1,8 +1,6 @@
 node_modules/
 dist/
 generated/
-.env
-.env.local
 uploads/
 *.log
 prisma/migrations/dev.db

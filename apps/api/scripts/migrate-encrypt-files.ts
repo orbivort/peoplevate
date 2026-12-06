@@ -5,7 +5,7 @@
  *
  * Usage: npx tsx scripts/migrate-encrypt-files.ts
  */
-import 'dotenv/config';
+import '../src/config/load-env.js';
 import { promises as fs } from 'fs';
 import { prisma } from '../src/config/prisma.js';
 import { encryptWithKeyVersion } from '../src/utils/crypto.js';

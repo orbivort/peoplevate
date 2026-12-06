@@ -4,7 +4,7 @@
  *
  * Usage: npx tsx scripts/re-encrypt-data.ts
  */
-import 'dotenv/config';
+import '../src/config/load-env.js';
 import { promises as fs } from 'fs';
 import { prisma } from '../src/config/prisma.js';
 import { encrypt, decrypt, encryptWithKeyVersion, KeyStatus } from '../src/crypto-reexport.js';

@@ -25,7 +25,8 @@ vi.mock('express-rate-limit', () => ({
 }));
 
 // Import the module under test. `env` (config) is loaded by the test setup via
-// `.env.test`. The three rate-limit middleware are constructed at import time.
+// the repository-root `.env`. The three rate-limit middleware are constructed at
+// import time.
 import { apiRateLimiter, loginRateLimiter, passwordChangeRateLimiter } from './rate-limiter.js';
 
 type RateLimitOptions = {

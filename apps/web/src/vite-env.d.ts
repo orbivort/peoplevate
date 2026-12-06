@@ -8,6 +8,24 @@ interface ImportMetaEnv {
    * (src/data/mock-data.ts) instead of calling the real backend API.
    */
   readonly VITE_USE_MOCK: 'true' | 'false';
+
+  /** Optional API base URL; empty means same-origin (the dev proxy forwards /api). */
+  readonly VITE_API_BASE?: string;
+
+  /** Dev-server proxy target for `/api` (read by vite.config.ts only). */
+  readonly VITE_API_PROXY_TARGET?: string;
+
+  /** Vite dev-server port (read by vite.config.ts only). */
+  readonly VITE_DEV_PORT?: string;
+
+  /** Sub-path the SPA is served under, e.g. `/peoplevate/` (default `/`). */
+  readonly VITE_BASE_PATH?: string;
+
+  /** When 'true', production builds emit source maps. */
+  readonly VITE_SOURCEMAP?: 'true' | 'false';
+
+  /** When 'true', the dev server polls for changes (Docker bind mounts). */
+  readonly VITE_USE_POLLING?: 'true' | 'false';
 }
 
 interface ImportMeta {

@@ -18,16 +18,12 @@ coverage/
 .nyc_output/
 *.ts.tmp
 
-# ---- Environment (keep .env.example tracked) --------------------------------
-# Local / personal env files. Never ignore the .example templates.
+# ---- Environment (only the committed template is tracked) -------------------
+# A single root .env feeds the API, web app, tests and Compose. Personal
+# overrides of any kind stay untracked; .env.example is the one committed file.
 .env
 .env.*
 !.env.example
-!*.env.example
-!.env.production.example
-!*.env.production.example
-!.env.docker.example
-!*.env.docker.example
 
 # ---- Runtime / user data ----------------------------------------------------
 uploads/

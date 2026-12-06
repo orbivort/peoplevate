@@ -25,13 +25,17 @@ pnpm install
 
 ## 2. Configure Environment Variables
 
-### Backend
-
-Copy the example file and populate every required value:
+Peoplevate uses **one environment file for the whole monorepo**. The API, the web build, the test
+suites, the E2E harness and Docker Compose all read the same file, so there is nothing to keep in
+sync between packages.
 
 ```bash
-cp apps/api/.env.example apps/api/.env
+cp .env.example .env
 ```
+
+`apps/api/src/config/load-env.ts` loads the file for the API and its tooling, Vite reads it via
+`envDir`, and `docker compose` consumes it through `envFile` (with container-specific overrides for
+hostnames and paths). Variables already present in the process environment always take precedence.
 
 Required variables (validated by zod at startup — the server exits on invalid values):
 
@@ -40,6 +44,17 @@ Required variables (validated by zod at startup — the server exits on invalid 
 | `DATABASE_URL`         | PostgreSQL connection string                                              |
 | `JWT_SECRET`           | **At least 32 characters.** Used to sign access/refresh tokens.           |
 | `FIELD_ENCRYPTION_KEY` | **At least 32 characters.** AES key that encrypts PII and salary at rest. |
+
+Test-only variables (development and CI):
+
+| Variable                   | Description                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------------- |
+| `TEST_DATABASE_URL`        | Database for the unit/integration suites (default `peoplevate_test`). Never the dev database. |
+| `E2E_DB_URL`               | Disposable `peoplevate_e2e` database dropped and reseeded by `pnpm test:e2e`.                 |
+| `E2E_BASE_URL`             | Frontend origin Playwright drives (default `http://localhost:5173`).                          |
+| `E2E_API_URL`              | Backend origin the harness boots (default `http://localhost:4000`).                           |
+| `E2E_SKIP_DB_RESET`        | `true` reuses the existing E2E database instead of resetting it.                              |
+| `INTEGRATION_DATABASE_URL` | Optional CI override for the integration database; wins over `TEST_DATABASE_URL`.             |
 
 Important production variables (see `apps/api/src/config/env.ts` for all options):
 
@@ -56,14 +71,16 @@ Important production variables (see `apps/api/src/config/env.ts` for all options
 
 ### Frontend
 
-```bash
-cp apps/web/.env.example apps/web/.env.local
-```
+The web app reads the same root `.env`; no separate `.env.local` is needed.
 
-| Variable        | Default | Description                                                      |
-| --------------- | ------- | ---------------------------------------------------------------- |
-| `VITE_USE_MOCK` | `true`  | Set to `false` to use the real API instead of bundled mock data. |
-| `VITE_API_BASE` | —       | Optional override for the API base URL.                          |
+| Variable                                  | Default                 | Description                                                      |
+| ----------------------------------------- | ----------------------- | ---------------------------------------------------------------- |
+| `VITE_USE_MOCK`                           | `false` in the template | Set to `false` to use the real API instead of bundled mock data. |
+| `VITE_API_BASE`                           | —                       | Optional override for the API base URL.                          |
+| `VITE_API_PROXY_TARGET` / `VITE_DEV_PORT` | `:4000` / `5173`        | Dev-server proxy target and port.                                |
+| `VITE_BASE_PATH`                          | `/`                     | Sub-path for GitHub Pages-style deployments.                     |
+| `VITE_SOURCEMAP`                          | `false`                 | Emit source maps for production builds.                          |
+| `VITE_USE_POLLING`                        | `false`                 | Use polling file watching (Docker bind mounts on Windows/macOS). |
 
 ### Secrets & Security
 
@@ -233,7 +250,7 @@ backend, frontend, and database into isolated, reproducible containers.
 ### 1. Configure environment
 
 ```bash
-cp .env.docker.example .env
+cp .env.example .env
 # edit .env — set POSTGRES_PASSWORD, JWT_SECRET, FIELD_ENCRYPTION_KEY (>= 32 chars)
 ```
 

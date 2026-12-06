@@ -44,9 +44,10 @@ Prerequisites: Node.js `^24`, pnpm `^11`, PostgreSQL.
 ```bash
 pnpm install
 
-# Backend: copy .env.example -> .env (and .env.test) and fill in
-#   DATABASE_URL, JWT_SECRET (>= 32), FIELD_ENCRYPTION_KEY (>= 32)
-# Frontend: copy .env.example -> .env.local
+# One root env for the API, web app, tests and Compose.
+cp .env.example .env
+#   required: DATABASE_URL, JWT_SECRET (>= 32), FIELD_ENCRYPTION_KEY (>= 32)
+#   tests use TEST_DATABASE_URL (default peoplevate_test)
 
 pnpm db:generate
 pnpm db:migrate

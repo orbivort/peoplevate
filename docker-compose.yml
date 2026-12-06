@@ -12,8 +12,9 @@
 #   docker compose down            # keep volumes
 #   docker compose down -v         # destroy volumes (data loss!)
 #
-# Environment variables are read from .env in the monorepo root. Copy
-# .env.docker.example -> .env and replace all secrets before first start.
+# Environment variables are read from the single `.env` in the monorepo root
+# (shared with local development, tests and the web build). Copy
+# .env.example -> .env and replace all secrets before first start.
 
 name: peoplevate
 
@@ -54,6 +55,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # Load every value from the root `.env`. The `environment` block below
+    # overrides the ones that must differ inside the container (hostnames,
+    # paths, NODE_ENV) — Compose gives `environment` precedence over `env_file`.
+    env_file:
+      - .env
     environment:
       NODE_ENV: production
       PORT: 4000
@@ -95,9 +101,10 @@ services:
       # GDPR / retention.
       TERMINATED_RECORD_RETENTION_YEARS: ${TERMINATED_RECORD_RETENTION_YEARS:-7}
 
-      # Pass through all remaining optional settings from .env unchanged.
-      # (Argon2, rate limits, cron expressions, probation, anomaly thresholds,
-      #  etc. are auto-forwarded here; add any you customise.)
+      # All remaining optional settings (Argon2, rate limits, cron expressions,
+      # probation, anomaly thresholds, ...) arrive unchanged from `.env` via
+      # `env_file` above; add an explicit override here only when the container
+      # value must differ from the host value.
     volumes:
       # Persistent uploaded documents (contracts, IDs, passports, ...).
       - uploads:/workspace/apps/api/uploads

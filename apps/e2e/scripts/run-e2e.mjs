@@ -5,7 +5,7 @@
  * seeded E2E database, then runs the Playwright suite against them.
  *
  * Responsibilities:
- *   1. Resolve E2E env (apps/e2e/.env or process env, with local defaults).
+ *   1. Resolve E2E env (repository-root `.env` or process env, with defaults).
  *   2. Drop + recreate the E2E database for a clean slate.
  *   3. Apply Prisma migrations, then run the backend seed (demo accounts).
  *   4. Start the backend (DATABASE_URL = E2E DB) and the frontend (no mock).
@@ -19,8 +19,7 @@
  * Usage (from repo root):
  *   pnpm test:e2e
  */
-import { spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config as loadDotEnv } from 'dotenv';
@@ -32,14 +31,43 @@ const repoRoot = resolve(e2eRoot, '../..');
 const backendRoot = resolve(repoRoot, 'apps/api');
 const frontendRoot = resolve(repoRoot, 'apps/web');
 
-// Load apps/e2e/.env if present (dotenv never overrides real env vars).
-loadDotEnv({ path: resolve(e2eRoot, '.env') });
+// Load the single repository-root `.env` (dotenv never overrides real env vars).
+loadDotEnv({ path: resolve(repoRoot, '.env') });
 
-const FRONTEND_URL = process.env.E2E_BASE_URL;
-const BACKEND_URL = process.env.E2E_API_URL;
-const FRONTEND_PORT = new URL(FRONTEND_URL).port;
-const BACKEND_PORT = new URL(BACKEND_URL).port;
-const DB_URL = process.env.E2E_DB_URL;
+const DEFAULT_FRONTEND_URL = 'http://localhost:5173';
+const DEFAULT_BACKEND_URL = 'http://localhost:4000';
+const DEFAULT_DB_URL =
+  'postgresql://peoplevate:peoplevate@localhost:5432/peoplevate_e2e?schema=public';
+
+/** Reads an E2E URL, validating it and naming the variable in any error. */
+function readUrlEnv(name, fallback) {
+  const raw = process.env[name] || fallback;
+  try {
+    return { raw, url: new URL(raw) };
+  } catch {
+    throw new Error(
+      `${name} must be a valid absolute URL (got "${raw}"). Set it in the ` +
+        'repository-root .env or the process environment.',
+    );
+  }
+}
+
+const frontend = readUrlEnv('E2E_BASE_URL', DEFAULT_FRONTEND_URL);
+const backend = readUrlEnv('E2E_API_URL', DEFAULT_BACKEND_URL);
+const FRONTEND_URL = frontend.raw;
+const BACKEND_URL = backend.raw;
+const FRONTEND_PORT = frontend.url.port;
+const BACKEND_PORT = backend.url.port;
+
+const DB_URL = process.env.E2E_DB_URL || DEFAULT_DB_URL;
+try {
+  new URL(DB_URL);
+} catch {
+  throw new Error(
+    `E2E_DB_URL must be a valid PostgreSQL connection string (got "${DB_URL}"). Set it in ` +
+      'the repository-root .env or the process environment.',
+  );
+}
 
 /** Wait for an HTTP endpoint to respond with 2xx, with a timeout. */
 async function waitForHttp(url, timeoutMs = 60_000) {
@@ -164,6 +192,19 @@ function startFrontend() {
   });
 }
 
+/** Stops a spawned dev server and, on Windows, its whole process tree. */
+function stopChild(child) {
+  if (!child?.pid) return;
+  if (process.platform === 'win32') {
+    // `shell: true` means the child is cmd.exe. Killing only that shell leaves
+    // the pnpm -> node server chain alive with inherited stdio pipes, so the
+    // orchestrator (and any piping parent) would never see EOF.
+    spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+    return;
+  }
+  child.kill('SIGTERM');
+}
+
 async function main() {
   console.log('\n=== Peoplevate E2E ===\n');
 
@@ -188,15 +229,11 @@ async function main() {
     frontendHealthy = true;
 
     console.log('\nBackend and frontend are up. Running Playwright...\n');
-    await run(
-      'pnpm',
-      ['--filter', '@peoplevate/e2e', 'test'],
-      { cwd: repoRoot },
-    );
+    await run('pnpm', ['--filter', '@peoplevate/e2e', 'test'], { cwd: repoRoot });
   } finally {
     console.log('\nTearing down E2E servers...');
-    backend.kill();
-    frontend.kill();
+    stopChild(backend);
+    stopChild(frontend);
     if (!backendHealthy) console.warn('Backend never became healthy.');
     if (!frontendHealthy) console.warn('Frontend never became healthy.');
   }

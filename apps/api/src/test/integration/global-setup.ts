@@ -1,13 +1,19 @@
 /**
  * Global setup for the backend integration test suite.
  *
- * Runs against a single local PostgreSQL database named `peoplevate_test`
- * (as declared in `apps/api/.env.test`), applying the Prisma migrations
- * before the suite starts. No Docker containers are used.
+ * Runs against a single local PostgreSQL test database (default
+ * `peoplevate_test`, configured via `TEST_DATABASE_URL` in the repository-root
+ * `.env`), applying the Prisma migrations before the suite starts. No Docker
+ * containers are used.
  *
  * The connection string is resolved in this order:
- *   1. `INTEGRATION_DATABASE_URL` — explicit override, if set.
- *   2. `DATABASE_URL` from `apps/api/.env.test` (the default local DB).
+ *   1. `INTEGRATION_DATABASE_URL` — explicit override for CI/custom setups.
+ *   2. `TEST_DATABASE_URL` — the local test database from the root `.env`.
+ *   3. `DATABASE_URL` — last-resort fallback.
+ *
+ * A database literally named `peoplevate` (the development database) is
+ * rejected: the suite migrates and truncates data, so pointing it at dev would
+ * be destructive.
  *
  * The resolved URL is written to a JSON file that the per-worker setup
  * (`setup.ts`) reads so `src/config/env.ts` can resolve `DATABASE_URL` before
@@ -19,12 +25,13 @@
  * the connecting role has CREATEDB). The returned teardown is a no-op — the
  * local database is shared and intentionally left in place.
  */
+import '../../config/load-env.js';
+
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { writeFileSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { config as loadDotEnv } from 'dotenv';
 import pg from 'pg';
 
 const execFileAsync = promisify(execFile);
@@ -32,11 +39,8 @@ const execFileAsync = promisify(execFile);
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const backendRoot = resolve(__dirname, '../../../');
 
-// Load the backend `.env.test` so its defaults (DATABASE_URL, secrets) are
-// available to the global setup process without hard-coding them twice. dotenv
-// does not override already-set env vars, so an explicit
-// INTEGRATION_DATABASE_URL still wins.
-loadDotEnv({ path: resolve(backendRoot, '.env.test') });
+/** The development database; running the suite against it is destructive. */
+const DEV_DATABASE_NAME = 'peoplevate';
 
 /** Where the resolved connection string is published for the test workers. */
 export const CONNECTION_FILE = resolve(__dirname, '.integration-connection.json');
@@ -54,22 +58,42 @@ function removeConnectionFile(): void {
   if (existsSync(CONNECTION_FILE)) rmSync(CONNECTION_FILE, { force: true });
 }
 
+/** Extracts the database name from a PostgreSQL connection string. */
+export function databaseNameFromUrl(connectionString: string): string | null {
+  try {
+    return new URL(connectionString).pathname.replace(/^\//, '').split('?')[0] || null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Resolves the local test database connection string.
  *
  * Precedence:
  *   1. `INTEGRATION_DATABASE_URL` (explicit override for CI/custom setups).
- *   2. `DATABASE_URL` loaded from `apps/api/.env.test`.
+ *   2. `TEST_DATABASE_URL` from the repository-root `.env`.
+ *   3. `DATABASE_URL` (already-set fallback).
  */
 export function resolveLocalDatabaseUrl(): string {
-  const override = process.env.INTEGRATION_DATABASE_URL;
-  const url = override || process.env.DATABASE_URL;
+  const url =
+    process.env.INTEGRATION_DATABASE_URL ||
+    process.env.TEST_DATABASE_URL ||
+    process.env.DATABASE_URL;
   if (!url) {
     throw new Error(
-      'Could not resolve an integration test database URL. Set INTEGRATION_DATABASE_URL ' +
-        'or DATABASE_URL in apps/api/.env.test.',
+      'Could not resolve an integration test database URL. Set TEST_DATABASE_URL (or ' +
+        'INTEGRATION_DATABASE_URL) in the repository-root .env.',
     );
   }
+
+  if (databaseNameFromUrl(url) === DEV_DATABASE_NAME) {
+    throw new Error(
+      `Refusing to run integration tests against the development database "${DEV_DATABASE_NAME}". ` +
+        'Set TEST_DATABASE_URL to a dedicated test database (e.g. peoplevate_test).',
+    );
+  }
+
   return url;
 }
 

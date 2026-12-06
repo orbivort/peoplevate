@@ -1,13 +1,20 @@
 /**
  * Backend test setup.
  *
- * Primary test environment is provided by `apps/api/.env.test`, which
- * Vitest loads via the `envFile` option in `vitest.config.ts`. The fallbacks
- * below are defensive only: they ensure `src/config/env.ts` never exits the
- * worker even if the env file is missing, and they keep argon2/password tests
- * fast. Any value a test relies on should still be asserted explicitly.
+ * The single repository-root `.env` is loaded by Vitest via `envFile` in
+ * `vitest.config.ts`, so it can carry production-oriented values. The
+ * assignments below deliberately override the test-sensitive ones (hashing cost,
+ * password policy, test database) so the suite stays fast and hermetic no
+ * matter what a developer has in `.env`. Secrets keep `??=` fallbacks.
  */
-process.env.NODE_ENV ??= 'test';
+import { useTestDatabase } from '../config/load-env.js';
+
+process.env.NODE_ENV = 'test';
+
+// The env file also defines the development DATABASE_URL; point this suite at
+// TEST_DATABASE_URL instead. An explicit INTEGRATION_DATABASE_URL still wins.
+useTestDatabase();
+
 process.env.DATABASE_URL ??=
   'postgresql://peoplevate:peoplevate@localhost:5432/peoplevate_test?schema=public';
 process.env.JWT_SECRET ??= 'test-secret-that-is-at-least-32-characters-long!';
@@ -15,7 +22,7 @@ process.env.FIELD_ENCRYPTION_KEY ??=
   '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
 // Keep argon2 memory/time costs low so password tests run fast in CI.
-process.env.ARGON2_MEMORY_COST ??= '2048';
-process.env.ARGON2_TIME_COST ??= '1';
-process.env.ARGON2_PARALLELISM ??= '1';
-process.env.PASSWORD_MIN_LENGTH ??= '8';
+process.env.ARGON2_MEMORY_COST = '2048';
+process.env.ARGON2_TIME_COST = '1';
+process.env.ARGON2_PARALLELISM = '1';
+process.env.PASSWORD_MIN_LENGTH = '8';

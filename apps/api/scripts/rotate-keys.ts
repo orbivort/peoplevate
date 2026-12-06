@@ -5,7 +5,7 @@
  * Usage: npx tsx scripts/rotate-keys.ts <purpose>
  *   purpose: data-encryption | token-signing
  */
-import 'dotenv/config';
+import '../src/config/load-env.js';
 import { prisma } from '../src/config/prisma.js';
 import { KeyPurpose, KeyStatus } from '#prisma';
 

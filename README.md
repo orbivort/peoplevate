@@ -168,8 +168,8 @@ into a single self-hosted stack. See [`docs/deployment.md`](./docs/deployment.md
 operating guide (configure, verify, back up, upgrade, harden).
 
 ```bash
-# 1. Configure environment (secrets are REQUIRED — >= 32 chars)
-cp .env.docker.example .env
+# 1. Configure environment (one file for the API, web app, tests and Compose)
+cp .env.example .env
 #    edit .env: set POSTGRES_PASSWORD, JWT_SECRET, FIELD_ENCRYPTION_KEY
 
 # 2. Build and start all three services
@@ -195,11 +195,11 @@ at `/health`.
 # 1. Install dependencies
 pnpm install
 
-# 2. Configure environment
-# Backend: copy .env.example -> .env (and .env.test)
+# 2. Configure environment (single root file shared by every app)
+cp .env.example .env
 #   Required: DATABASE_URL, JWT_SECRET (>= 32 chars), FIELD_ENCRYPTION_KEY (>= 32 chars)
-# Frontend: copy .env.example -> .env.local
-#   VITE_USE_MOCK=false enables the real API
+#   Test suites read TEST_DATABASE_URL (default: peoplevate_test)
+#   VITE_USE_MOCK=false in .env points the web app at the real API
 
 # 3. Generate the Prisma client and create the schema
 pnpm db:generate
@@ -215,7 +215,7 @@ pnpm dev
 Open the frontend at <http://localhost:5173>. The backend API lives at
 <http://localhost:4000/api> with a health check at `/health`.
 
-> **Note:** `pnpm dev:frontend` / `pnpm dev:backend` run each app individually. The frontend dev
+> **Note:** `pnpm dev:web` / `pnpm dev:api` run each app individually. The frontend dev
 > server proxies `/api` to `:4000`.
 
 ## Common Scripts
@@ -240,16 +240,35 @@ All scripts run from the repository root via pnpm.
 
 ## Environment Variables
 
+Every app reads the same repository-root `.env` (created from `.env.example`). The API loads it
+through `apps/api/src/config/load-env.ts`, the web app through Vite's `envDir`, and the E2E harness
+and `docker compose` read it directly. Real process environment variables always win over the file,
+so CI and one-off overrides do not require editing it.
+
 Required backend vars (validated by zod at startup, which fails fast on invalid values):
 
-- `DATABASE_URL` — PostgreSQL connection string
+- `DATABASE_URL` — PostgreSQL connection string for development/production
 - `JWT_SECRET` — at least 32 characters
 - `FIELD_ENCRYPTION_KEY` — at least 32 characters (AES-256 for PII/salary)
+
+Test and E2E databases:
+
+- `TEST_DATABASE_URL` — database used by the unit/integration suites (default
+  `peoplevate_test`). When `NODE_ENV=test` the API maps it onto `DATABASE_URL`; integration tests
+  refuse to run against a database named `peoplevate`.
+- `E2E_BASE_URL` / `E2E_API_URL` / `E2E_DB_URL` — Playwright targets and its disposable
+  `peoplevate_e2e` database.
 
 Frontend:
 
 - `VITE_USE_MOCK` — set to `false` to use the real API instead of `data/mock-data.ts`
 - `VITE_API_BASE` — optional API base URL override
+- `VITE_API_PROXY_TARGET` / `VITE_DEV_PORT` — dev-server proxy target and port
+- `VITE_USE_POLLING` — set `true` when running in a container with bind mounts (Windows/macOS) so
+  file watching uses polling
+
+Mailpit (the local mail catcher started by the Docker dev workflow) exposes its UI at
+`http://localhost:${MAILPIT_UI_PORT:-8025}`; `EMAIL_MODE=mock` keeps test runs off SMTP entirely.
 
 ## Architecture
 
