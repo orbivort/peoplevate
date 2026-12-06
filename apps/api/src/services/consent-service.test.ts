@@ -82,8 +82,8 @@ describe('consent-service', () => {
         ...actor,
       });
 
-      expect(mocked.create.mock.calls[0][0].data.data_subject_user_id).toBeNull();
-      expect(mocked.create.mock.calls[0][0].data.ip_address_truncated).toBeNull();
+      expect(mocked.create.mock.calls[0]![0].data.data_subject_user_id).toBeNull();
+      expect(mocked.create.mock.calls[0]![0].data.ip_address_truncated).toBeNull();
     });
 
     it('rejects non-explicit consent for special-category data (GDPR Art. 9)', async () => {

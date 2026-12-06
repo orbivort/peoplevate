@@ -1,13 +1,14 @@
-import * as React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+import type { OffboardingRecord } from '@/types';
 
 const mocks = vi.hoisted(() => {
   const employees = [
     { id: 'e1', firstName: 'Alice', lastName: 'Admin', status: 'Active', departmentId: 'd1' },
   ];
-  const records = [
+  const records: OffboardingRecord[] = [
     {
       id: 'o1',
       employeeId: 'e1',
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => {
       lastWorkingDay: '2026-06-01',
       deactivationDate: '2026-06-02',
       reason: 'Moving on',
+      clearanceItems: [],
     },
   ];
   const clearanceByRecord: Record<string, unknown[]> = {
@@ -134,7 +136,7 @@ describe('OffboardingPage detail interactions', () => {
 
     // Mark the pending item complete.
     const markBtns = screen.getAllByText('Mark complete');
-    await user.click(markBtns[0]);
+    await user.click(markBtns[0]!);
     await waitFor(() => expect(mocks.updateClearanceItemMock).toHaveBeenCalled());
 
     // Conduct an exit interview.
@@ -144,7 +146,7 @@ describe('OffboardingPage detail interactions', () => {
     // Decline the interview (questions start empty, so this bypasses the answer requirement).
     await user.click(screen.getByLabelText('Employee declined interview'));
     const submitBtns = screen.getAllByText('Save interview');
-    await user.click(submitBtns[0]);
+    await user.click(submitBtns[0]!);
     await waitFor(() => expect(mocks.conductExitInterviewMock).toHaveBeenCalled());
   });
 
@@ -152,9 +154,11 @@ describe('OffboardingPage detail interactions', () => {
     const user = userEvent.setup();
     mocks.listMock.mockResolvedValueOnce([
       {
-        ...mocks.records[0],
+        ...mocks.records[0]!,
         status: 'Closed',
         settlement: {
+          generatedAt: '2026-06-03T00:00:00.000Z',
+          lastWorkingDay: '2026-06-01',
           totalAmount: 500,
           outstandingFlagged: false,
           leaveEncashmentDays: 0,
@@ -176,7 +180,7 @@ describe('OffboardingPage detail interactions', () => {
   it('generates a settlement', async () => {
     const user = userEvent.setup();
     mocks.listMock.mockResolvedValueOnce([
-      { ...mocks.records[0], status: 'Settlement', settlement: null },
+      { ...mocks.records[0]!, status: 'Settlement', settlement: null },
     ]);
     renderPage();
     await waitFor(() => expect(screen.getByText('Alice Admin')).toBeInTheDocument());
@@ -199,7 +203,7 @@ describe('OffboardingPage detail interactions', () => {
   it('blocks settlement save when encashment values are negative', async () => {
     const user = userEvent.setup();
     mocks.listMock.mockResolvedValueOnce([
-      { ...mocks.records[0], status: 'Settlement', settlement: null },
+      { ...mocks.records[0]!, status: 'Settlement', settlement: null },
     ]);
     renderPage();
     await waitFor(() => expect(screen.getByText('Alice Admin')).toBeInTheDocument());

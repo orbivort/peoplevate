@@ -138,7 +138,7 @@ describe('DepartmentsPage', () => {
     // Edit Human Resources (d1), then set its parent to Engineering (d2), which is
     // a descendant of Human Resources -> circular reference.
     const editButtons = screen.getAllByTitle('Edit');
-    await user.click(editButtons[0]);
+    await user.click(editButtons[0]!);
     expect(await screen.findByText('Edit department')).toBeInTheDocument();
     const parentSelect = screen.getByDisplayValue('None (root department)');
     await user.selectOptions(parentSelect, 'd2');
@@ -152,7 +152,7 @@ describe('DepartmentsPage', () => {
     render(<DepartmentsPage />);
     const deleteButtons = screen.getAllByTitle('Delete');
     // Engineering has positionCount=2, employeeCount=5 -> blocked
-    await user.click(deleteButtons[1]);
+    await user.click(deleteButtons[1]!);
     expect(await screen.findByText(/cannot delete/i)).toBeInTheDocument();
     expect(screen.getByText('Engineering')).toBeInTheDocument();
   });
@@ -162,7 +162,7 @@ describe('DepartmentsPage', () => {
     render(<DepartmentsPage />);
     const deleteButtons = screen.getAllByTitle('Delete');
     // Human Resources has zero positions/employees
-    await user.click(deleteButtons[0]);
+    await user.click(deleteButtons[0]!);
     expect(await screen.findByText(/this action cannot be undone/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^delete$/i }));
     await waitFor(() => expect(deleteDepartmentMock).toHaveBeenCalledWith('d1'));

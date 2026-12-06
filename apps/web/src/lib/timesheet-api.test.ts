@@ -474,12 +474,12 @@ describe('timesheetEntryRepo.applyWeekChanges', () => {
     ]);
 
     const order = [
-      apiMock.post.mock.invocationCallOrder[0],
-      apiMock.patch.mock.invocationCallOrder[0],
-      apiMock.del.mock.invocationCallOrder[0],
+      apiMock.post.mock.invocationCallOrder[0]!,
+      apiMock.patch.mock.invocationCallOrder[0]!,
+      apiMock.del.mock.invocationCallOrder[0]!,
     ];
-    expect(order[0]).toBeLessThan(order[1]);
-    expect(order[1]).toBeLessThan(order[2]);
+    expect(order[0]!).toBeLessThan(order[1]!);
+    expect(order[1]!).toBeLessThan(order[2]!);
   });
 
   it('reports no-op plans (empty cells without entries) as a bad request', async () => {

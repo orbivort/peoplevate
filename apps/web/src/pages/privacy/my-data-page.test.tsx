@@ -3,6 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 
+import type { Role } from '@/types';
+
 vi.mock('framer-motion', () => ({
   motion: new Proxy(
     {},
@@ -15,7 +17,7 @@ vi.mock('framer-motion', () => ({
           children?: React.ReactNode;
           [key: string]: unknown;
         }) => {
-          const Tag = tag as keyof JSX.IntrinsicElements;
+          const Tag = tag as keyof React.JSX.IntrinsicElements;
           return <Tag {...props}>{children}</Tag>;
         };
         Comp.displayName = `motion.${(tag as string).toString()}`;
@@ -25,15 +27,25 @@ vi.mock('framer-motion', () => ({
   ),
 }));
 
-const mockUser = {
+type AuthUser = {
+  id: string;
+  employeeId: string;
+  email?: string | undefined;
+  name: string;
+  role: Role;
+};
+
+const mockUser: AuthUser = {
   id: 'u-1',
   employeeId: 'e-1',
   email: 'alice@example.com',
   name: 'Alice Smith',
-  role: 'Admin' as const,
+  role: 'Admin',
 };
 
-const useAuth = vi.fn(() => ({ user: mockUser, employee: null }));
+const useAuth = vi.fn<
+  (...args: unknown[]) => { user: AuthUser | null; employee: { email: string } | null }
+>(() => ({ user: mockUser, employee: null }));
 vi.mock('@/contexts/auth-context', () => ({
   useAuth: (...args: unknown[]) => useAuth(...args),
 }));
@@ -57,29 +69,35 @@ vi.mock('@/data/data-layer', () => ({
 type MockComponentProps = { children?: React.ReactNode; [key: string]: unknown };
 
 vi.mock('@/components/ui/select', () => {
-  const Ctx = React.createContext<unknown>(null);
-  const Select = ({ value, onValueChange, children }: MockComponentProps) =>
-    React.createElement(Ctx.Provider, { value: { value, onValueChange } }, children);
+  type SelectCtx = {
+    value?: React.ReactNode | undefined;
+    onValueChange?: ((v: string) => void) | undefined;
+  };
+  const Ctx = React.createContext<SelectCtx>({});
+  const Select = ({
+    value,
+    onValueChange,
+    children,
+  }: {
+    value?: React.ReactNode;
+    onValueChange?: (v: string) => void;
+    children?: React.ReactNode;
+  }) => React.createElement(Ctx.Provider, { value: { value, onValueChange } }, children);
   const SelectTrigger = ({ children }: MockComponentProps) =>
     React.createElement('button', { type: 'button' }, children);
-  const SelectValue = ({ placeholder }: MockComponentProps) => {
+  const SelectValue = ({ placeholder }: { placeholder?: React.ReactNode }) => {
     const ctx = React.useContext(Ctx);
-    return React.createElement(
-      React.Fragment,
-      null,
-      ctx && (ctx as { value?: unknown }).value ? (ctx as { value?: unknown }).value : placeholder,
-    );
+    return React.createElement(React.Fragment, null, ctx.value ? ctx.value : placeholder);
   };
   const SelectContent = ({ children }: MockComponentProps) =>
     React.createElement(React.Fragment, null, children);
-  const SelectItem = ({ value, children }: MockComponentProps) => {
+  const SelectItem = ({ value, children }: { value: string; children?: React.ReactNode }) => {
     const ctx = React.useContext(Ctx);
     return React.createElement(
       'button',
       {
         type: 'button',
-        onClick: () =>
-          ctx && (ctx as { onValueChange?: (v: unknown) => void }).onValueChange?.(value),
+        onClick: () => ctx.onValueChange?.(value),
       },
       children,
     );

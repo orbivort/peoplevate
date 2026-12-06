@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
+import type { Position } from '#prisma';
 
 vi.mock('../config/prisma.js', () => ({
   prisma: {
@@ -66,18 +67,52 @@ function buildApp(): express.Express {
   return app;
 }
 
+/** A fully-populated position row, so fixtures satisfy the Prisma model type. */
+function positionRow(overrides: Partial<Position> = {}): Position {
+  return {
+    id: 'pos-1',
+    department_id: 'dep-1',
+    name: 'Engineer',
+    description: null,
+    grade: 'G7',
+    created_at: new Date('2026-01-01'),
+    updated_at: new Date('2026-01-01'),
+    deleted_at: null,
+    ...overrides,
+  };
+}
+
+/** `positionRow` as serialized by Express (Date fields become ISO strings). */
+const positionRowJson = {
+  ...positionRow(),
+  created_at: positionRow().created_at.toISOString(),
+  updated_at: positionRow().updated_at.toISOString(),
+};
+
+/** Shape returned by `listPositions`, including its department and count. */
+const positionSummary = {
+  id: 'pos-1',
+  name: 'Engineer',
+  grade: 'G7',
+  description: null,
+  department: { id: 'dep-1', name: 'Engineering' },
+  employeeCount: 0,
+  created_at: new Date('2026-01-01'),
+  updated_at: new Date('2026-01-01'),
+};
+
 describe('position-routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocked.listPositions.mockResolvedValue([]);
-    mocked.createPosition.mockResolvedValue({ id: 'pos-1' });
-    mocked.updatePosition.mockResolvedValue({ id: 'pos-1' });
+    mocked.createPosition.mockResolvedValue(positionRow());
+    mocked.updatePosition.mockResolvedValue(positionRow());
     mocked.deletePosition.mockResolvedValue(undefined);
   });
 
   describe('GET /api/positions', () => {
     it('lists positions, optionally filtered by department', async () => {
-      mocked.listPositions.mockResolvedValue([{ id: 'pos-1' }]);
+      mocked.listPositions.mockResolvedValue([positionSummary]);
 
       await request(buildApp()).get('/api/positions?departmentId=dep-1');
 
@@ -92,7 +127,7 @@ describe('position-routes', () => {
         .send({ name: 'Engineer', grade: 'G7', departmentId: 'dep-1' });
 
       expect(res.status).toBe(201);
-      expect(res.body).toEqual({ id: 'pos-1' });
+      expect(res.body).toEqual(positionRowJson);
       expect(mocked.createPosition).toHaveBeenCalledWith({
         name: 'Engineer',
         grade: 'G7',

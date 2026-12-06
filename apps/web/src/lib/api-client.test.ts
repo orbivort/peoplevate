@@ -58,7 +58,7 @@ describe('api-client', () => {
     fetchMock.mockResolvedValue(await okJson({ ok: true }));
     await api.get('/api/x');
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, opts] = fetchMock.mock.calls[0];
+    const [url, opts] = fetchMock.mock.calls[0]!;
     expect(url).toBe('/api/x');
     expect(opts.method).toBe('GET');
     expect(opts.headers.get('Authorization')).toBe('Bearer acc');
@@ -67,14 +67,14 @@ describe('api-client', () => {
   it('sends cookies with every request so the refresh-token cookie flows', async () => {
     fetchMock.mockResolvedValue(await okJson({}));
     await api.get('/api/x');
-    const [, opts] = fetchMock.mock.calls[0];
+    const [, opts] = fetchMock.mock.calls[0]!;
     expect(opts.credentials).toBe('include');
   });
 
   it('omits auth header when auth:false', async () => {
     fetchMock.mockResolvedValue(await okJson({}));
     await api.get('/api/public', { auth: false });
-    const [, opts] = fetchMock.mock.calls[0];
+    const [, opts] = fetchMock.mock.calls[0]!;
     expect(opts.headers.get('Authorization')).toBeNull();
   });
 
@@ -93,8 +93,8 @@ describe('api-client', () => {
   it('supports no-body methods (DELETE)', async () => {
     fetchMock.mockResolvedValue(await okJson({}));
     await api.del('/api/z/1');
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/z/1');
-    expect(fetchMock.mock.calls[0][1].method).toBe('DELETE');
+    expect(fetchMock.mock.calls[0]![0]).toBe('/api/z/1');
+    expect(fetchMock.mock.calls[0]![1].method).toBe('DELETE');
   });
 
   it('parses JSON error responses into an Error with details', async () => {
@@ -115,13 +115,13 @@ describe('api-client', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
 
     // The refresh call is a bodyless POST that relies on the httpOnly cookie.
-    const [refreshUrl, refreshOpts] = fetchMock.mock.calls[1];
+    const [refreshUrl, refreshOpts] = fetchMock.mock.calls[1]!;
     expect(String(refreshUrl)).toContain('/api/auth/refresh');
     expect(refreshOpts.method).toBe('POST');
     expect(refreshOpts.body).toBeUndefined();
     expect(refreshOpts.credentials).toBe('include');
 
-    expect(fetchMock.mock.calls[2][1].headers.get('Authorization')).toBe('Bearer new-access');
+    expect(fetchMock.mock.calls[2]![1].headers.get('Authorization')).toBe('Bearer new-access');
     expect(result).toEqual({ ok: true });
     expect(authStorage.setSession).toHaveBeenCalledWith('new-access', { id: 'u1' });
   });

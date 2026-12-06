@@ -159,7 +159,7 @@ describe('PositionsPage', () => {
     const user = userEvent.setup();
     render(<PositionsPage />);
     const row = screen.getByText('Software Engineer').closest('tr') as HTMLElement;
-    const deleteButton = within(row).getAllByRole('button')[1];
+    const deleteButton = within(row).getAllByRole('button')[1]!;
     await user.click(deleteButton);
     expect(await screen.findByText(/cannot delete/i)).toBeInTheDocument();
     expect(screen.getByText('Software Engineer')).toBeInTheDocument();
@@ -169,7 +169,7 @@ describe('PositionsPage', () => {
     const user = userEvent.setup();
     render(<PositionsPage />);
     const row = screen.getByText('HR Lead').closest('tr') as HTMLElement;
-    const deleteButton = within(row).getAllByRole('button')[1];
+    const deleteButton = within(row).getAllByRole('button')[1]!;
     await user.click(deleteButton);
     expect(await screen.findByText(/this action cannot be undone/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^delete$/i }));
@@ -180,7 +180,7 @@ describe('PositionsPage', () => {
     const user = userEvent.setup();
     render(<PositionsPage />);
     const row = screen.getByText('HR Lead').closest('tr') as HTMLElement;
-    const editButton = within(row).getAllByRole('button')[0];
+    const editButton = within(row).getAllByRole('button')[0]!;
     await user.click(editButton);
     expect(await screen.findByText('Edit position')).toBeInTheDocument();
     await user.type(screen.getByLabelText(/title/i), ' (Updated)');

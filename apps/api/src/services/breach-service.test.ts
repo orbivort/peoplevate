@@ -72,7 +72,7 @@ describe('breach-service', () => {
         ...actor,
       });
 
-      const data = m.breachCreate.mock.calls[0][0].data;
+      const data = m.breachCreate.mock.calls[0]![0].data;
       const expectedDeadline = new Date(detectionAt.getTime() + 72 * 60 * 60 * 1000);
       expect(data.sa_notification_deadline).toEqual(expectedDeadline);
       expect(m.logAuditEvent).toHaveBeenCalledWith(

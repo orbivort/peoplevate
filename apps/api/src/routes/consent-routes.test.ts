@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
-import { UserRole, ConsentMechanism, ConsentStatus } from '#prisma';
+import { UserRole, ConsentMechanism, ConsentStatus, type ConsentRecord } from '#prisma';
 
 // Mock the service layer so route tests stay isolated from Prisma.
 vi.mock('../services/consent-service.js', () => ({
@@ -27,7 +27,7 @@ vi.mock('../middleware/auth.js', () => ({
 }));
 
 import * as consentService from '../services/consent-service.js';
-import { authenticate, getAuthUser } from '../middleware/auth.js';
+import { authenticate, getAuthUser, type AuthenticatedRequest } from '../middleware/auth.js';
 import { consentRoutes } from './consent-routes.js';
 import { errorHandler } from '../middleware/error-handler.js';
 
@@ -41,23 +41,17 @@ const mocked = {
 };
 
 /** Sets the authenticated user used by getAuthUser in the next request. */
-function setAuthUser(user: {
-  userId: string;
-  email: string;
-  role: string;
-  employeeId?: string | null;
-}) {
-  mocked.getAuthUser.mockImplementation((req: { user?: unknown }) => {
-    if (!req.user) req.user = user;
-    return req.user as never;
+function setAuthUser(user: NonNullable<AuthenticatedRequest['user']>) {
+  mocked.getAuthUser.mockImplementation((req) => {
+    const authed = req as AuthenticatedRequest;
+    authed.user ??= user;
+    return authed.user;
   });
   // authenticate also needs to set req.user so getAuthUser in routes finds it.
-  mocked.authenticate.mockImplementation(
-    (req: { user?: unknown }, _res: unknown, next: () => void) => {
-      req.user = user;
-      next();
-    },
-  );
+  mocked.authenticate.mockImplementation(async (req, _res, next) => {
+    (req as AuthenticatedRequest).user = user;
+    next();
+  });
 }
 
 function buildApp(): express.Express {
@@ -68,7 +62,7 @@ function buildApp(): express.Express {
   return app;
 }
 
-const sampleConsent = {
+const sampleConsent: ConsentRecord = {
   id: 'c-1',
   data_subject_user_id: 'u-1',
   data_subject_email: 'user@example.com',
@@ -79,8 +73,27 @@ const sampleConsent = {
   ip_address_truncated: null,
   status: ConsentStatus.GIVEN,
   withdraws_consent_id: null,
-  recorded_at: '2026-08-07T10:00:00.000Z',
+  lawful_basis_override: null,
+  recorded_at: new Date('2026-08-07T10:00:00.000Z'),
+  created_at: new Date('2026-08-07T10:00:00.000Z'),
+  updated_at: new Date('2026-08-07T10:00:00.000Z'),
 };
+
+/** `sampleConsent` as serialized by Express (Date fields become ISO strings). */
+const sampleConsentJson = {
+  ...sampleConsent,
+  recorded_at: sampleConsent.recorded_at.toISOString(),
+  created_at: sampleConsent.created_at.toISOString(),
+  updated_at: sampleConsent.updated_at.toISOString(),
+};
+
+/**
+ * Shape returned by `getConsent`, which includes the linked withdrawal record
+ * alongside the consent row.
+ */
+const sampleConsentDetail = { ...sampleConsent, withdraws_consent: null };
+
+const sampleConsentDetailJson = { ...sampleConsentJson, withdraws_consent: null };
 
 describe('consent-routes', () => {
   beforeEach(() => {
@@ -93,14 +106,14 @@ describe('consent-routes', () => {
       employeeId: 'emp-1',
     });
     mocked.listConsents.mockResolvedValue([sampleConsent]);
-    mocked.getConsent.mockResolvedValue(sampleConsent as never);
-    mocked.recordConsent.mockResolvedValue(sampleConsent as never);
+    mocked.getConsent.mockResolvedValue(sampleConsentDetail);
+    mocked.recordConsent.mockResolvedValue(sampleConsent);
     mocked.withdrawConsent.mockResolvedValue({
       ...sampleConsent,
       id: 'c-2',
       status: ConsentStatus.WITHDRAWN,
       withdraws_consent_id: 'c-1',
-    } as never);
+    });
   });
 
   describe('middleware', () => {
@@ -115,7 +128,7 @@ describe('consent-routes', () => {
       const res = await request(buildApp()).get('/api/consent?dataSubjectUserId=u-9');
 
       expect(res.status).toBe(200);
-      expect(res.body).toEqual({ consents: [sampleConsent] });
+      expect(res.body).toEqual({ consents: [sampleConsentJson] });
       expect(mocked.listConsents).toHaveBeenCalledWith('u-9', undefined);
     });
 
@@ -144,7 +157,7 @@ describe('consent-routes', () => {
       const res = await request(buildApp()).get('/api/consent?dataSubjectUserId=u-9');
 
       expect(res.status).toBe(200);
-      expect(res.body).toEqual({ consents: [sampleConsent] });
+      expect(res.body).toEqual({ consents: [sampleConsentJson] });
       expect(mocked.listConsents).toHaveBeenCalledWith('u-2');
     });
 
@@ -176,7 +189,7 @@ describe('consent-routes', () => {
       const res = await request(buildApp()).get('/api/consent/c-1');
 
       expect(res.status).toBe(200);
-      expect(res.body).toEqual({ consent: sampleConsent });
+      expect(res.body).toEqual({ consent: sampleConsentDetailJson });
       expect(mocked.getConsent).toHaveBeenCalledWith('c-1');
     });
 
@@ -191,7 +204,7 @@ describe('consent-routes', () => {
       const res = await request(buildApp()).get('/api/consent/c-1');
 
       expect(res.status).toBe(200);
-      expect(res.body).toEqual({ consent: sampleConsent });
+      expect(res.body).toEqual({ consent: sampleConsentDetailJson });
     });
 
     it('returns 403 when a non-admin/HR accesses another subject consent', async () => {
@@ -219,7 +232,7 @@ describe('consent-routes', () => {
       const res = await request(buildApp()).get('/api/consent/c-1');
 
       expect(res.status).toBe(200);
-      expect(res.body).toEqual({ consent: sampleConsent });
+      expect(res.body).toEqual({ consent: sampleConsentDetailJson });
     });
 
     it('forwards a not-found error from getConsent', async () => {
@@ -255,7 +268,7 @@ describe('consent-routes', () => {
       const res = await request(buildApp()).post('/api/consent').send(payload);
 
       expect(res.status).toBe(201);
-      expect(res.body).toEqual({ consent: sampleConsent });
+      expect(res.body).toEqual({ consent: sampleConsentJson });
       expect(mocked.recordConsent).toHaveBeenCalledWith({
         dataSubjectUserId: 'u-1',
         dataSubjectEmail: 'user@example.com',
@@ -278,7 +291,7 @@ describe('consent-routes', () => {
 
       await request(buildApp()).post('/api/consent').send(payload);
 
-      const call = mocked.recordConsent.mock.calls[0][0] as Record<string, unknown>;
+      const call = mocked.recordConsent.mock.calls[0]![0] as Record<string, unknown>;
       expect(call.dataSubjectUserId).toBe('u-5');
       expect(call.actorId).toBe('u-5');
       expect(call.actorName).toBe('e5@example.com');
@@ -342,14 +355,14 @@ describe('consent-routes', () => {
         .post('/api/consent/withdraw')
         .send({ ...payload, lawfulBasisOverride: 'legitimate-interest' });
 
-      const call = mocked.withdrawConsent.mock.calls[0][0] as Record<string, unknown>;
+      const call = mocked.withdrawConsent.mock.calls[0]![0] as Record<string, unknown>;
       expect(call.lawfulBasisOverride).toBe('legitimate-interest');
     });
 
     it('omits lawfulBasisOverride when not supplied', async () => {
       await request(buildApp()).post('/api/consent/withdraw').send(payload);
 
-      const call = mocked.withdrawConsent.mock.calls[0][0] as Record<string, unknown>;
+      const call = mocked.withdrawConsent.mock.calls[0]![0] as Record<string, unknown>;
       expect(call.lawfulBasisOverride).toBeUndefined();
     });
 
@@ -384,13 +397,13 @@ describe('consent-routes', () => {
 
     it('omits dataSubjectUserId in the call when the original has no linked user', async () => {
       mocked.getConsent.mockResolvedValue({
-        ...sampleConsent,
+        ...sampleConsentDetail,
         data_subject_user_id: null,
-      } as never);
+      });
 
       await request(buildApp()).post('/api/consent/withdraw').send(payload);
 
-      const call = mocked.withdrawConsent.mock.calls[0][0] as Record<string, unknown>;
+      const call = mocked.withdrawConsent.mock.calls[0]![0] as Record<string, unknown>;
       expect(call.dataSubjectUserId).toBeUndefined();
     });
 

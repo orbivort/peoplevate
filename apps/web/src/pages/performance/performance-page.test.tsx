@@ -2,12 +2,14 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
+import type { EvaluationCycle, PerformanceReview } from '@/types';
+
 const useAuthMock = vi.fn();
 
-const cycles = vi.hoisted(() => [
+const cycles = vi.hoisted<EvaluationCycle[]>(() => [
   {
     id: 'cy1',
-    type: 'Mid-Year Review',
+    type: 'Mid-Year',
     status: 'Open',
     currentPhase: 'Self-Evaluation',
     periodStart: '2026-01-01T00:00:00.000Z',
@@ -21,7 +23,7 @@ const cycles = vi.hoisted(() => [
   },
   {
     id: 'cy2',
-    type: 'End-Year Review',
+    type: 'End-Year',
     status: 'Draft',
     currentPhase: 'Not Started',
     periodStart: '2026-07-01T00:00:00.000Z',
@@ -35,7 +37,7 @@ const cycles = vi.hoisted(() => [
   },
 ]);
 
-const reviews = vi.hoisted(() => [
+const reviews = vi.hoisted<PerformanceReview[]>(() => [
   {
     id: 'rv1',
     employeeId: 'e1',
@@ -44,11 +46,14 @@ const reviews = vi.hoisted(() => [
     cycleName: 'Mid-Year Review',
     managerName: 'Carol Reyes',
     status: 'Self-Evaluation',
+    selfEvaluationSubmitted: false,
+    managerEvaluationSubmitted: false,
+    hrFinalized: false,
     competencies: [
       {
         competency: 'Communication',
-        selfRating: undefined as number | undefined,
-        managerRating: undefined as number | undefined,
+        selfRating: undefined,
+        managerRating: undefined,
       },
     ],
     achievements: '',
@@ -62,21 +67,37 @@ const reviews = vi.hoisted(() => [
     cycleName: 'Mid-Year Review',
     managerName: 'Alice Admin',
     status: 'HR Review',
+    selfEvaluationSubmitted: false,
+    managerEvaluationSubmitted: false,
     competencies: [{ competency: 'Communication', selfRating: 4, managerRating: 4 }],
     hrFinalized: false,
   },
 ]);
 
-const listCyclesMock = vi.fn(async () => cycles);
-const listReviewsMock = vi.fn(async () => reviews);
-const createCycleMock = vi.fn(async () => ({}));
-const openCycleMock = vi.fn(async () => ({}));
-const closeCycleMock = vi.fn(async () => ({}));
-const submitSelfMock = vi.fn(async () => ({}));
-const submitManagerMock = vi.fn(async () => ({}));
-const finalizeMock = vi.fn(async () => ({}));
-const addRebuttalMock = vi.fn(async () => ({}));
-const listProbationEligibleMock = vi.fn(async () => []);
+type ProbationEligibleEmployee = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  probationEnd: string;
+};
+
+const listCyclesMock = vi.fn<(...args: unknown[]) => Promise<EvaluationCycle[]>>(
+  async () => cycles,
+);
+const listReviewsMock = vi.fn<(...args: unknown[]) => Promise<PerformanceReview[]>>(
+  async () => reviews,
+);
+const createCycleMock = vi.fn(async (..._args: unknown[]) => ({}));
+const openCycleMock = vi.fn(async (..._args: unknown[]) => ({}));
+const closeCycleMock = vi.fn(async (..._args: unknown[]) => ({}));
+const submitSelfMock = vi.fn(async (..._args: unknown[]) => ({}));
+const submitManagerMock = vi.fn(async (..._args: unknown[]) => ({}));
+const finalizeMock = vi.fn(async (..._args: unknown[]) => ({}));
+const addRebuttalMock = vi.fn(async (..._args: unknown[]) => ({}));
+const listProbationEligibleMock = vi.fn<
+  (...args: unknown[]) => Promise<ProbationEligibleEmployee[]>
+>(async () => []);
 
 const makeAuth = (
   perms: string[],
@@ -125,8 +146,8 @@ describe('PerformancePage', () => {
   it('renders the heading and evaluation cycles', async () => {
     render(<PerformancePage />);
     expect(await screen.findByRole('heading', { name: /performance/i })).toBeInTheDocument();
-    expect(await screen.findByText('Mid-Year Review')).toBeInTheDocument();
-    expect(screen.getByText('End-Year Review')).toBeInTheDocument();
+    expect(await screen.findByText('Mid-Year')).toBeInTheDocument();
+    expect(screen.getByText('End-Year')).toBeInTheDocument();
   });
 
   it('creates an evaluation cycle via the dialog', async () => {
@@ -331,8 +352,8 @@ describe('PerformancePage', () => {
 
   it('submits a self-evaluation and shows a success toast', async () => {
     const user = userEvent.setup();
-    const selfReview = {
-      ...reviews[0],
+    const selfReview: PerformanceReview = {
+      ...reviews[0]!,
       id: 'rv-self',
       employeeId: 'hr1',
       employeeName: 'Helen Reyes',
@@ -364,8 +385,8 @@ describe('PerformancePage', () => {
 
   it('blocks self-evaluation submit when achievements or goals are empty', async () => {
     const user = userEvent.setup();
-    const selfReview = {
-      ...reviews[0],
+    const selfReview: PerformanceReview = {
+      ...reviews[0]!,
       id: 'rv-self2',
       employeeId: 'hr1',
       employeeName: 'Helen Reyes',
@@ -386,8 +407,8 @@ describe('PerformancePage', () => {
   it('surfaces an error toast when self-evaluation submission fails', async () => {
     const user = userEvent.setup();
     submitSelfMock.mockRejectedValueOnce(new Error('already locked'));
-    const selfReview = {
-      ...reviews[0],
+    const selfReview: PerformanceReview = {
+      ...reviews[0]!,
       id: 'rv-self3',
       employeeId: 'hr1',
       employeeName: 'Helen Reyes',
@@ -406,14 +427,14 @@ describe('PerformancePage', () => {
 
   it('submits a manager evaluation with comments', async () => {
     const user = userEvent.setup();
-    const managerCycle = {
-      ...cycles[0],
+    const managerCycle: EvaluationCycle = {
+      ...cycles[0]!,
       id: 'cy-mgr',
-      type: 'Mid-Year Review',
+      type: 'Mid-Year',
       currentPhase: 'Manager Evaluation',
     };
-    const managerReview = {
-      ...reviews[0],
+    const managerReview: PerformanceReview = {
+      ...reviews[0]!,
       id: 'rv-mgr',
       cycleId: 'cy-mgr',
       employeeId: 'e2',
@@ -425,7 +446,7 @@ describe('PerformancePage', () => {
         {
           competency: 'Communication',
           selfRating: 4,
-          managerRating: undefined as number | undefined,
+          managerRating: undefined,
         },
       ],
     };
@@ -460,8 +481,8 @@ describe('PerformancePage', () => {
 
   it('blocks HR finalization until comments are provided', async () => {
     const user = userEvent.setup();
-    const hrReview = {
-      ...reviews[1],
+    const hrReview: PerformanceReview = {
+      ...reviews[1]!,
       id: 'rv-hr',
       employeeId: 'e2',
       employeeName: 'Bob Probie',
@@ -489,8 +510,8 @@ describe('PerformancePage', () => {
 
   it('finalizes a review with HR comments and an overall rating', async () => {
     const user = userEvent.setup();
-    const hrReview = {
-      ...reviews[1],
+    const hrReview: PerformanceReview = {
+      ...reviews[1]!,
       id: 'rv-hr',
       employeeId: 'e2',
       employeeName: 'Bob Probie',
@@ -519,8 +540,8 @@ describe('PerformancePage', () => {
 
   it('renders the employee rebuttal section for a finalized review', async () => {
     const user = userEvent.setup();
-    const rebuttalReview = {
-      ...reviews[1],
+    const rebuttalReview: PerformanceReview = {
+      ...reviews[1]!,
       id: 'rv-hr2',
       employeeId: 'hr1',
       employeeName: 'Helen Reyes',
@@ -562,7 +583,7 @@ describe('PerformancePage', () => {
   it('closes an open cycle', async () => {
     const user = userEvent.setup();
     render(<PerformancePage />);
-    expect(await screen.findByText('Mid-Year Review')).toBeInTheDocument();
+    expect(await screen.findByText('Mid-Year')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^close$/i }));
     expect(await waitFor(() => expect(closeCycleMock).toHaveBeenCalledWith('cy1')));
   });
@@ -576,8 +597,8 @@ describe('PerformancePage', () => {
 
   it('blocks manager evaluation submit when comments are empty', async () => {
     const user = userEvent.setup();
-    const managerReview = {
-      ...reviews[0],
+    const managerReview: PerformanceReview = {
+      ...reviews[0]!,
       id: 'rv-mgr2',
       cycleId: 'cy-mgr2',
       employeeId: 'e2',
@@ -589,13 +610,13 @@ describe('PerformancePage', () => {
         {
           competency: 'Communication',
           selfRating: 4,
-          managerRating: undefined as number | undefined,
+          managerRating: undefined,
         },
       ],
     };
     listReviewsMock.mockResolvedValueOnce([managerReview]);
     listCyclesMock.mockResolvedValueOnce([
-      { ...cycles[0], id: 'cy-mgr2', type: 'Mid-Year Review', currentPhase: 'Manager Evaluation' },
+      { ...cycles[0]!, id: 'cy-mgr2', type: 'Mid-Year', currentPhase: 'Manager Evaluation' },
     ]);
     useAuthMock.mockReturnValue(
       makeAuth(['conductReviews'], {
@@ -619,8 +640,8 @@ describe('PerformancePage', () => {
   it('surfaces an error toast when manager evaluation submission fails', async () => {
     const user = userEvent.setup();
     submitManagerMock.mockRejectedValueOnce(new Error('cycle closed'));
-    const managerReview = {
-      ...reviews[0],
+    const managerReview: PerformanceReview = {
+      ...reviews[0]!,
       id: 'rv-mgr3',
       cycleId: 'cy-mgr3',
       employeeId: 'e2',
@@ -632,13 +653,13 @@ describe('PerformancePage', () => {
         {
           competency: 'Communication',
           selfRating: 4,
-          managerRating: undefined as number | undefined,
+          managerRating: undefined,
         },
       ],
     };
     listReviewsMock.mockResolvedValueOnce([managerReview]);
     listCyclesMock.mockResolvedValueOnce([
-      { ...cycles[0], id: 'cy-mgr3', type: 'Mid-Year Review', currentPhase: 'Manager Evaluation' },
+      { ...cycles[0]!, id: 'cy-mgr3', type: 'Mid-Year', currentPhase: 'Manager Evaluation' },
     ]);
     useAuthMock.mockReturnValue(
       makeAuth(['conductReviews'], {
@@ -659,8 +680,8 @@ describe('PerformancePage', () => {
 
   it('shows the competency ratings table with an unrated competency for a self review', async () => {
     const user = userEvent.setup();
-    const selfReview = {
-      ...reviews[0],
+    const selfReview: PerformanceReview = {
+      ...reviews[0]!,
       id: 'rv-self4',
       employeeId: 'hr1',
       employeeName: 'Helen Reyes',
@@ -670,8 +691,8 @@ describe('PerformancePage', () => {
       competencies: [
         {
           competency: 'Communication',
-          selfRating: undefined as number | undefined,
-          managerRating: undefined as number | undefined,
+          selfRating: undefined,
+          managerRating: undefined,
         },
       ],
     };
@@ -689,8 +710,8 @@ describe('PerformancePage', () => {
 
   it('submits an employee rebuttal for a finalized review', async () => {
     const user = userEvent.setup();
-    const rebuttalReview = {
-      ...reviews[1],
+    const rebuttalReview: PerformanceReview = {
+      ...reviews[1]!,
       id: 'rv-hr3',
       employeeId: 'hr1',
       employeeName: 'Helen Reyes',
@@ -726,8 +747,8 @@ describe('PerformancePage', () => {
   it('surfaces an error when adding a rebuttal fails', async () => {
     const user = userEvent.setup();
     addRebuttalMock.mockRejectedValueOnce(new Error('window closed'));
-    const rebuttalReview = {
-      ...reviews[1],
+    const rebuttalReview: PerformanceReview = {
+      ...reviews[1]!,
       id: 'rv-hr4',
       employeeId: 'hr1',
       employeeName: 'Helen Reyes',
@@ -752,8 +773,8 @@ describe('PerformancePage', () => {
 
   it('hides HR action buttons for a regular employee viewing a finalized review', async () => {
     const user = userEvent.setup();
-    const finalizedReview = {
-      ...reviews[1],
+    const finalizedReview: PerformanceReview = {
+      ...reviews[1]!,
       id: 'rv-hr5',
       employeeId: 'e1',
       employeeName: 'Alice Admin',

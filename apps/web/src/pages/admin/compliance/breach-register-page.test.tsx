@@ -16,8 +16,7 @@ vi.mock('framer-motion', () => ({
           children?: React.ReactNode;
           [key: string]: unknown;
         }) => {
-          const Tag = tag as keyof JSX.IntrinsicElements;
-          return <Tag {...props}>{children}</Tag>;
+          return React.createElement(tag as string, props, children);
         };
         Comp.displayName = `motion.${(tag as string).toString()}`;
         return Comp;
@@ -59,12 +58,14 @@ vi.mock('@/components/ui/select', () => {
     React.createElement(Ctx.Provider, { value: { value, onValueChange } }, children);
   const SelectTrigger = ({ children }: MockComponentProps) =>
     React.createElement('button', { type: 'button' }, children);
-  const SelectValue = ({ placeholder }: MockComponentProps) => {
+  const SelectValue = ({ placeholder }: { placeholder?: React.ReactNode }) => {
     const ctx = React.useContext(Ctx);
     return React.createElement(
       React.Fragment,
       null,
-      ctx && (ctx as { value?: unknown }).value ? (ctx as { value?: unknown }).value : placeholder,
+      ctx && (ctx as { value?: React.ReactNode }).value
+        ? (ctx as { value?: React.ReactNode }).value
+        : placeholder,
     );
   };
   const SelectContent = ({ children }: MockComponentProps) =>
@@ -147,7 +148,7 @@ describe('BreachRegisterPage', () => {
     renderPage();
     await user.click(screen.getByRole('button', { name: /log breach/i }));
     const logButtons = screen.getAllByRole('button', { name: /log breach/i });
-    await user.click(logButtons[logButtons.length - 1]);
+    await user.click(logButtons[logButtons.length - 1]!);
     // createBreach requires title + description; without them it is a no-op.
     expect(createBreach).not.toHaveBeenCalled();
   });
@@ -163,7 +164,7 @@ describe('BreachRegisterPage', () => {
     await user.type(await screen.findByPlaceholderText(/short summary/i), 'Server breach');
     await user.type(screen.getByPlaceholderText(/what happened/i), 'Disk failure');
     const logButtons = screen.getAllByRole('button', { name: /log breach/i });
-    await user.click(logButtons[logButtons.length - 1]);
+    await user.click(logButtons[logButtons.length - 1]!);
 
     await waitFor(() => expect(createBreach).toHaveBeenCalledTimes(1));
     expect(createBreach).toHaveBeenCalledWith(
@@ -181,7 +182,7 @@ describe('BreachRegisterPage', () => {
     await user.type(await screen.findByPlaceholderText(/short summary/i), 'x');
     await user.type(screen.getByPlaceholderText(/what happened/i), 'y');
     const logButtons = screen.getAllByRole('button', { name: /log breach/i });
-    await user.click(logButtons[logButtons.length - 1]);
+    await user.click(logButtons[logButtons.length - 1]!);
     expect(await screen.findByText('Create failed')).toBeInTheDocument();
   });
 
@@ -193,7 +194,7 @@ describe('BreachRegisterPage', () => {
 
     await user.click(await screen.findByRole('button', { name: /notify/i }));
     await user.click(await screen.findByText('Select method'));
-    const methodOption = screen.getAllByRole('button', { name: 'Email' })[0];
+    const methodOption = screen.getAllByRole('button', { name: 'Email' })[0]!;
     await user.click(methodOption);
     await user.click(await screen.findByRole('button', { name: /record notification/i }));
     expect(recordBreachNotification).toHaveBeenCalledWith(
@@ -227,7 +228,7 @@ describe('BreachRegisterPage', () => {
     const user = userEvent.setup();
     renderPage();
     await user.click(await screen.findByText('All statuses'));
-    const openOption = screen.getAllByRole('button', { name: 'OPEN' })[0];
+    const openOption = screen.getAllByRole('button', { name: 'OPEN' })[0]!;
     await user.click(openOption);
     expect(useBreaches).toHaveBeenLastCalledWith('OPEN');
   });

@@ -48,8 +48,8 @@ vi.mock('@/components/ui/select', () => {
   const Ctx = React.createContext<{
     items: SelectItemData[];
     setItems: (items: SelectItemData[]) => void;
-    value?: string;
-    onValueChange?: (v: string) => void;
+    value?: string | undefined;
+    onValueChange?: ((v: string) => void) | undefined;
   }>({ items: [], setItems: () => {} });
   const Select = ({
     children,
@@ -235,7 +235,7 @@ describe('RequisitionsPage', () => {
     const user = userEvent.setup();
     render(<RequisitionsPage />);
     await screen.findAllByText('HR Generalist');
-    const row = screen.getAllByText('HR Generalist')[0].closest('tr') as HTMLElement;
+    const row = screen.getAllByText('HR Generalist')[0]!.closest('tr') as HTMLElement;
     await user.click(within(row).getByRole('button', { name: /advance/i }));
     expect(await waitFor(() => expect(submitRequisitionMock).toHaveBeenCalledWith('r2')));
   });

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
-import { UserRole, AnomalyAlertStatus } from '#prisma';
+import { UserRole, AnomalyAlertStatus, type AnomalyAlert } from '#prisma';
 
 vi.mock('../config/prisma.js', () => ({
   prisma: {
@@ -66,11 +66,19 @@ function buildApp(): express.Express {
   return app;
 }
 
-const sampleAlert = {
+const sampleAlert: AnomalyAlert = {
   id: 'a1',
   alert_type: 'FAILED_LOGIN_SPIKE',
+  entity_type: 'USER',
+  entity_id: 'u-1',
+  severity: 'MEDIUM',
+  details: null,
   status: AnomalyAlertStatus.OPEN,
+  reviewed_by_id: null,
+  reviewed_at: null,
+  dismissal_reason: null,
   created_at: new Date('2026-08-07T10:00:00Z'),
+  updated_at: new Date('2026-08-07T10:00:00Z'),
 };
 
 describe('anomaly-routes', () => {
@@ -82,7 +90,7 @@ describe('anomaly-routes', () => {
     mocked.update.mockReset();
     mocked.logAuditEvent.mockReset();
     mocked.findMany.mockResolvedValue([sampleAlert]);
-    mocked.update.mockResolvedValue(sampleAlert as never);
+    mocked.update.mockResolvedValue(sampleAlert);
     mocked.logAuditEvent.mockResolvedValue(undefined);
   });
 
@@ -114,7 +122,7 @@ describe('anomaly-routes', () => {
     it('filters by status when provided', async () => {
       await request(buildApp()).get(`/api/anomalies?status=${AnomalyAlertStatus.REVIEWED}`);
 
-      const call = mocked.findMany.mock.calls[0][0] as Record<string, unknown>;
+      const call = mocked.findMany.mock.calls[0]![0]! as Record<string, unknown>;
       expect(call.where).toEqual({ status: AnomalyAlertStatus.REVIEWED });
       expect(call.orderBy).toEqual({ created_at: 'desc' });
     });
@@ -122,7 +130,7 @@ describe('anomaly-routes', () => {
     it('filters by alertType when provided', async () => {
       await request(buildApp()).get('/api/anomalies?alertType=BULK_DOWNLOAD_SPIKE');
 
-      const call = mocked.findMany.mock.calls[0][0] as Record<string, unknown>;
+      const call = mocked.findMany.mock.calls[0]![0]! as Record<string, unknown>;
       expect(call.where).toEqual({ alert_type: 'BULK_DOWNLOAD_SPIKE' });
     });
 
@@ -131,7 +139,7 @@ describe('anomaly-routes', () => {
         `/api/anomalies?status=${AnomalyAlertStatus.OPEN}&alertType=FAILED_LOGIN_SPIKE`,
       );
 
-      const call = mocked.findMany.mock.calls[0][0] as Record<string, unknown>;
+      const call = mocked.findMany.mock.calls[0]![0]! as Record<string, unknown>;
       expect(call.where).toEqual({
         status: AnomalyAlertStatus.OPEN,
         alert_type: 'FAILED_LOGIN_SPIKE',
@@ -141,7 +149,7 @@ describe('anomaly-routes', () => {
     it('ignores empty filter values', async () => {
       await request(buildApp()).get('/api/anomalies?status=&alertType=');
 
-      const call = mocked.findMany.mock.calls[0][0] as Record<string, unknown>;
+      const call = mocked.findMany.mock.calls[0]![0]! as Record<string, unknown>;
       expect(call.where).toEqual({});
     });
 
@@ -158,7 +166,7 @@ describe('anomaly-routes', () => {
   describe('PATCH /api/anomalies/:id/dismiss', () => {
     it('dismisses an alert, records the reviewer and reason, and audits the change', async () => {
       const dismissed = { ...sampleAlert, status: AnomalyAlertStatus.DISMISSED };
-      mocked.update.mockResolvedValue(dismissed as never);
+      mocked.update.mockResolvedValue(dismissed);
 
       const res = await request(buildApp())
         .patch('/api/anomalies/a1/dismiss')
@@ -190,7 +198,7 @@ describe('anomaly-routes', () => {
       const res = await request(buildApp()).patch('/api/anomalies/a1/dismiss').send({});
 
       expect(res.status).toBe(200);
-      const data = mocked.update.mock.calls[0][0].data as Record<string, unknown>;
+      const data = mocked.update.mock.calls[0]![0].data as Record<string, unknown>;
       expect(data.dismissal_reason).toBeUndefined();
       expect(mocked.logAuditEvent).toHaveBeenCalledWith(
         expect.objectContaining({ newValue: { status: 'DISMISSED', reason: undefined } }),
@@ -225,7 +233,7 @@ describe('anomaly-routes', () => {
   describe('PATCH /api/anomalies/:id/review', () => {
     it('marks an alert as reviewed and records the reviewer', async () => {
       const reviewed = { ...sampleAlert, status: AnomalyAlertStatus.REVIEWED };
-      mocked.update.mockResolvedValue(reviewed as never);
+      mocked.update.mockResolvedValue(reviewed);
 
       const res = await request(buildApp()).patch('/api/anomalies/a1/review');
 

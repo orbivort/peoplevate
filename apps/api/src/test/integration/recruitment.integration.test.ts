@@ -291,7 +291,7 @@ describe('recruitment integration', () => {
 
       // 4 onboarding tasks auto-created.
       const tasks = await prisma.onboardingTask.findMany({
-        where: { employee_id: employee?.id },
+        where: { employee_id: employee!.id },
       });
       expect(tasks).toHaveLength(4);
       expect(tasks.every((t) => t.status === OnboardingTaskStatus.PENDING)).toBe(true);

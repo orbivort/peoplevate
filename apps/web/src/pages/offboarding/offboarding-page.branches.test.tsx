@@ -43,8 +43,8 @@ vi.mock('@/components/ui/select', () => {
   const Ctx = React.createContext<{
     items: Item[];
     setItems: (i: Item[]) => void;
-    value?: string;
-    onValueChange?: (v: string) => void;
+    value?: string | undefined;
+    onValueChange?: ((v: string) => void) | undefined;
   }>({ items: [], setItems: () => {} });
   const Select = ({
     children,

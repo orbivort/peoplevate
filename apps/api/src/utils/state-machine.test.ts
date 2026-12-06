@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuditAction, AuditEntity } from '#prisma';
 
 // Mock the Prisma config so no real DB adapter is instantiated at load time.
 vi.mock('../config/prisma.js', () => ({
@@ -58,8 +59,8 @@ describe('transitionEntity', () => {
     const update = vi.fn().mockResolvedValue({ id: 'emp-1', status: 'Active' });
 
     const result = await transitionEntity({
-      entity: 'Employee',
-      action: 'EMPLOYEE_UPDATED',
+      entity: AuditEntity.EMPLOYEES,
+      action: AuditAction.UPDATE,
       entityId: 'emp-1',
       from: 'New Hire',
       to: 'Active',
@@ -80,8 +81,8 @@ describe('transitionEntity', () => {
 
     await expect(
       transitionEntity({
-        entity: 'Employee',
-        action: 'EMPLOYEE_UPDATED',
+        entity: AuditEntity.EMPLOYEES,
+        action: AuditAction.UPDATE,
         entityId: 'emp-1',
         from: 'Terminated',
         to: 'Active',

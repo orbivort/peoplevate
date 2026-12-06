@@ -46,12 +46,7 @@ vi.mock('@/components/ui/select', () => ({
     value?: string;
   }) => (
     <select data-testid="select" value={value} onChange={(e) => onValueChange?.(e.target.value)}>
-      {children ??
-        (options ?? []).map((o: { value: string; label: string }) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
+      {children}
     </select>
   ),
   SelectTrigger: ({ children }: { children: React.ReactNode }) => <>{children}</>,

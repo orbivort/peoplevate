@@ -3,19 +3,22 @@ import { createRoot } from 'react-dom/client';
 
 import { ErrorBoundary } from '@/components/error-boundary';
 import { AppRouter } from '@/router';
-import { config } from '@/lib/config';
 import '@/index.css';
 
 async function bootstrap() {
   // In mock mode, start the MSW service worker so HTTP requests are intercepted
   // at the network layer and answered from the in-memory mock store.
-  // Gating on `config.useMock` (a build-time constant resolved from
-  // `VITE_USE_MOCK`) instead of `import.meta.env.DEV` lets mock mode also run in
-  // a static production build (e.g. the GitHub Pages demo, which has no
-  // backend). When `VITE_USE_MOCK` is unset/false, the branch is dead code and
-  // Vite still tree-shakes the mock chunk (and its demo credentials) from the
-  // production bundle.
-  if (config.useMock) {
+  //
+  // The comparison must be written inline as `import.meta.env.VITE_USE_MOCK`:
+  // Vite substitutes it with a literal (`"false"`) in production, so the
+  // condition folds to a constant and the bundler drops the whole branch — and
+  // with it the ~440 kB MSW chunk carrying the mock handlers and demo data.
+  // Reading `config.useMock` here instead would hide the value behind a property
+  // access that cannot be folded, shipping that chunk in every real-API bundle.
+  // Gating on this env flag rather than `import.meta.env.DEV` also lets mock
+  // mode run in a static production build (e.g. the GitHub Pages demo, which
+  // has no backend).
+  if (import.meta.env.VITE_USE_MOCK === 'true') {
     try {
       const { startMockWorker } = await import('@/mocks/browser');
       await startMockWorker();

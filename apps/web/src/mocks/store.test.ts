@@ -33,7 +33,7 @@ describe('mock store', () => {
 
   it('updateById patches an existing record', () => {
     const store = getStore();
-    const target = store.departments[0];
+    const target = store.departments[0]!;
     const updated = updateById(store.departments, target.id, { name: 'Renamed' });
     expect(updated).toBeDefined();
     expect(updated?.name).toBe('Renamed');
@@ -46,7 +46,7 @@ describe('mock store', () => {
 
   it('removeById deletes a record', () => {
     const store = getStore();
-    const target = store.departments[0];
+    const target = store.departments[0]!;
     const removed = removeById(store.departments, target.id);
     expect(removed).toBe(true);
     expect(store.departments.find((d) => d.id === target.id)).toBeUndefined();

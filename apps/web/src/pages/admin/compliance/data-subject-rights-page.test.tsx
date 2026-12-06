@@ -15,8 +15,7 @@ vi.mock('framer-motion', () => ({
           children?: React.ReactNode;
           [key: string]: unknown;
         }) => {
-          const Tag = tag as keyof JSX.IntrinsicElements;
-          return <Tag {...props}>{children}</Tag>;
+          return React.createElement(tag as string, props, children);
         };
         Comp.displayName = `motion.${(tag as string).toString()}`;
         return Comp;

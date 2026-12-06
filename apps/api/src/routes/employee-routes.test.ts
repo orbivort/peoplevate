@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
-import { EmploymentStatus, EmploymentType } from '#prisma';
+import { EmploymentStatus, EmploymentType, type Employee } from '#prisma';
 
 vi.mock('../config/prisma.js', () => ({
   prisma: {
@@ -73,7 +73,7 @@ vi.mock('../services/employee-service.js', () => ({
   getAvatarPath: vi.fn(),
 }));
 
-import { getAuthUser } from '../middleware/auth.js';
+import { getAuthUser, type AuthenticatedRequest } from '../middleware/auth.js';
 import { prisma } from '../config/prisma.js';
 import * as employeeService from '../services/employee-service.js';
 import { employeeRoutes } from './employee-routes.js';
@@ -112,14 +112,47 @@ const MANAGER_USER = {
   employeeId: 'mgr-emp',
 };
 
+/** A fully-populated employee row, so fixtures satisfy the Prisma model type. */
+function employeeRow(overrides: Partial<Employee> = {}): Employee {
+  return {
+    id: 'emp-1',
+    employee_no: 'EMP-1',
+    first_name: 'Jane',
+    last_name: 'Doe',
+    date_of_birth: null,
+    gender: null,
+    national_id_encrypted: null,
+    email: 'jane@example.com',
+    phone: null,
+    address: null,
+    emergency_contact_name: null,
+    emergency_contact_relationship: null,
+    emergency_contact_phone: null,
+    department_id: 'dep-1',
+    position_id: 'pos-1',
+    manager_id: null,
+    hire_date: new Date('2026-01-01'),
+    employment_type: EmploymentType.FULL_TIME,
+    salary_encrypted: null,
+    status: EmploymentStatus.ACTIVE,
+    deactivation_date: null,
+    avatar_url: null,
+    created_at: new Date('2026-01-01'),
+    updated_at: new Date('2026-01-01'),
+    deleted_at: null,
+    user_id: null,
+    ...overrides,
+  };
+}
+
 describe('employee-routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Restore default HR user before each test so MANAGER overrides do not leak.
-    vi.mocked(getAuthUser).mockImplementation((req: { user?: unknown }) => req.user);
+    vi.mocked(getAuthUser).mockImplementation((req) => (req as AuthenticatedRequest).user!);
     mocked.listEmployees.mockResolvedValue([]);
     mocked.getEmployee.mockResolvedValue({ id: 'emp-1' });
-    mocked.createEmployee.mockResolvedValue({ employeeNo: 'EMP-1' });
+    mocked.createEmployee.mockResolvedValue({ id: 'emp-1', employeeNo: 'EMP-1' });
     mocked.updateEmployee.mockResolvedValue(undefined);
     mocked.transitionStatus.mockResolvedValue(undefined);
   });
@@ -218,7 +251,7 @@ describe('employee-routes', () => {
       });
 
       expect(res.status).toBe(201);
-      expect(res.body).toEqual({ employeeNo: 'EMP-1' });
+      expect(res.body).toEqual({ id: 'emp-1', employeeNo: 'EMP-1' });
       expect(mocked.createEmployee).toHaveBeenCalled();
     });
 
@@ -314,8 +347,8 @@ describe('employee-routes', () => {
 
     it('allows a manager to edit a direct report (MANAGER branch, allowed)', async () => {
       setUser(MANAGER_USER);
-      mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-emp' });
-      mocked.employeeFindFirst.mockResolvedValue({ manager_id: 'mgr-emp' });
+      mocked.employeeFindUnique.mockResolvedValue(employeeRow({ id: 'mgr-emp' }));
+      mocked.employeeFindFirst.mockResolvedValue(employeeRow({ manager_id: 'mgr-emp' }));
 
       const res = await request(buildApp())
         .put('/api/employees/direct-report')
@@ -332,8 +365,8 @@ describe('employee-routes', () => {
 
     it('forbids a manager from editing a non-direct report (manager_id mismatch)', async () => {
       setUser(MANAGER_USER);
-      mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-emp' });
-      mocked.employeeFindFirst.mockResolvedValue({ manager_id: 'someone-else' });
+      mocked.employeeFindUnique.mockResolvedValue(employeeRow({ id: 'mgr-emp' }));
+      mocked.employeeFindFirst.mockResolvedValue(employeeRow({ manager_id: 'someone-else' }));
 
       const res = await request(buildApp())
         .put('/api/employees/not-my-report')
@@ -346,7 +379,7 @@ describe('employee-routes', () => {
 
     it('forbids a manager when the target employee is not found (target null branch)', async () => {
       setUser(MANAGER_USER);
-      mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-emp' });
+      mocked.employeeFindUnique.mockResolvedValue(employeeRow({ id: 'mgr-emp' }));
       mocked.employeeFindFirst.mockResolvedValue(null);
 
       const res = await request(buildApp())
@@ -360,7 +393,7 @@ describe('employee-routes', () => {
     it('forbids a manager who has no linked employee record (selfEmployee undefined branch)', async () => {
       setUser({ ...MANAGER_USER, employeeId: null });
       mocked.employeeFindUnique.mockResolvedValue(null);
-      mocked.employeeFindFirst.mockResolvedValue({ manager_id: 'mgr-emp' });
+      mocked.employeeFindFirst.mockResolvedValue(employeeRow({ manager_id: 'mgr-emp' }));
 
       const res = await request(buildApp())
         .put('/api/employees/direct-report')

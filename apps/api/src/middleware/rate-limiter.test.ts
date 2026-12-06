@@ -39,16 +39,18 @@ type RateLimitOptions = {
 };
 
 // The three limiter constructions recorded at import time.
-const apiOptions = rateLimitMock.mock.calls[0][0] as RateLimitOptions;
-const loginOptions = rateLimitMock.mock.calls[1][0] as RateLimitOptions;
-const passwordOptions = rateLimitMock.mock.calls[2][0] as RateLimitOptions;
+const apiOptions = rateLimitMock.mock.calls[0]![0] as RateLimitOptions;
+const loginOptions = rateLimitMock.mock.calls[1]![0] as RateLimitOptions;
+const passwordOptions = rateLimitMock.mock.calls[2]![0] as RateLimitOptions;
 
 // Snapshot the import-time call count: `rateLimitMock.mock.calls` is emptied
 // before each test, so this is the only way to assert on module-load wiring.
 const importTimeConstructionCount = rateLimitMock.mock.calls.length;
 
+type TestRequest = Partial<Request> & { user?: { userId?: string | undefined } };
+
 /** Build a minimal Express Request with optional user/IP. */
-function buildReq(overrides: Partial<Request> = {}): Request {
+function buildReq(overrides: TestRequest = {}): Request {
   return { ip: '127.0.0.1', ...overrides } as unknown as Request;
 }
 
@@ -133,7 +135,7 @@ describe('rate-limiter module', () => {
     describe('keyGenerator', () => {
       it('keys on the authenticated user ID when present', () => {
         const req = buildReq({
-          user: { userId: 'user-abc' } as unknown as Request['user'],
+          user: { userId: 'user-abc' },
         });
 
         expect(passwordOptions.keyGenerator!(req)).toBe('user-abc');
@@ -141,7 +143,7 @@ describe('rate-limiter module', () => {
 
       it('falls back to the request IP when the user has no userId', () => {
         const req = buildReq({
-          user: { userId: undefined } as unknown as Request['user'],
+          user: { userId: undefined },
           ip: '203.0.113.45',
         });
 

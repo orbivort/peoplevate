@@ -15,8 +15,7 @@ vi.mock('framer-motion', () => ({
           children?: React.ReactNode;
           [key: string]: unknown;
         }) => {
-          const Tag = tag as keyof JSX.IntrinsicElements;
-          return <Tag {...props}>{children}</Tag>;
+          return React.createElement(tag as string, props, children);
         };
         Comp.displayName = `motion.${(tag as string).toString()}`;
         return Comp;
@@ -58,12 +57,14 @@ vi.mock('@/components/ui/select', () => {
     React.createElement(Ctx.Provider, { value: { value, onValueChange } }, children);
   const SelectTrigger = ({ children }: MockComponentProps) =>
     React.createElement('button', { type: 'button' }, children);
-  const SelectValue = ({ placeholder }: MockComponentProps) => {
+  const SelectValue = ({ placeholder }: { placeholder?: React.ReactNode }) => {
     const ctx = React.useContext(Ctx);
     return React.createElement(
       React.Fragment,
       null,
-      ctx && (ctx as { value?: unknown }).value ? (ctx as { value?: unknown }).value : placeholder,
+      ctx && (ctx as { value?: React.ReactNode }).value
+        ? (ctx as { value?: React.ReactNode }).value
+        : placeholder,
     );
   };
   const SelectContent = ({ children }: MockComponentProps) =>
@@ -154,7 +155,7 @@ describe('ConsentManagementPage', () => {
     renderPage();
     await user.click(screen.getByRole('button', { name: /record consent/i }));
     const submitButtons = screen.getAllByRole('button', { name: /^record consent$/i });
-    await user.click(submitButtons[submitButtons.length - 1]);
+    await user.click(submitButtons[submitButtons.length - 1]!);
     expect(
       await screen.findByText(/data subject email and consent text are required/i),
     ).toBeInTheDocument();
@@ -172,7 +173,7 @@ describe('ConsentManagementPage', () => {
     await user.type(await screen.findByPlaceholderText(/jane@example.com/i), 'bob@example.com');
     await user.type(screen.getByPlaceholderText(/exact wording/i), 'I consent to processing');
     const submitButtons = screen.getAllByRole('button', { name: /^record consent$/i });
-    await user.click(submitButtons[submitButtons.length - 1]);
+    await user.click(submitButtons[submitButtons.length - 1]!);
 
     await waitFor(() => expect(recordConsent).toHaveBeenCalledTimes(1));
     expect(recordConsent).toHaveBeenCalledWith(
@@ -194,7 +195,7 @@ describe('ConsentManagementPage', () => {
     await user.type(await screen.findByPlaceholderText(/jane@example.com/i), 'bob@example.com');
     await user.type(screen.getByPlaceholderText(/exact wording/i), 'I consent');
     const submitButtons = screen.getAllByRole('button', { name: /^record consent$/i });
-    await user.click(submitButtons[submitButtons.length - 1]);
+    await user.click(submitButtons[submitButtons.length - 1]!);
     expect(await screen.findByText('Save failed')).toBeInTheDocument();
   });
 

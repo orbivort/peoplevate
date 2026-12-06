@@ -164,7 +164,7 @@ describe('dsar-routes', () => {
         .post('/api/dsar')
         .send({ requestType: 'ACCESS', dataSubjectEmail: 'subject@example.com' });
 
-      const call = mocked.prismaCreate.mock.calls[0][0] as {
+      const call = mocked.prismaCreate.mock.calls[0]![0] as {
         data: { data_subject_user_id: string };
       };
       expect(call.data.data_subject_user_id).toBe('u-1');
@@ -195,7 +195,9 @@ describe('dsar-routes', () => {
         where: expect.objectContaining({}),
         orderBy: { created_at: 'desc' },
       });
-      const callArg = mocked.prismaFindMany.mock.calls[0][0] as { where: Record<string, unknown> };
+      const callArg = mocked.prismaFindMany.mock.calls[0]![0]! as {
+        where: Record<string, unknown>;
+      };
       expect(callArg.where.data_subject_user_id).toBeUndefined();
     });
 
@@ -313,7 +315,8 @@ describe('dsar-routes', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.dsar).toEqual(updated);
-      const data = (mocked.prismaUpdate.mock.calls[0][0] as { data: Record<string, unknown> }).data;
+      const data = (mocked.prismaUpdate.mock.calls[0]![0] as { data: Record<string, unknown> })
+        .data;
       expect(data.status).toBe('VERIFIED');
       expect(data.identity_verified_by_id).toBe('u-1');
       expect(data.identity_verified_at).toBeInstanceOf(Date);
@@ -329,7 +332,8 @@ describe('dsar-routes', () => {
 
       await request(buildApp()).patch('/api/dsar/d-1/status').send({ status: 'VERIFIED' });
 
-      const data = (mocked.prismaUpdate.mock.calls[0][0] as { data: Record<string, unknown> }).data;
+      const data = (mocked.prismaUpdate.mock.calls[0]![0] as { data: Record<string, unknown> })
+        .data;
       expect(data.assigned_to_id).toBeUndefined();
     });
 
@@ -343,7 +347,8 @@ describe('dsar-routes', () => {
         .send({ status: 'IN_PROGRESS' });
 
       expect(res.status).toBe(200);
-      const data = (mocked.prismaUpdate.mock.calls[0][0] as { data: Record<string, unknown> }).data;
+      const data = (mocked.prismaUpdate.mock.calls[0]![0] as { data: Record<string, unknown> })
+        .data;
       expect(data.status).toBe('IN_PROGRESS');
       expect(data.identity_verified_at).toBeUndefined();
     });
@@ -358,7 +363,8 @@ describe('dsar-routes', () => {
         .send({ status: 'COMPLETED' });
 
       expect(res.status).toBe(200);
-      const data = (mocked.prismaUpdate.mock.calls[0][0] as { data: Record<string, unknown> }).data;
+      const data = (mocked.prismaUpdate.mock.calls[0]![0] as { data: Record<string, unknown> })
+        .data;
       expect(data.status).toBe('COMPLETED');
       expect(data.completed_at).toBeInstanceOf(Date);
     });
@@ -373,7 +379,8 @@ describe('dsar-routes', () => {
         .send({ status: 'REJECTED', rejectionReason: 'Not verifiable' });
 
       expect(res.status).toBe(200);
-      const data = (mocked.prismaUpdate.mock.calls[0][0] as { data: Record<string, unknown> }).data;
+      const data = (mocked.prismaUpdate.mock.calls[0]![0] as { data: Record<string, unknown> })
+        .data;
       expect(data.status).toBe('REJECTED');
       expect(data.rejection_reason).toBe('Not verifiable');
     });
@@ -385,7 +392,8 @@ describe('dsar-routes', () => {
 
       await request(buildApp()).patch('/api/dsar/d-1/status').send({ status: 'REJECTED' });
 
-      const data = (mocked.prismaUpdate.mock.calls[0][0] as { data: Record<string, unknown> }).data;
+      const data = (mocked.prismaUpdate.mock.calls[0]![0] as { data: Record<string, unknown> })
+        .data;
       expect(data.rejection_reason).toBeUndefined();
     });
 

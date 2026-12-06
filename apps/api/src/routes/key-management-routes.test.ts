@@ -87,7 +87,7 @@ describe('key-management-routes', () => {
   describe('authentication', () => {
     it('rejects requests without the authenticate middleware passing', async () => {
       // Simulate the authenticate middleware blocking the request.
-      mocked.authenticate.mockImplementationOnce((_req, res, _next) => {
+      mocked.authenticate.mockImplementationOnce(async (_req, res, _next) => {
         res.status(401).json({ error: 'No token provided' });
       });
 

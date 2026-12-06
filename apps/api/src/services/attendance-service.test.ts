@@ -213,8 +213,6 @@ describe('attendance-service', () => {
         carryForwardPolicy: 'NONE',
         approvalLevels: 1,
         autoApproveSickDays: 2,
-        actorId: 'u-1',
-        actorName: 'Jane',
       });
 
       expect(mocked.leaveTypeCreate).toHaveBeenCalledWith({
@@ -280,9 +278,7 @@ describe('attendance-service', () => {
       const result = (await createPolicyGroup({
         name: 'Standard',
         year: 2026,
-        entitlements: [{ leaveTypeId: 'lt1', annualDays: 20, carryForwardDays: 5 }],
-        actorId: 'u-1',
-        actorName: 'Jane',
+        entitlements: [{ leave_type_id: 'lt1', annual_days: 20 }],
       })) as { id: string };
 
       expect(result.id).toBe('pg-new');
@@ -302,8 +298,6 @@ describe('attendance-service', () => {
           name: 'Standard',
           year: 2026,
           entitlements: [],
-          actorId: 'u-1',
-          actorName: 'Jane',
         }),
         409,
         'already exists',
@@ -864,7 +858,7 @@ describe('attendance-service', () => {
 
       await listLeaveRequests({ role: 'EMPLOYEE', userId: 'u-1' });
 
-      const where = mocked.leaveRequestFindMany.mock.calls[0][0].where as Record<string, unknown>;
+      const where = mocked.leaveRequestFindMany.mock.calls[0]![0]!.where as Record<string, unknown>;
       expect(where.employee_id).toBe('emp-1');
     });
 
@@ -879,7 +873,7 @@ describe('attendance-service', () => {
         status: LeaveRequestStatus.PENDING_MANAGER_APPROVAL,
       });
 
-      const where = mocked.leaveRequestFindMany.mock.calls[0][0].where as Record<string, unknown>;
+      const where = mocked.leaveRequestFindMany.mock.calls[0]![0]!.where as Record<string, unknown>;
       expect(where.employee_id).toEqual({ in: ['emp-1', 'emp-2', 'emp-mgr'] });
       expect(where.status).toBe(LeaveRequestStatus.PENDING_MANAGER_APPROVAL);
     });

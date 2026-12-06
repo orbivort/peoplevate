@@ -7,7 +7,7 @@ void userEvent;
 const useAuthMock = vi.fn();
 const navigateMock = vi.fn();
 const paramsState = vi.hoisted(() => ({ id: undefined as string | undefined }));
-const createEmployeeMock = vi.fn();
+const createEmployeeMock = vi.fn<(payload: Record<string, unknown>) => { id: string }>();
 const updateEmployeeMock = vi.fn();
 const formState = vi.hoisted(() => ({
   employees: [] as Record<string, unknown>[],
@@ -63,7 +63,7 @@ vi.mock('@/data/data-layer', () => ({
   useEmployees: () => ({ data: formState.employees, mode: 'live', error: null }),
   useDepartments: () => ({ data: formState.departments, mode: 'live', error: null }),
   usePositions: () => ({ data: formState.positions, mode: 'live', error: null }),
-  createEmployee: (...args: unknown[]) => createEmployeeMock(...args),
+  createEmployee: (payload: Record<string, unknown>) => createEmployeeMock(payload),
   updateEmployee: (...args: unknown[]) => updateEmployeeMock(...args),
 }));
 
@@ -180,7 +180,7 @@ describe('EmployeeFormPage', () => {
     fireEvent.submit(document.getElementById('employee-form') as HTMLElement);
 
     await waitFor(() => expect(createEmployeeMock).toHaveBeenCalled());
-    const call = createEmployeeMock.mock.calls[0][0];
+    const call = createEmployeeMock.mock.calls[0]![0];
     expect(call.firstName).toBe('New');
     expect(call.email).toBe('new.hire@example.com');
     expect(navigateMock).toHaveBeenCalledWith('/app/employees/e-new', { replace: true });

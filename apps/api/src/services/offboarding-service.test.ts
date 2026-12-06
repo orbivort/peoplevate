@@ -185,7 +185,7 @@ describe('offboarding-service', () => {
       await expectHttpError(
         initiateTermination({
           employeeId: 'emp-1',
-          separationType: SeparationType.TERMINATION,
+          separationType: SeparationType.DISMISSAL,
           reason: 'Performance',
           effectiveDate: new Date(Date.now() + 5 * 86400000),
           initiatedBy: 'u-1',
@@ -202,7 +202,7 @@ describe('offboarding-service', () => {
 
       await initiateTermination({
         employeeId: 'emp-1',
-        separationType: SeparationType.TERMINATION,
+        separationType: SeparationType.DISMISSAL,
         reason: 'Performance',
         effectiveDate: new Date(Date.now() + 5 * 86400000),
         initiatedBy: 'u-1',
@@ -210,7 +210,7 @@ describe('offboarding-service', () => {
 
       expect(mocked.offboardingCreate).toHaveBeenCalledWith({
         data: expect.objectContaining({
-          separation_type: SeparationType.TERMINATION,
+          separation_type: SeparationType.DISMISSAL,
           reason: 'Performance',
           status: OffboardingStatus.INITIATED,
           initiated_by: 'u-1',
@@ -241,7 +241,7 @@ describe('offboarding-service', () => {
 
       await listOffboardingRecords({ role: 'ADMIN', userId: 'u-1' });
 
-      const where = mocked.offboardingFindMany.mock.calls[0][0].where as Record<string, unknown>;
+      const where = mocked.offboardingFindMany.mock.calls[0]![0]!.where as Record<string, unknown>;
       expect((where as { deleted_at?: unknown }).deleted_at).toBe(null);
       expect('status' in where).toBe(false);
     });

@@ -107,8 +107,8 @@ describe('authRoutes', () => {
     // Re-set prisma mock after clearAllMocks
     vi.mocked(prisma.refreshToken.findFirst).mockResolvedValue(null);
     // Re-set withAuditContext mock after clearAllMocks
-    vi.mocked(withAuditContext).mockImplementation(
-      (_prisma: unknown, _actorId: string, _actorName: string, cb: () => unknown) => cb(),
+    vi.mocked(withAuditContext).mockImplementation((_prisma, _actorId, _actorName, fn) =>
+      fn(_prisma),
     );
   });
 
@@ -133,7 +133,7 @@ describe('authRoutes', () => {
 
       const cookieHeader = res.headers['set-cookie'];
       expect(cookieHeader).toBeDefined();
-      const cookie = String(cookieHeader[0]);
+      const cookie = String(cookieHeader![0]);
       expect(cookie).toContain('refresh_token=refresh-token');
       expect(cookie.toLowerCase()).toContain('httponly');
       expect(cookie).toContain('SameSite=Strict');
@@ -190,7 +190,7 @@ describe('authRoutes', () => {
 
       const cookieHeader = res.headers['set-cookie'];
       expect(cookieHeader).toBeDefined();
-      expect(String(cookieHeader[0])).toContain('refresh_token=refresh-token');
+      expect(String(cookieHeader![0])).toContain('refresh_token=refresh-token');
     });
 
     it('returns 401 when the refresh-token cookie is missing', async () => {
@@ -224,7 +224,7 @@ describe('authRoutes', () => {
       expect(res.body).toEqual({ message: 'Logged out' });
       expect(mockedLogout).toHaveBeenCalledWith('token-to-revoke');
       // The cookie is cleared (empty value + expired).
-      const cookie = String(res.headers['set-cookie'][0]);
+      const cookie = String(res.headers['set-cookie']![0]);
       expect(cookie).toContain('refresh_token=;');
     });
 

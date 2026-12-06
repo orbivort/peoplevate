@@ -175,7 +175,7 @@ describe('workflow-adapters', () => {
     expect(l.employeeName).toBe('A B');
     expect(l.leaveType).toBe('Annual');
     expect(l.status).toBe('Approved');
-    expect(l.approvals[0].decision).toBe('Approved');
+    expect(l.approvals[0]!.decision).toBe('Approved');
   });
 
   it('adaptLeaveBalance with proration and probation', () => {
@@ -281,8 +281,8 @@ describe('workflow-adapters', () => {
     expect(r.employeeName).toBe('A B');
     expect(r.managerName).toBe('M N');
     expect(r.status).toBe('Completed');
-    expect(r.competencies[0].selfRating).toBe(4);
-    expect(r.competencies[0].managerRating).toBe(5);
+    expect(r.competencies[0]!.selfRating).toBe(4);
+    expect(r.competencies[0]!.managerRating).toBe(5);
     expect(r.achievements).toBe('a');
     expect(r.managerComments).toBe('great');
     expect(r.overallRating).toBe(4);

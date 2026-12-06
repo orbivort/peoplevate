@@ -34,12 +34,14 @@ vi.mock('@/components/ui/select', () => {
     React.createElement(Ctx.Provider, { value: { value, onValueChange } }, children);
   const SelectTrigger = ({ children }: MockComponentProps) =>
     React.createElement('button', { type: 'button' }, children);
-  const SelectValue = ({ placeholder }: MockComponentProps) => {
+  const SelectValue = ({ placeholder }: { placeholder?: React.ReactNode }) => {
     const ctx = React.useContext(Ctx);
     return React.createElement(
       React.Fragment,
       null,
-      ctx && (ctx as { value?: unknown }).value ? (ctx as { value?: unknown }).value : placeholder,
+      ctx && (ctx as { value?: React.ReactNode }).value
+        ? (ctx as { value?: React.ReactNode }).value
+        : placeholder,
     );
   };
   const SelectContent = ({ children }: MockComponentProps) =>
@@ -108,7 +110,7 @@ describe('DsarQueuePage', () => {
     const user = userEvent.setup();
     renderPage();
     await user.click(await screen.findByText('All statuses'));
-    const option = screen.getAllByRole('button', { name: 'PENDING VERIFICATION' })[0];
+    const option = screen.getAllByRole('button', { name: 'PENDING VERIFICATION' })[0]!;
     await user.click(option);
     expect(useDsars).toHaveBeenLastCalledWith('PENDING_VERIFICATION');
   });
@@ -120,7 +122,7 @@ describe('DsarQueuePage', () => {
     renderPage();
     await user.click(screen.getByRole('button', { name: /update/i }));
     await user.click(await screen.findByText('Select status'));
-    const option = screen.getAllByRole('button', { name: 'In progress' })[0];
+    const option = screen.getAllByRole('button', { name: 'In progress' })[0]!;
     await user.click(option);
     await user.click(screen.getByRole('button', { name: /update status/i }));
     expect(updateDsarStatus).toHaveBeenCalledWith('d-1', { status: 'IN_PROGRESS' });
@@ -133,7 +135,7 @@ describe('DsarQueuePage', () => {
     renderPage();
     await user.click(screen.getByRole('button', { name: /update/i }));
     await user.click(await screen.findByText('Select status'));
-    const option = screen.getAllByRole('button', { name: 'In progress' })[0];
+    const option = screen.getAllByRole('button', { name: 'In progress' })[0]!;
     await user.click(option);
     await user.click(screen.getByRole('button', { name: /update status/i }));
     expect(await screen.findByText('Update failed')).toBeInTheDocument();

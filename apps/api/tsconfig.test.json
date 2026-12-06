@@ -4,11 +4,15 @@
     // Test files are type-checked only; vitest/esbuild handle runtime execution.
     "types": ["node"]
   },
+  // NOTE: the parent tsconfig excludes `src/**/*.test.*` and `src/test` so the
+  // app build never compiles tests. `include` and `exclude` are both applied, so
+  // this file must override `exclude` — otherwise the inherited one cancels
+  // everything below and only the config files are checked.
   "include": [
-    "src/**/*.test.ts",
-    "src/**/*.spec.ts",
-    "src/test",
+    "src/**/*.ts",
+    "generated/**/*.ts",
     "vitest.config.ts",
     "vitest.integration.config.ts"
-  ]
+  ],
+  "exclude": ["node_modules", "dist"]
 }

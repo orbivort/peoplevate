@@ -22,8 +22,8 @@ vi.mock('@/components/ui/select', () => {
   const Ctx = React.createContext<{
     items: SelectItemData[];
     setItems: (items: SelectItemData[]) => void;
-    value?: string;
-    onValueChange?: (v: string) => void;
+    value?: string | undefined;
+    onValueChange?: ((v: string) => void) | undefined;
   }>({ items: [], setItems: () => {} });
   const Select = ({
     children,
@@ -325,7 +325,7 @@ describe('InterviewsPage', () => {
     const user = userEvent.setup();
     render(<InterviewsPage />);
     await screen.findByText('Jing Zhao');
-    await user.click(screen.getAllByRole('button', { name: /completed/i })[0]);
+    await user.click(screen.getAllByRole('button', { name: /completed/i })[0]!);
     expect(screen.queryByText('Jing Zhao')).not.toBeInTheDocument();
     expect(screen.getByText(/no interviews scheduled/i)).toBeInTheDocument();
   });

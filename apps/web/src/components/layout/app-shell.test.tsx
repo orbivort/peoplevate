@@ -10,7 +10,7 @@ vi.mock('@/contexts/auth-context', () => ({
   useAuth: () => useAuth(),
 }));
 
-function renderShell(user: unknown) {
+function renderShell(user: { id: string; role: string; email: string } | null) {
   useAuth.mockReturnValue({
     user,
     employee: user ? { firstName: 'Jane', lastName: 'Doe' } : null,

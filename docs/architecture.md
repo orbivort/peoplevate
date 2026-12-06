@@ -69,7 +69,7 @@ cp .env.example .env
 | API process / scripts  | `apps/api/src/config/load-env.ts` (resolved from `import.meta.url`)      |
 | Prisma CLI and seed    | the same module, imported by `prisma.config.ts` and `prisma/load-env.ts` |
 | Web build / dev server | Vite `envDir` at the repo root + `loadEnv(mode, envDir, 'VITE_')`        |
-| Unit tests             | Vitest `envFile: '../../.env'` + the setup files                         |
+| Unit tests             | API setup imports `load-env.ts`; the web config reuses Vite `envDir`     |
 | Integration tests      | `global-setup` resolves the URL, then publishes it to the workers        |
 | E2E harness            | `run-e2e.mjs` loads the root file and overrides per-process values       |
 | Docker Compose         | `env_file: .env` plus explicit container overrides for hosts/paths       |

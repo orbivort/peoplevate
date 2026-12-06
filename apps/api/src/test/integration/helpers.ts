@@ -49,7 +49,7 @@ export async function createUser(overrides?: {
       password_hash: passwordHash,
       role: overrides?.role ?? 'EMPLOYEE',
       status: 'ACTIVE',
-      ...(overrides?.employeeId !== undefined
+      ...(overrides?.employeeId != null
         ? { employee: { connect: { id: overrides.employeeId } } }
         : {}),
     },
@@ -74,7 +74,8 @@ export async function loginForTokens(
   const setCookie = res.headers['set-cookie'];
   const cookie = Array.isArray(setCookie) ? String(setCookie[0]) : String(setCookie ?? '');
   const match = /refresh_token=([^;]+)/.exec(cookie);
-  if (!match) {
+  const refreshToken = match?.[1];
+  if (!refreshToken) {
     throw new Error('Login response did not set the refresh_token cookie');
   }
   const body = res.body as {
@@ -83,7 +84,7 @@ export async function loginForTokens(
   };
   return {
     accessToken: body.accessToken,
-    refreshToken: match[1],
+    refreshToken,
     user: body.user,
   };
 }

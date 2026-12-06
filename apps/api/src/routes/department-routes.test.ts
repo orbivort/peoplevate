@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
+import type { Department } from '#prisma';
 
 vi.mock('../config/prisma.js', () => ({
   prisma: {
@@ -66,23 +67,62 @@ function buildApp(): express.Express {
   return app;
 }
 
+/** A fully-populated department row, so fixtures satisfy the Prisma model type. */
+function departmentRow(overrides: Partial<Department> = {}): Department {
+  return {
+    id: 'dep-1',
+    name: 'Engineering',
+    description: null,
+    parent_id: null,
+    created_at: new Date('2026-01-01'),
+    updated_at: new Date('2026-01-01'),
+    deleted_at: null,
+    ...overrides,
+  };
+}
+
+/** `departmentRow` as serialized by Express (Date fields become ISO strings). */
+const departmentRowJson = {
+  ...departmentRow(),
+  created_at: departmentRow().created_at.toISOString(),
+  updated_at: departmentRow().updated_at.toISOString(),
+};
+
+/** Shape returned by `listDepartments`, including its computed counts. */
+const departmentSummary = {
+  id: 'dep-1',
+  name: 'Engineering',
+  description: null,
+  parent: null,
+  positionCount: 0,
+  employeeCount: 0,
+  created_at: new Date('2026-01-01'),
+  updated_at: new Date('2026-01-01'),
+};
+
+const departmentSummaryJson = {
+  ...departmentSummary,
+  created_at: departmentSummary.created_at.toISOString(),
+  updated_at: departmentSummary.updated_at.toISOString(),
+};
+
 describe('department-routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocked.listDepartments.mockResolvedValue([]);
-    mocked.createDepartment.mockResolvedValue({ id: 'dep-1' });
-    mocked.updateDepartment.mockResolvedValue({ id: 'dep-1' });
+    mocked.createDepartment.mockResolvedValue(departmentRow());
+    mocked.updateDepartment.mockResolvedValue(departmentRow());
     mocked.deleteDepartment.mockResolvedValue(undefined);
   });
 
   describe('GET /api/departments', () => {
     it('lists departments', async () => {
-      mocked.listDepartments.mockResolvedValue([{ id: 'dep-1' }]);
+      mocked.listDepartments.mockResolvedValue([departmentSummary]);
 
       const res = await request(buildApp()).get('/api/departments');
 
       expect(res.status).toBe(200);
-      expect(res.body).toEqual({ departments: [{ id: 'dep-1' }] });
+      expect(res.body).toEqual({ departments: [departmentSummaryJson] });
       expect(mocked.listDepartments).toHaveBeenCalled();
     });
   });
@@ -92,7 +132,7 @@ describe('department-routes', () => {
       const res = await request(buildApp()).post('/api/departments').send({ name: 'Engineering' });
 
       expect(res.status).toBe(201);
-      expect(res.body).toEqual({ id: 'dep-1' });
+      expect(res.body).toEqual(departmentRowJson);
       expect(mocked.createDepartment).toHaveBeenCalledWith({ name: 'Engineering' });
       expect(mocked.withAuditContext).toHaveBeenCalled();
     });

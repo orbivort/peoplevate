@@ -42,13 +42,16 @@ COPY apps/web/src apps/web/src
 # Real API mode: the SPA must talk to the API at the same origin. Because
 # Nginx proxies /api to the API service, VITE_API_BASE stays empty (same
 # origin). Source maps are disabled in production unless explicitly requested.
+#
+# VITE_BASE_PATH is deliberately NOT exposed here: nginx.conf serves the build
+# from `/` with no sub-path mapping, so a non-`/` base would point every asset
+# at a location the container cannot answer. Sub-path hosting (e.g. GitHub
+# Pages project sites) builds the static assets directly instead.
 ARG VITE_USE_MOCK=false
 ARG VITE_API_BASE=
-ARG VITE_BASE_PATH=/
 ARG VITE_SOURCEMAP=false
 ENV VITE_USE_MOCK=${VITE_USE_MOCK}
 ENV VITE_API_BASE=${VITE_API_BASE}
-ENV VITE_BASE_PATH=${VITE_BASE_PATH}
 ENV VITE_SOURCEMAP=${VITE_SOURCEMAP}
 
 # Shared contracts resolve through their compiled dist/, so build them first.

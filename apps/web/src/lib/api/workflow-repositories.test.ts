@@ -25,7 +25,7 @@ describe('workflow-repositories', () => {
     api.get.mockResolvedValue({ requisitions: [{ id: 1, title: 'T' }] });
     const list = await recruitmentRepo.listRequisitions('OPEN');
     expect(api.get).toHaveBeenCalledWith('/api/recruitment/requisitions?status=OPEN');
-    expect(list[0].title).toBe('T');
+    expect(list[0]!.title).toBe('T');
     await recruitmentRepo.listRequisitions();
     expect(api.get).toHaveBeenCalledWith('/api/recruitment/requisitions');
   });
@@ -156,8 +156,8 @@ describe('workflow-repositories', () => {
     });
     const list = await attendanceRepo.balance();
     expect(list).toHaveLength(1);
-    expect(list[0].employeeId).toBe('e1');
-    expect(list[0].entitlement).toBe(10);
+    expect(list[0]!.employeeId).toBe('e1');
+    expect(list[0]!.entitlement).toBe(10);
   });
 
   it('attendanceRepo balance with empty', async () => {

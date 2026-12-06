@@ -169,7 +169,7 @@ describe('employment-change integration', () => {
       const after = await prisma.employee.findUnique({ where: { id: reportEmployee.id } });
       expect(after?.manager_id).toBe(newMgrEmployee.id);
 
-      const applied = await prisma.employmentChange.findUnique({ where: { id: change?.id } });
+      const applied = await prisma.employmentChange.findUnique({ where: { id: change!.id } });
       expect(applied?.status).toBe(ChangeStatus.APPLIED);
     });
   });

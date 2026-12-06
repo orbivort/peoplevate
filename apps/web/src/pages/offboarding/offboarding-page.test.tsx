@@ -3,6 +3,8 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
+import type { ClearanceItem } from '@/types';
+
 const useAuthMock = vi.fn();
 const departmentsState = vi.hoisted(() => ({ departments: [] as unknown[] }));
 const positionsState = vi.hoisted(() => ({ positions: [] as unknown[] }));
@@ -55,7 +57,7 @@ const records = vi.hoisted(() => [
   },
 ]);
 
-const clearanceByRecord = vi.hoisted(() => ({
+const clearanceByRecord = vi.hoisted<Record<string, ClearanceItem[]>>(() => ({
   o1: [
     {
       id: 'ci1',
@@ -74,17 +76,17 @@ const clearanceByRecord = vi.hoisted(() => ({
   ],
 }));
 
-const listMock = vi.fn(async () => records);
+const listMock = vi.fn(async (..._args: unknown[]) => records);
 const listClearanceMock = vi.fn(async (id: string) => clearanceByRecord[id] ?? []);
-const initiateMock = vi.fn(async () => ({}));
-const updateClearanceMock = vi.fn(async () => ({}));
-const closeMock = vi.fn(async () => ({}));
-const submitResignationMock = vi.fn(async () => ({}));
-const conductExitInterviewMock = vi.fn(async () => ({}));
+const initiateMock = vi.fn(async (..._args: unknown[]) => ({}));
+const updateClearanceMock = vi.fn(async (..._args: unknown[]) => ({}));
+const closeMock = vi.fn(async (..._args: unknown[]) => ({}));
+const submitResignationMock = vi.fn(async (..._args: unknown[]) => ({}));
+const conductExitInterviewMock = vi.fn(async (..._args: unknown[]) => ({}));
 
 const makeAuth = (
   perms: string[],
-  employee: Record<string, unknown> = employeesState.employees[0],
+  employee: Record<string, unknown> = employeesState.employees[0]!,
 ) => ({
   employee,
   hasPermission: vi.fn((p: string) => perms.includes(p)),
@@ -117,8 +119,8 @@ vi.mock('@/components/ui/select', () => {
   const Ctx = React.createContext<{
     items: SelectItemData[];
     setItems: (items: SelectItemData[]) => void;
-    value?: string;
-    onValueChange?: (v: string) => void;
+    value?: string | undefined;
+    onValueChange?: ((v: string) => void) | undefined;
   }>({ items: [], setItems: () => {} });
   const Select = ({
     children,
@@ -184,7 +186,7 @@ vi.mock('@/data/data-layer', () => ({
 vi.mock('@/lib/api/workflow-repositories', () => ({
   offboardingRepo: {
     list: (...args: unknown[]) => listMock(...args),
-    listClearance: (...args: unknown[]) => listClearanceMock(...args),
+    listClearance: (id: string) => listClearanceMock(id),
     initiateTermination: (...args: unknown[]) => initiateMock(...args),
     updateClearanceItem: (...args: unknown[]) => updateClearanceMock(...args),
     close: (...args: unknown[]) => closeMock(...args),
@@ -360,10 +362,10 @@ describe('OffboardingPage', () => {
     fireEvent.change(screen.getByPlaceholderText(/hr representative name/i), {
       target: { value: 'Jing Zhao' },
     });
-    fireEvent.change(screen.getAllByPlaceholderText(/primary reason for leaving/i)[0], {
+    fireEvent.change(screen.getAllByPlaceholderText(/primary reason for leaving/i)[0]!, {
       target: { value: 'Better opportunity' },
     });
-    fireEvent.change(screen.getAllByPlaceholderText(/employee's response/i)[0], {
+    fireEvent.change(screen.getAllByPlaceholderText(/employee's response/i)[0]!, {
       target: { value: 'Great place to work.' },
     });
     await user.click(screen.getByRole('button', { name: /save interview/i }));

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { EmploymentStatus, EmploymentType, Gender } from '#prisma';
+import { EmploymentStatus, EmploymentType, Gender, type Employee } from '#prisma';
 
 vi.mock('../config/prisma.js', () => ({
   prisma: {
@@ -128,6 +128,39 @@ function employeeRow(overrides: Record<string, unknown> = {}): Record<string, un
   };
 }
 
+/** A complete employee scalar row, for mocks typed as the full Prisma model. */
+function employeeModel(overrides: Partial<Employee> = {}): Employee {
+  return {
+    id: 'e1',
+    employee_no: 'E-001',
+    first_name: 'Ann',
+    last_name: 'Lee',
+    date_of_birth: new Date('1990-01-01'),
+    gender: Gender.FEMALE,
+    national_id_encrypted: 'nid-enc',
+    email: 'ann@example.com',
+    phone: '123',
+    address: 'Somewhere',
+    emergency_contact_name: 'Bob',
+    emergency_contact_relationship: 'Spouse',
+    emergency_contact_phone: '999',
+    department_id: 'd1',
+    position_id: 'p1',
+    manager_id: null,
+    hire_date: new Date('2024-01-01'),
+    employment_type: EmploymentType.FULL_TIME,
+    salary_encrypted: 'sal-enc',
+    status: EmploymentStatus.ACTIVE,
+    deactivation_date: null,
+    avatar_url: null,
+    created_at: new Date('2024-01-01'),
+    updated_at: new Date('2024-01-02'),
+    deleted_at: null,
+    user_id: null,
+    ...overrides,
+  };
+}
+
 describe('employee-service', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -192,7 +225,7 @@ describe('employee-service', () => {
         departmentId: 'dep-1',
       });
 
-      const where = mocked.employeeFindMany.mock.calls[0][0].where as Record<string, unknown>;
+      const where = mocked.employeeFindMany.mock.calls[0]?.[0]?.where as Record<string, unknown>;
       expect(where.status).toBe('ACTIVE');
       expect(where.department_id).toBe('dep-1');
       expect(Array.isArray(where.OR)).toBe(true);
@@ -732,7 +765,7 @@ describe('employee-service', () => {
         departmentId: 'dep-1',
         positionId: 'pos-1',
         hireDate: new Date('2026-01-01'),
-        employmentType: EmploymentType.CONTRACTOR,
+        employmentType: EmploymentType.CONTRACT,
       });
 
       expect(result).toEqual({ id: 'emp-2', employeeNo: 'EMP-2026-0004' });
@@ -824,8 +857,8 @@ describe('employee-service', () => {
       userEmail: 'me@example.com',
     };
 
-    function selfRow(overrides: Record<string, unknown> = {}): Record<string, unknown> {
-      return {
+    function selfRow(overrides: Partial<Employee> = {}): Employee {
+      return employeeModel({
         id: 'e1',
         user_id: 'u1',
         phone: '',
@@ -834,7 +867,7 @@ describe('employee-service', () => {
         emergency_contact_relationship: '',
         emergency_contact_phone: '',
         ...overrides,
-      };
+      });
     }
 
     it('throws 404 when the employee does not exist', async () => {
@@ -1024,14 +1057,18 @@ describe('employee-service', () => {
     });
 
     it('throws 403 when the avatar belongs to another user', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({ id: 'e1', user_id: 'other', avatar_url: null });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({ id: 'e1', user_id: 'other', avatar_url: null }),
+      );
 
       await expectHttpError(setAvatar(baseAvatarParams), 403, 'your own avatar');
       expect(mocked.employeeUpdate).not.toHaveBeenCalled();
     });
 
     it('sets the avatar url without deleting when none existed before', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({ id: 'e1', user_id: 'u1', avatar_url: null });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({ id: 'e1', user_id: 'u1', avatar_url: null }),
+      );
       mocked.employeeUpdate.mockResolvedValue({} as never);
 
       const avatarUrl = await setAvatar(baseAvatarParams);
@@ -1046,11 +1083,13 @@ describe('employee-service', () => {
     });
 
     it('deletes the previous avatar file when one existed', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({
-        id: 'e1',
-        user_id: 'u1',
-        avatar_url: '/api/employees/e1/avatar/old-9.png',
-      });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({
+          id: 'e1',
+          user_id: 'u1',
+          avatar_url: '/api/employees/e1/avatar/old-9.png',
+        }),
+      );
       mocked.employeeUpdate.mockResolvedValue({} as never);
 
       await setAvatar(baseAvatarParams);
@@ -1059,11 +1098,13 @@ describe('employee-service', () => {
     });
 
     it('ignores a file-delete error for the previous avatar', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({
-        id: 'e1',
-        user_id: 'u1',
-        avatar_url: '/api/employees/e1/avatar/old-9.png',
-      });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({
+          id: 'e1',
+          user_id: 'u1',
+          avatar_url: '/api/employees/e1/avatar/old-9.png',
+        }),
+      );
       mocked.employeeUpdate.mockResolvedValue({} as never);
       mocked.fsUnlink.mockRejectedValueOnce(new Error('ENOENT'));
 
@@ -1088,14 +1129,18 @@ describe('employee-service', () => {
     });
 
     it('throws 403 when removing another user avatar', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({ id: 'e1', user_id: 'other', avatar_url: 'x' });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({ id: 'e1', user_id: 'other', avatar_url: 'x' }),
+      );
 
       await expectHttpError(removeAvatar(baseRemoveParams), 403, 'your own avatar');
       expect(mocked.employeeUpdate).not.toHaveBeenCalled();
     });
 
     it('returns without changes when there is no avatar to remove', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({ id: 'e1', user_id: 'u1', avatar_url: null });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({ id: 'e1', user_id: 'u1', avatar_url: null }),
+      );
 
       await removeAvatar(baseRemoveParams);
 
@@ -1104,11 +1149,13 @@ describe('employee-service', () => {
     });
 
     it('removes the avatar and deletes the file for a self-owned avatar', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({
-        id: 'e1',
-        user_id: 'u1',
-        avatar_url: '/api/employees/e1/avatar/pic-1.jpg',
-      });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({
+          id: 'e1',
+          user_id: 'u1',
+          avatar_url: '/api/employees/e1/avatar/pic-1.jpg',
+        }),
+      );
       mocked.employeeUpdate.mockResolvedValue({} as never);
 
       await removeAvatar(baseRemoveParams);
@@ -1122,11 +1169,13 @@ describe('employee-service', () => {
     });
 
     it('ignores a file-delete error during removal', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({
-        id: 'e1',
-        user_id: 'u1',
-        avatar_url: '/api/employees/e1/avatar/pic-1.jpg',
-      });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({
+          id: 'e1',
+          user_id: 'u1',
+          avatar_url: '/api/employees/e1/avatar/pic-1.jpg',
+        }),
+      );
       mocked.employeeUpdate.mockResolvedValue({} as never);
       mocked.fsUnlink.mockRejectedValueOnce(new Error('ENOENT'));
 
@@ -1145,17 +1194,21 @@ describe('employee-service', () => {
     });
 
     it('returns null when the employee has no avatar', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({ id: 'e1', user_id: 'u1', avatar_url: null });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({ id: 'e1', user_id: 'u1', avatar_url: null }),
+      );
 
       expect(await getAvatarPath(baseGetParams)).toBeNull();
     });
 
     it('throws 403 when an EMPLOYEE views another employee avatar', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({
-        id: 'e1',
-        user_id: 'other',
-        avatar_url: '/api/employees/e1/avatar/pic.png',
-      });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({
+          id: 'e1',
+          user_id: 'other',
+          avatar_url: '/api/employees/e1/avatar/pic.png',
+        }),
+      );
 
       await expectHttpError(
         getAvatarPath({ ...baseGetParams, role: 'EMPLOYEE' }),
@@ -1165,24 +1218,28 @@ describe('employee-service', () => {
     });
 
     it('allows an EMPLOYEE to view their own avatar', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({
-        id: 'e1',
-        user_id: 'u1',
-        avatar_url: '/api/employees/e1/avatar/pic.png',
-      });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({
+          id: 'e1',
+          user_id: 'u1',
+          avatar_url: '/api/employees/e1/avatar/pic.png',
+        }),
+      );
 
       const result = await getAvatarPath({ ...baseGetParams, role: 'EMPLOYEE' });
       expect(result).toEqual({ filePath: '/uploads/avatars/pic.png', mimeType: 'image/png' });
     });
 
     it('throws 403 for a MANAGER viewing an unrelated employee', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({
-        id: 'e1',
-        user_id: 'someone',
-        avatar_url: '/api/employees/e1/avatar/pic.jpg',
-        manager_id: 'another',
-      });
-      mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr' });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({
+          id: 'e1',
+          user_id: 'someone',
+          avatar_url: '/api/employees/e1/avatar/pic.jpg',
+          manager_id: 'another',
+        }),
+      );
+      mocked.employeeFindUnique.mockResolvedValue(employeeModel({ id: 'mgr' }));
 
       await expectHttpError(
         getAvatarPath({ ...baseGetParams, role: 'MANAGER' }),
@@ -1192,26 +1249,30 @@ describe('employee-service', () => {
     });
 
     it('allows a MANAGER to view a direct report avatar', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({
-        id: 'e1',
-        user_id: 'report',
-        avatar_url: '/api/employees/e1/avatar/pic.webp',
-        manager_id: 'mgr',
-      });
-      mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr' });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({
+          id: 'e1',
+          user_id: 'report',
+          avatar_url: '/api/employees/e1/avatar/pic.webp',
+          manager_id: 'mgr',
+        }),
+      );
+      mocked.employeeFindUnique.mockResolvedValue(employeeModel({ id: 'mgr' }));
 
       const result = await getAvatarPath({ ...baseGetParams, role: 'MANAGER' });
       expect(result).toEqual({ filePath: '/uploads/avatars/pic.webp', mimeType: 'image/webp' });
     });
 
     it('blocks a MANAGER from viewing their own avatar when not a direct report', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({
-        id: 'e1',
-        user_id: 'mgr',
-        avatar_url: '/api/employees/e1/avatar/pic.png',
-        manager_id: undefined,
-      });
-      mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr' });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({
+          id: 'e1',
+          user_id: 'mgr',
+          avatar_url: '/api/employees/e1/avatar/pic.png',
+          manager_id: null,
+        }),
+      );
+      mocked.employeeFindUnique.mockResolvedValue(employeeModel({ id: 'mgr' }));
 
       await expectHttpError(
         getAvatarPath({ ...baseGetParams, role: 'MANAGER' }),
@@ -1221,11 +1282,13 @@ describe('employee-service', () => {
     });
 
     it('maps jpg extension to image/jpeg and handles no extension gracefully', async () => {
-      mocked.employeeFindFirst.mockResolvedValue({
-        id: 'e1',
-        user_id: 'u1',
-        avatar_url: '/api/employees/e1/avatar/pic.JPG',
-      });
+      mocked.employeeFindFirst.mockResolvedValue(
+        employeeModel({
+          id: 'e1',
+          user_id: 'u1',
+          avatar_url: '/api/employees/e1/avatar/pic.JPG',
+        }),
+      );
 
       const result = await getAvatarPath(baseGetParams);
       expect(result?.mimeType).toBe('image/jpeg');

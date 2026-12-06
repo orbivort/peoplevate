@@ -127,6 +127,12 @@ const baseUser = {
   failed_login_count: 0,
   role: UserRole.EMPLOYEE,
   status: UserStatus.ACTIVE,
+  setup_token: null,
+  setup_token_expires: null,
+  reset_token: null,
+  reset_token_expires: null,
+  created_at: new Date('2026-01-01T00:00:00Z'),
+  updated_at: new Date('2026-01-01T00:00:00Z'),
   employee: { id: 'emp-1' },
 };
 
@@ -195,7 +201,7 @@ describe('auth-service', () => {
     });
 
     it('rejects a soft-deleted user', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser, deleted_at: new Date() } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser, deleted_at: new Date() });
       await expectHttpError(
         login('john@example.com', 'Password123!'),
         401,
@@ -207,7 +213,7 @@ describe('auth-service', () => {
       mockedUser.findUnique.mockResolvedValue({
         ...baseUser,
         status: UserStatus.DEACTIVATED,
-      } as never);
+      });
       await expectHttpError(
         login('john@example.com', 'Password123!'),
         401,
@@ -219,7 +225,7 @@ describe('auth-service', () => {
       mockedUser.findUnique.mockResolvedValue({
         ...baseUser,
         locked_until: new Date(Date.now() + 60_000),
-      } as never);
+      });
       await expectHttpError(
         login('john@example.com', 'Password123!'),
         423,
@@ -231,7 +237,7 @@ describe('auth-service', () => {
       mockedUser.findUnique.mockResolvedValue({
         ...baseUser,
         status: UserStatus.PENDING_SETUP,
-      } as never);
+      });
       await expectHttpError(
         login('john@example.com', 'Password123!'),
         403,
@@ -240,7 +246,7 @@ describe('auth-service', () => {
     });
 
     it('rejects when the user has no password hash', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser, password_hash: null } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser, password_hash: null });
       await expectHttpError(
         login('john@example.com', 'Password123!'),
         401,
@@ -249,7 +255,7 @@ describe('auth-service', () => {
     });
 
     it('increments the failed-login count on a wrong password', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser, failed_login_count: 1 } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser, failed_login_count: 1 });
       mockedVerifyPassword.mockResolvedValue(false);
       mockedUser.update.mockResolvedValue({} as never);
 
@@ -262,7 +268,7 @@ describe('auth-service', () => {
     });
 
     it('records the failed login and feeds the spike detector with the client IP', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser, failed_login_count: 0 } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser, failed_login_count: 0 });
       mockedVerifyPassword.mockResolvedValue(false);
       mockedUser.update.mockResolvedValue({} as never);
 
@@ -285,7 +291,7 @@ describe('auth-service', () => {
     });
 
     it('does not run the spike detector when the IP is absent', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser, failed_login_count: 0 } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser, failed_login_count: 0 });
       mockedVerifyPassword.mockResolvedValue(false);
       mockedUser.update.mockResolvedValue({} as never);
 
@@ -295,7 +301,7 @@ describe('auth-service', () => {
     });
 
     it('locks the account and notifies when the threshold is reached', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser, failed_login_count: 4 } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser, failed_login_count: 4 });
       mockedVerifyPassword.mockResolvedValue(false);
       mockedUser.update.mockResolvedValue({} as never);
       mockedSendLockoutNotification.mockResolvedValue(undefined);
@@ -306,7 +312,7 @@ describe('auth-service', () => {
         'Account is locked. Try again later or contact HR.',
       );
 
-      const updateCall = mockedUser.update.mock.calls[0][0] as {
+      const updateCall = mockedUser.update.mock.calls[0]![0] as {
         data: { failed_login_count: number; locked_until: Date | null };
       };
       expect(updateCall.data.failed_login_count).toBe(5);
@@ -315,13 +321,13 @@ describe('auth-service', () => {
     });
 
     it('does not lock when below the threshold', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser, failed_login_count: 0 } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser, failed_login_count: 0 });
       mockedVerifyPassword.mockResolvedValue(false);
       mockedUser.update.mockResolvedValue({} as never);
 
       await expectHttpError(login('john@example.com', 'wrong'), 401, 'Invalid email or password');
 
-      const updateCall = mockedUser.update.mock.calls[0][0] as {
+      const updateCall = mockedUser.update.mock.calls[0]![0] as {
         data: { failed_login_count: number; locked_until: Date | null };
       };
       expect(updateCall.data.failed_login_count).toBe(1);
@@ -382,7 +388,7 @@ describe('auth-service', () => {
         user: { id: 'user-1', email: 'john@example.com', role: 'EMPLOYEE', employeeId: 'emp-1' },
       });
       // New token issued in the same family
-      const createCall = mockedRefreshToken.create.mock.calls[0][0] as {
+      const createCall = mockedRefreshToken.create.mock.calls[0]![0] as {
         data: { family_id: string };
       };
       expect(createCall.data.family_id).toBe('family-1');
@@ -498,7 +504,7 @@ describe('auth-service', () => {
 
   describe('requestPasswordReset', () => {
     it('sends a reset email and stores a hashed token', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser });
       mockedGenerateToken.mockReturnValue('raw-reset-token');
       mockedHashToken.mockReturnValue('hashed-reset-token');
       mockedUser.update.mockResolvedValue({} as never);
@@ -528,7 +534,7 @@ describe('auth-service', () => {
     });
 
     it('returns silently for a deleted user', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser, deleted_at: new Date() } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser, deleted_at: new Date() });
       await expect(requestPasswordReset('john@example.com')).resolves.toBeUndefined();
       expect(mockedUser.update).not.toHaveBeenCalled();
     });
@@ -542,7 +548,7 @@ describe('auth-service', () => {
         ...baseUser,
         reset_token: 'hashed-reset-token',
         reset_token_expires: new Date(Date.now() + 3_600_000),
-      } as never);
+      });
       mockedHashPassword.mockResolvedValue('new-hashed-password');
       mockedUser.update.mockResolvedValue({} as never);
 
@@ -590,7 +596,7 @@ describe('auth-service', () => {
         ...baseUser,
         reset_token: 'hashed-reset-token',
         reset_token_expires: new Date(Date.now() - 1000),
-      } as never);
+      });
       await expectHttpError(
         resetPassword('raw-token', 'NewPassword123!'),
         400,
@@ -601,7 +607,7 @@ describe('auth-service', () => {
     it('rejects when there is no reset expiry', async () => {
       mockedValidatePasswordPolicy.mockReturnValue({ valid: true, errors: [] });
       mockedHashToken.mockReturnValue('hashed-reset-token');
-      mockedUser.findFirst.mockResolvedValue({ ...baseUser, reset_token_expires: null } as never);
+      mockedUser.findFirst.mockResolvedValue({ ...baseUser, reset_token_expires: null });
       await expectHttpError(
         resetPassword('raw-token', 'NewPassword123!'),
         400,
@@ -618,7 +624,7 @@ describe('auth-service', () => {
         ...baseUser,
         setup_token: 'hashed-setup-token',
         setup_token_expires: new Date(Date.now() + 3_600_000),
-      } as never);
+      });
       mockedHashPassword.mockResolvedValue('new-hashed-password');
       mockedUser.update.mockResolvedValue({} as never);
 
@@ -658,7 +664,7 @@ describe('auth-service', () => {
         ...baseUser,
         setup_token: 'hashed-setup-token',
         setup_token_expires: new Date(Date.now() - 1000),
-      } as never);
+      });
       await expectHttpError(
         setupAccount('raw-token', 'NewPassword123!'),
         400,
@@ -708,12 +714,12 @@ describe('auth-service', () => {
         actorName: 'Admin',
       });
 
-      const createCall = mockedUser.create.mock.calls[0][0] as { data: { employee: unknown } };
+      const createCall = mockedUser.create.mock.calls[0]![0] as { data: { employee: unknown } };
       expect(createCall.data.employee).toEqual({ connect: { id: 'emp-9' } });
     });
 
     it('rejects when the email is already registered', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser });
       await expectHttpError(
         inviteUser({
           email: 'john@example.com',
@@ -729,7 +735,7 @@ describe('auth-service', () => {
 
   describe('changeUserRole', () => {
     it('updates the user role', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser });
       mockedUser.update.mockResolvedValue({} as never);
 
       await changeUserRole({ userId: 'user-1', newRole: UserRole.MANAGER, actorId: 'admin-1' });
@@ -760,7 +766,7 @@ describe('auth-service', () => {
 
   describe('changeUserStatus', () => {
     it('updates the user status', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser });
       mockedUser.update.mockResolvedValue({} as never);
 
       await changeUserStatus({
@@ -795,7 +801,7 @@ describe('auth-service', () => {
 
   describe('adminResetPassword', () => {
     it('resets the password and emails a reset token', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser });
       mockedGenerateToken.mockReturnValue('admin-reset-token');
       mockedHashToken.mockReturnValue('hashed-admin-token');
       mockedUser.update.mockResolvedValue({} as never);
@@ -828,7 +834,7 @@ describe('auth-service', () => {
 
   describe('deleteUser', () => {
     it('soft-deletes the user and revokes active refresh tokens', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser });
       mockedRefreshToken.updateMany.mockResolvedValue({ count: 1 });
       mockedUser.update.mockResolvedValue({} as never);
       mockedTransaction.mockResolvedValue([]);
@@ -865,7 +871,7 @@ describe('auth-service', () => {
     });
 
     it('rejects an already-deleted user', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser, deleted_at: new Date() } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser, deleted_at: new Date() });
       await expectHttpError(
         deleteUser({ userId: 'user-1', actorId: 'admin-1' }),
         404,
@@ -877,7 +883,7 @@ describe('auth-service', () => {
 
   describe('changePassword', () => {
     it('changes the password and revokes other sessions when current password is correct', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser });
       mockedVerifyPassword
         // First call: verify current password → true
         .mockResolvedValueOnce(true)
@@ -916,7 +922,7 @@ describe('auth-service', () => {
     });
 
     it('rejects when current password is incorrect', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser });
       mockedVerifyPassword.mockResolvedValueOnce(false);
 
       await expectHttpError(
@@ -936,7 +942,7 @@ describe('auth-service', () => {
     });
 
     it('rejects when new password fails policy', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser });
       mockedVerifyPassword.mockResolvedValueOnce(true);
       mockedValidatePasswordPolicy.mockReturnValue({
         valid: false,
@@ -957,7 +963,7 @@ describe('auth-service', () => {
     });
 
     it('rejects when new password is the same as current', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser });
       // First call: verify current password → true
       // Second call: check new !== current → true (new password matches current)
       mockedVerifyPassword.mockResolvedValueOnce(true).mockResolvedValueOnce(true);
@@ -977,7 +983,7 @@ describe('auth-service', () => {
     });
 
     it('revokes all tokens when no current family ID is provided', async () => {
-      mockedUser.findUnique.mockResolvedValue({ ...baseUser } as never);
+      mockedUser.findUnique.mockResolvedValue({ ...baseUser });
       mockedVerifyPassword.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
       mockedValidatePasswordPolicy.mockReturnValue({ valid: true, errors: [] });
       mockedHashPassword.mockResolvedValue('new-hash');

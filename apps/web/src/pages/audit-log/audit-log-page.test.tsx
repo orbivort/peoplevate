@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import type { AuditLogQueryParams } from '@/types';
+
 // Hoisted mutable mocks
 const useAuthMock = vi.fn();
 const hasPermissionMock = vi.fn(() => true);
@@ -12,7 +14,7 @@ const auditLogState = vi.hoisted(() => ({
   error: null as string | null,
   mode: 'mock' as const,
 }));
-const useAuditLogMock = vi.fn(() => ({
+const useAuditLogMock = vi.fn((_params: AuditLogQueryParams) => ({
   ...auditLogState,
   reload: reloadMock,
 }));
@@ -51,7 +53,7 @@ vi.mock('@/data/data-layer', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return {
     ...actual,
-    useAuditLog: (params: unknown) => {
+    useAuditLog: (params: AuditLogQueryParams) => {
       useAuditLogMock(params);
       return { ...auditLogState, reload: reloadMock };
     },
@@ -128,6 +130,13 @@ function pageSizeSelect(): HTMLSelectElement {
   return size;
 }
 
+/** The most recent query params handed to `useAuditLog`. */
+function lastAuditLogParams(): AuditLogQueryParams {
+  const call = useAuditLogMock.mock.calls.at(-1);
+  if (!call) throw new Error('useAuditLog has not been called');
+  return call[0];
+}
+
 beforeEach(() => {
   useAuthMock.mockReturnValue({
     user: { id: 'u1', role: 'admin', name: 'Alice Admin' },
@@ -185,10 +194,7 @@ describe('AuditLogPage', () => {
     await user.type(search, 'Department');
     // The page resets to page 1 and the next fetch includes the search query.
     await waitFor(() => {
-      const lastCall = useAuditLogMock.mock.calls.at(-1)?.[0] as {
-        search?: string;
-        page: number;
-      };
+      const lastCall = lastAuditLogParams();
       expect(lastCall.search).toBe('Department');
       expect(lastCall.page).toBe(1);
     });
@@ -202,16 +208,13 @@ describe('AuditLogPage', () => {
     // Navigate to the next page.
     await user.click(await screen.findByLabelText('Next page'));
     await waitFor(() => {
-      const lastCall = useAuditLogMock.mock.calls.at(-1)?.[0] as { page: number };
+      const lastCall = lastAuditLogParams();
       expect(lastCall.page).toBe(2);
     });
     // Change the entity filter -> page resets to 1.
     await user.selectOptions(entitySelect(), 'departments');
     await waitFor(() => {
-      const lastCall = useAuditLogMock.mock.calls.at(-1)?.[0] as {
-        page: number;
-        entity: string;
-      };
+      const lastCall = lastAuditLogParams();
       expect(lastCall.page).toBe(1);
       expect(lastCall.entity).toBe('departments');
     });
@@ -224,16 +227,13 @@ describe('AuditLogPage', () => {
     render(<AuditLogPage />);
     await user.click(await screen.findByLabelText('Next page'));
     await waitFor(() => {
-      const lastCall = useAuditLogMock.mock.calls.at(-1)?.[0] as { page: number };
+      const lastCall = lastAuditLogParams();
       expect(lastCall.page).toBe(2);
     });
     // Change the page size select -> page resets to 1.
     await user.selectOptions(pageSizeSelect(), '50');
     await waitFor(() => {
-      const lastCall = useAuditLogMock.mock.calls.at(-1)?.[0] as {
-        page: number;
-        pageSize: number;
-      };
+      const lastCall = lastAuditLogParams();
       expect(lastCall.page).toBe(1);
       expect(lastCall.pageSize).toBe(50);
     });
@@ -251,7 +251,7 @@ describe('AuditLogPage', () => {
     setAuditLog(sampleEntries, 2);
     render(<AuditLogPage />);
     await waitFor(() => {
-      const lastCall = useAuditLogMock.mock.calls.at(-1)?.[0] as { hrScoped: boolean };
+      const lastCall = lastAuditLogParams();
       expect(lastCall.hrScoped).toBe(false);
     });
   });
@@ -261,7 +261,7 @@ describe('AuditLogPage', () => {
     setAuditLog(sampleEntries, 2);
     render(<AuditLogPage />);
     await waitFor(() => {
-      const lastCall = useAuditLogMock.mock.calls.at(-1)?.[0] as { hrScoped: boolean };
+      const lastCall = lastAuditLogParams();
       expect(lastCall.hrScoped).toBe(true);
     });
   });
@@ -291,10 +291,7 @@ describe('AuditLogPage', () => {
     const input = screen.getByPlaceholderText(/filter by user/i);
     await user.type(input, 'jing');
     await waitFor(() => {
-      const lastCall = useAuditLogMock.mock.calls.at(-1)?.[0] as {
-        user?: string;
-        page: number;
-      };
+      const lastCall = lastAuditLogParams();
       expect(lastCall.user).toBe('jing');
       expect(lastCall.page).toBe(1);
     });
@@ -307,11 +304,7 @@ describe('AuditLogPage', () => {
     await user.type(screen.getByLabelText('From date'), '2026-01-01');
     await user.type(screen.getByLabelText('To date'), '2026-01-31');
     await waitFor(() => {
-      const lastCall = useAuditLogMock.mock.calls.at(-1)?.[0] as {
-        from?: string;
-        to?: string;
-        page: number;
-      };
+      const lastCall = lastAuditLogParams();
       expect(lastCall.from).toBe('2026-01-01');
       expect(lastCall.to).toBe('2026-01-31');
       expect(lastCall.page).toBe(1);

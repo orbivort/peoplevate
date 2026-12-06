@@ -345,7 +345,7 @@ describe('UserManagementPage', () => {
     render(<UserManagementPage />);
 
     // The filter select is the first combobox on the page.
-    const filterSelect = screen.getAllByRole('combobox')[0];
+    const filterSelect = screen.getAllByRole('combobox')[0]!;
     await user.selectOptions(filterSelect, 'HR Manager');
 
     expect(screen.getByText('Emeka Diallo')).toBeInTheDocument();

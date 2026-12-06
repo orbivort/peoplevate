@@ -205,6 +205,10 @@ jobs:
             image: backend
             flag: backend
             coverage: apps/api/coverage
+          - dir: contracts
+            filter: '@peoplevate/contracts'
+            flag: contracts
+            coverage: packages/contracts/coverage
 
     env:
       # Backend tests only need a resolvable DATABASE_URL for Prisma's CLI

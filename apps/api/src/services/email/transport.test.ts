@@ -108,8 +108,8 @@ describe('MockTransport + Mailbox', () => {
     await new MockTransport(local).deliver({ to: 'a@example.com', subject: 'S1', html: 'x' });
 
     const snapshot = local.all();
-    snapshot[0].subject = 'tampered';
+    snapshot[0]!.subject = 'tampered';
 
-    expect(local.all()[0].subject).toBe('S1');
+    expect(local.all()[0]!.subject).toBe('S1');
   });
 });

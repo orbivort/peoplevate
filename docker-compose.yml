@@ -143,11 +143,11 @@ services:
       context: .
       dockerfile: apps/web/Dockerfile
       args:
-        # Production build defaults; override in .env when deploying behind a
-        # different origin or sub-path.
+        # Production build defaults. The image is always served from `/` by the
+        # bundled Nginx config, so VITE_BASE_PATH is intentionally not a build
+        # arg here (see apps/web/Dockerfile).
         VITE_USE_MOCK: ${VITE_USE_MOCK:-false}
         VITE_API_BASE: ${VITE_API_BASE:-}
-        VITE_BASE_PATH: ${VITE_BASE_PATH:-/}
         VITE_SOURCEMAP: ${VITE_SOURCEMAP:-false}
     container_name: peoplevate-frontend
     restart: unless-stopped

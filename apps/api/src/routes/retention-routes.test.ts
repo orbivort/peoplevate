@@ -204,7 +204,7 @@ describe('retention-routes (GDPR RBAC)', () => {
         retentionYears: 10,
         action: 'HARD_DELETE',
       });
-      const call = mocked.upsertPolicy.mock.calls[0][0] as Record<string, unknown>;
+      const call = mocked.upsertPolicy.mock.calls[0]![0] as Record<string, unknown>;
       expect(call.description).toBeUndefined();
       expect(call.isDefault).toBeUndefined();
     });

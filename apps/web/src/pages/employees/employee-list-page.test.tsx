@@ -2,14 +2,22 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import type { DataMode } from '@/data/data-layer';
+
 // Hoisted mutable mocks
 const useAuthMock = vi.fn();
 const navigateMock = vi.fn();
-const listState = vi.hoisted(() => ({
-  employees: [] as Record<string, unknown>[],
-  departments: [] as Record<string, unknown>[],
-  error: null as string | null,
-  mode: 'live' as const,
+type ListState = {
+  employees: Record<string, unknown>[];
+  departments: Record<string, unknown>[];
+  error: string | null;
+  mode: DataMode;
+};
+const listState = vi.hoisted<ListState>(() => ({
+  employees: [],
+  departments: [],
+  error: null,
+  mode: 'api',
 }));
 
 vi.mock('@/contexts/auth-context', () => ({
@@ -113,7 +121,7 @@ beforeEach(() => {
   listState.employees = employees;
   listState.departments = departments;
   listState.error = null;
-  listState.mode = 'live';
+  listState.mode = 'api';
   navigateMock.mockReset();
   useAuthMock.mockReturnValue(makeAuth());
 });

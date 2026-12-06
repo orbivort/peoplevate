@@ -150,7 +150,7 @@ describe('retention-service', () => {
 
       const result = await dryRunPurge();
       expect(result).toHaveLength(1);
-      expect(result[0].entityId).toBe('c-1');
+      expect(result[0]!.entityId).toBe('c-1');
     });
   });
 

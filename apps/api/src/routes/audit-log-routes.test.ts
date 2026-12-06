@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
-import { AuditEntity } from '#prisma';
+import { AuditEntity, type AuditLog } from '#prisma';
 
 vi.mock('../config/prisma.js', () => ({
   prisma: {
@@ -55,10 +55,26 @@ function buildApp(): express.Express {
   return app;
 }
 
+/** A fully-populated audit row, so fixtures satisfy the Prisma model type. */
+function auditLogRow(overrides: Partial<AuditLog> = {}): AuditLog {
+  return {
+    id: 'log1',
+    actor_id: 'u-1',
+    actor_name: 'Jane Doe',
+    action: 'UPDATE',
+    entity: 'EMPLOYEES',
+    entity_id: 'emp-1',
+    old_value: {},
+    new_value: {},
+    timestamp: new Date('2026-08-07T10:00:00Z'),
+    ...overrides,
+  };
+}
+
 describe('audit-log-routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocked.findMany.mockResolvedValue([{ id: 'log1' }]);
+    mocked.findMany.mockResolvedValue([auditLogRow()]);
     mocked.count.mockResolvedValue(1);
   });
 
@@ -110,7 +126,7 @@ describe('audit-log-routes', () => {
     it('applies search and action filters', async () => {
       await request(buildApp()).get('/api/audit-log?action=CREATE&search=john');
 
-      const where = mocked.findMany.mock.calls[0][0].where as Record<string, unknown>;
+      const where = mocked.findMany.mock.calls[0]![0]!.where as Record<string, unknown>;
       expect(where.action).toBe('CREATE');
       const and = where.AND as Record<string, unknown>[];
       expect(Array.isArray(and)).toBe(true);
@@ -120,7 +136,7 @@ describe('audit-log-routes', () => {
     it('applies a user (actor) filter alongside other conditions', async () => {
       await request(buildApp()).get('/api/audit-log?user=grace');
 
-      const where = mocked.findMany.mock.calls[0][0].where as Record<string, unknown>;
+      const where = mocked.findMany.mock.calls[0]![0]!.where as Record<string, unknown>;
       const and = where.AND as Record<string, unknown>[];
       expect(Array.isArray(and)).toBe(true);
       const or = and.find((c) => Array.isArray(c.OR))?.OR as Record<string, unknown>[];
@@ -131,7 +147,7 @@ describe('audit-log-routes', () => {
     it('keeps search and user filters as independent AND conditions', async () => {
       await request(buildApp()).get('/api/audit-log?search=john&user=grace');
 
-      const where = mocked.findMany.mock.calls[0][0].where as Record<string, unknown>;
+      const where = mocked.findMany.mock.calls[0]![0]!.where as Record<string, unknown>;
       const and = where.AND as Record<string, unknown>[];
       // Two separate OR-groups: one for the free-text search, one for the user.
       expect(and).toHaveLength(2);
@@ -148,7 +164,7 @@ describe('audit-log-routes', () => {
     it('applies an inclusive date-range filter and extends the end-of-day bound', async () => {
       await request(buildApp()).get('/api/audit-log?from=2026-01-01&to=2026-01-15');
 
-      const where = mocked.findMany.mock.calls[0][0].where as Record<string, unknown>;
+      const where = mocked.findMany.mock.calls[0]![0]!.where as Record<string, unknown>;
       const ts = where.timestamp as { gte: Date; lte: Date };
       expect(ts.gte.toISOString().startsWith('2026-01-01')).toBe(true);
       // `to` bound extends to the end of the day so entries on 2026-01-15 count.
@@ -159,7 +175,7 @@ describe('audit-log-routes', () => {
     it('ignores an invalid date-range bound instead of erroring', async () => {
       await request(buildApp()).get('/api/audit-log?from=not-a-date');
 
-      const where = mocked.findMany.mock.calls[0][0].where as Record<string, unknown>;
+      const where = mocked.findMany.mock.calls[0]![0]!.where as Record<string, unknown>;
       expect(where.timestamp).toBeUndefined();
     });
 
@@ -169,7 +185,7 @@ describe('audit-log-routes', () => {
       for (const action of gdprActions) {
         mocked.findMany.mockClear();
         await request(buildApp()).get(`/api/audit-log?action=${action}`);
-        const where = mocked.findMany.mock.calls[0][0].where as Record<string, unknown>;
+        const where = mocked.findMany.mock.calls[0]![0]!.where as Record<string, unknown>;
         expect(where.action).toBe(action);
       }
     });
@@ -186,7 +202,7 @@ describe('audit-log-routes', () => {
       for (const entity of gdprEntities) {
         mocked.findMany.mockClear();
         await request(buildApp()).get(`/api/audit-log?entity=${entity}`);
-        const where = mocked.findMany.mock.calls[0][0].where as Record<string, unknown>;
+        const where = mocked.findMany.mock.calls[0]![0]!.where as Record<string, unknown>;
         expect(where.entity).toBe(entity);
       }
     });
@@ -212,18 +228,20 @@ describe('audit-log-routes', () => {
 
     it('paginates with page/pageSize and computes totalPages', async () => {
       mocked.count.mockResolvedValue(60);
-      mocked.findMany.mockResolvedValue([
-        { id: 'log-a' },
-        { id: 'log-b' },
-        { id: 'log-c' },
-        { id: 'log-d' },
-        { id: 'log-e' },
-        { id: 'log-f' },
-        { id: 'log-g' },
-        { id: 'log-h' },
-        { id: 'log-i' },
-        { id: 'log-j' },
-      ]);
+      mocked.findMany.mockResolvedValue(
+        [
+          'log-a',
+          'log-b',
+          'log-c',
+          'log-d',
+          'log-e',
+          'log-f',
+          'log-g',
+          'log-h',
+          'log-i',
+          'log-j',
+        ].map((id) => auditLogRow({ id })),
+      );
       const res = await request(buildApp()).get('/api/audit-log?page=3&pageSize=10');
 
       expect(res.status).toBe(200);

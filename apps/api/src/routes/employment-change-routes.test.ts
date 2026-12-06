@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
-import { ChangeType } from '#prisma';
+import { ChangeType, EmploymentStatus, EmploymentType, type Employee } from '#prisma';
 
 vi.mock('../config/prisma.js', () => ({
   prisma: {
@@ -36,7 +36,7 @@ vi.mock('../services/employment-change-service.js', () => ({
   applyPendingChange: vi.fn(),
 }));
 
-import { getAuthUser } from '../middleware/auth.js';
+import { getAuthUser, type AuthenticatedRequest } from '../middleware/auth.js';
 import { prisma } from '../config/prisma.js';
 import * as changeService from '../services/employment-change-service.js';
 import { employmentChangeRoutes } from './employment-change-routes.js';
@@ -58,11 +58,44 @@ function buildApp(): express.Express {
   return app;
 }
 
+/** A fully-populated employee row, so fixtures satisfy the Prisma model type. */
+function employeeRow(overrides: Partial<Employee> = {}): Employee {
+  return {
+    id: 'emp-1',
+    employee_no: 'EMP-1',
+    first_name: 'Jane',
+    last_name: 'Doe',
+    date_of_birth: null,
+    gender: null,
+    national_id_encrypted: null,
+    email: 'jane@example.com',
+    phone: null,
+    address: null,
+    emergency_contact_name: null,
+    emergency_contact_relationship: null,
+    emergency_contact_phone: null,
+    department_id: 'dep-1',
+    position_id: 'pos-1',
+    manager_id: null,
+    hire_date: new Date('2026-01-01'),
+    employment_type: EmploymentType.FULL_TIME,
+    salary_encrypted: null,
+    status: EmploymentStatus.ACTIVE,
+    deactivation_date: null,
+    avatar_url: null,
+    created_at: new Date('2026-01-01'),
+    updated_at: new Date('2026-01-01'),
+    deleted_at: null,
+    user_id: null,
+    ...overrides,
+  };
+}
+
 describe('employment-change-routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Restore the default HR user before each test so MANAGER overrides do not leak.
-    vi.mocked(getAuthUser).mockImplementation((req: { user?: unknown }) => req.user);
+    vi.mocked(getAuthUser).mockImplementation((req) => (req as AuthenticatedRequest).user!);
     mocked.listChanges.mockResolvedValue([]);
     mocked.recordChange.mockResolvedValue(undefined);
     mocked.applyPendingChange.mockResolvedValue(undefined);
@@ -91,8 +124,8 @@ describe('employment-change-routes', () => {
         employeeId: 'mgr-emp',
       });
 
-      mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-emp' });
-      mocked.employeeFindFirst.mockResolvedValue({ manager_id: 'mgr-emp' });
+      mocked.employeeFindUnique.mockResolvedValue(employeeRow({ id: 'mgr-emp' }));
+      mocked.employeeFindFirst.mockResolvedValue(employeeRow({ manager_id: 'mgr-emp' }));
       mocked.listChanges.mockResolvedValue([{ id: 'c2' }]);
 
       const res = await request(buildApp()).get('/api/employees/direct-report/changes');
@@ -110,8 +143,8 @@ describe('employment-change-routes', () => {
         employeeId: 'mgr-emp',
       });
 
-      mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-emp' });
-      mocked.employeeFindFirst.mockResolvedValue({ manager_id: 'someone-else' });
+      mocked.employeeFindUnique.mockResolvedValue(employeeRow({ id: 'mgr-emp' }));
+      mocked.employeeFindFirst.mockResolvedValue(employeeRow({ manager_id: 'someone-else' }));
 
       const res = await request(buildApp()).get('/api/employees/not-my-report/changes');
 
@@ -128,7 +161,7 @@ describe('employment-change-routes', () => {
         employeeId: 'mgr-emp',
       });
 
-      mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-emp' });
+      mocked.employeeFindUnique.mockResolvedValue(employeeRow({ id: 'mgr-emp' }));
       mocked.employeeFindFirst.mockResolvedValue(null);
 
       const res = await request(buildApp()).get('/api/employees/missing/changes');
@@ -146,7 +179,7 @@ describe('employment-change-routes', () => {
       });
 
       mocked.employeeFindUnique.mockResolvedValue(null);
-      mocked.employeeFindFirst.mockResolvedValue({ manager_id: 'mgr-emp' });
+      mocked.employeeFindFirst.mockResolvedValue(employeeRow({ manager_id: 'mgr-emp' }));
 
       const res = await request(buildApp()).get('/api/employees/direct-report/changes');
 
@@ -195,8 +228,8 @@ describe('employment-change-routes', () => {
         employeeId: 'mgr-emp',
       });
 
-      mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-emp' });
-      mocked.employeeFindFirst.mockResolvedValue({ manager_id: 'mgr-emp' });
+      mocked.employeeFindUnique.mockResolvedValue(employeeRow({ id: 'mgr-emp' }));
+      mocked.employeeFindFirst.mockResolvedValue(employeeRow({ manager_id: 'mgr-emp' }));
 
       const res = await request(buildApp())
         .post('/api/employees/direct-report/changes')
@@ -220,8 +253,8 @@ describe('employment-change-routes', () => {
         employeeId: 'mgr-emp',
       });
 
-      mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-emp' });
-      mocked.employeeFindFirst.mockResolvedValue({ manager_id: 'other-mgr' });
+      mocked.employeeFindUnique.mockResolvedValue(employeeRow({ id: 'mgr-emp' }));
+      mocked.employeeFindFirst.mockResolvedValue(employeeRow({ manager_id: 'other-mgr' }));
 
       const res = await request(buildApp())
         .post('/api/employees/not-my-report/changes')

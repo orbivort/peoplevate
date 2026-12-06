@@ -89,7 +89,10 @@ describe('errorHandler', () => {
 
   it('returns 409 for a Prisma P2002 unique constraint violation', () => {
     const res = buildRes();
-    const err = new Prisma.PrismaClientKnownRequestError('Unique', { code: 'P2002' });
+    const err = new Prisma.PrismaClientKnownRequestError('Unique', {
+      code: 'P2002',
+      clientVersion: 'test',
+    });
 
     errorHandler(err, buildReq(), res, next);
 
@@ -99,7 +102,10 @@ describe('errorHandler', () => {
 
   it('returns 404 for a Prisma P2025 not found error', () => {
     const res = buildRes();
-    const err = new Prisma.PrismaClientKnownRequestError('Missing', { code: 'P2025' });
+    const err = new Prisma.PrismaClientKnownRequestError('Missing', {
+      code: 'P2025',
+      clientVersion: 'test',
+    });
 
     errorHandler(err, buildReq(), res, next);
 
@@ -109,7 +115,10 @@ describe('errorHandler', () => {
 
   it('returns the mapped status for another Prisma known request error', () => {
     const res = buildRes();
-    const err = new Prisma.PrismaClientKnownRequestError('Other', { code: 'P2000' });
+    const err = new Prisma.PrismaClientKnownRequestError('Other', {
+      code: 'P2000',
+      clientVersion: 'test',
+    });
 
     errorHandler(err, buildReq(), res, next);
 

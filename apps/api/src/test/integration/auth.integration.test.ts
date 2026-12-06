@@ -205,7 +205,7 @@ describe('auth integration', () => {
         .send({ email: 'newhire@example.com', password: 'NewPassword123!' });
       expect(loginRes.status).toBe(200);
       const refreshToken = /refresh_token=([^;]+)/.exec(
-        String(loginRes.headers['set-cookie'][0]),
+        String(loginRes.headers['set-cookie']![0]),
       )?.[1] as string;
 
       // Refresh using the issued refresh-token cookie.

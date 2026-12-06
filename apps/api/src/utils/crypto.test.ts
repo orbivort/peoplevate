@@ -48,7 +48,7 @@ describe('versioned-key encrypt / decrypt', () => {
 
   it('throws when the authentication tag is tampered with', () => {
     const payload = encryptWithKeyVersion('sensitive', 'DATA_ENCRYPTION', 'kv-001');
-    payload.tag[0] ^= 0xff;
+    payload.tag[0] = payload.tag[0]! ^ 0xff;
     expect(() =>
       decryptWithKeyVersion(
         payload.ciphertext,

@@ -45,7 +45,7 @@ describe('audit-service', () => {
         actorId: 'user-1',
         actorName: 'John Doe',
         action: AuditAction.CREATE,
-        entity: AuditEntity.EMPLOYEE,
+        entity: AuditEntity.EMPLOYEES,
         entityId: 'emp-1',
         oldValue: { name: 'old' },
         newValue: { name: 'new' },
@@ -56,7 +56,7 @@ describe('audit-service', () => {
           actor_id: 'user-1',
           actor_name: 'John Doe',
           action: AuditAction.CREATE,
-          entity: AuditEntity.EMPLOYEE,
+          entity: AuditEntity.EMPLOYEES,
           entity_id: 'emp-1',
           old_value: { name: 'old' },
           new_value: { name: 'new' },
@@ -71,7 +71,7 @@ describe('audit-service', () => {
         actorId: 'user-1',
         actorName: 'John Doe',
         action: AuditAction.UPDATE,
-        entity: AuditEntity.DEPARTMENT,
+        entity: AuditEntity.DEPARTMENTS,
       });
 
       expect(mockedAuditLog.create).toHaveBeenCalledWith({
@@ -79,7 +79,7 @@ describe('audit-service', () => {
           actor_id: 'user-1',
           actor_name: 'John Doe',
           action: AuditAction.UPDATE,
-          entity: AuditEntity.DEPARTMENT,
+          entity: AuditEntity.DEPARTMENTS,
           entity_id: null,
           old_value: undefined,
           new_value: undefined,

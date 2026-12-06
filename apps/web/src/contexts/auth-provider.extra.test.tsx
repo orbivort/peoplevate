@@ -10,7 +10,6 @@ const mocks = vi.hoisted(() => {
       mocks.registerSessionExpiredHandler(fn);
       return () => {};
     }),
-    registerSessionExpiredHandler: vi.fn(),
   };
 });
 
@@ -31,11 +30,17 @@ function wrapper({ children }: { children: React.ReactNode }) {
   return <AuthProvider>{children}</AuthProvider>;
 }
 
+// `config` is exported `as const`, so the flag is readonly at the type level.
+// Redefine the data property to toggle it without touching the module shape.
+function setUseMock(value: boolean) {
+  Object.defineProperty(config, 'useMock', { value, configurable: true, writable: true });
+}
+
 describe('AuthProvider (real backend + edge cases)', () => {
   const prevMock = config.useMock;
 
   beforeEach(() => {
-    config.useMock = false;
+    setUseMock(false);
     localStorage.clear();
     // The session store is in-memory (module-scoped), so reset it per test.
     authStorage.clear();
@@ -49,7 +54,7 @@ describe('AuthProvider (real backend + edge cases)', () => {
   });
 
   afterEach(() => {
-    config.useMock = prevMock;
+    setUseMock(prevMock);
     localStorage.clear();
     authStorage.clear();
   });

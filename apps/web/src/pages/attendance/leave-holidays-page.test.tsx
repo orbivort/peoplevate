@@ -39,7 +39,7 @@ class ResizeObserverMock {
   unobserve() {}
   disconnect() {}
 }
-// @ts-expect-error - assigning a test double onto the global
+// A test double for the browser API jsdom does not implement.
 globalThis.ResizeObserver = ResizeObserverMock;
 
 const leaveTypes = [
@@ -126,7 +126,7 @@ describe('LeaveHolidaysPage', () => {
     await user.click(screen.getByRole('button', { name: /create & save/i }));
 
     await waitFor(() => expect(createPolicyGroupMock).toHaveBeenCalled());
-    const call = createPolicyGroupMock.mock.calls[0][0];
+    const call = createPolicyGroupMock.mock.calls[0]![0];
     expect(call.name).toBe('Contractors');
     expect(call.entitlements).toContainEqual({ leave_type_id: 'lt1', annual_days: 10 });
   });
@@ -173,7 +173,7 @@ describe('LeaveHolidaysPage', () => {
     await user.click(screen.getByRole('button', { name: /save holiday/i }));
 
     await waitFor(() => expect(upsertHolidayMock).toHaveBeenCalled());
-    const call = upsertHolidayMock.mock.calls[0][0];
+    const call = upsertHolidayMock.mock.calls[0]![0];
     expect(call.name).toBe('Company Offsite');
     expect(call.date).toBe('2026-07-15');
   });
@@ -252,7 +252,9 @@ describe('LeaveHolidaysPage', () => {
     await screen.findByRole('dialog');
     // The employment type control is a Radix Select (role="combobox").
     expect(screen.getByRole('combobox')).toBeInTheDocument();
-    const proration = screen.getByRole('checkbox', { name: /prorate for mid-year joiners/i });
+    const proration = screen.getByRole<HTMLInputElement>('checkbox', {
+      name: /prorate for mid-year joiners/i,
+    });
     const initial = proration.checked;
     await user.click(proration);
     expect(proration.checked).toBe(!initial);
@@ -278,7 +280,7 @@ describe('LeaveHolidaysPage', () => {
     fireEvent.change(screen.getByLabelText('Name *'), { target: { value: 'Renamed Group' } });
     await user.click(screen.getByRole('button', { name: /save changes/i }));
     await waitFor(() => expect(updatePolicyGroupMock).toHaveBeenCalled());
-    const call = updatePolicyGroupMock.mock.calls[0];
+    const call = updatePolicyGroupMock.mock.calls[0]!;
     expect(call[0]).toBe('pg1');
     expect(call[1].name).toBe('Renamed Group');
   });
@@ -345,7 +347,7 @@ describe('LeaveHolidaysPage', () => {
     fireEvent.change(screen.getByLabelText('Name *'), { target: { value: 'New Year (Observed)' } });
     await user.click(screen.getByRole('button', { name: /save holiday/i }));
     await waitFor(() => expect(upsertHolidayMock).toHaveBeenCalled());
-    const call = upsertHolidayMock.mock.calls[0][0];
+    const call = upsertHolidayMock.mock.calls[0]![0];
     expect(call.name).toBe('New Year (Observed)');
     expect(await screen.findByText(/saved holiday/i)).toBeInTheDocument();
   });
@@ -366,7 +368,7 @@ describe('LeaveHolidaysPage', () => {
     expect(recurring).toBeChecked();
     await user.click(screen.getByRole('button', { name: /save holiday/i }));
     await waitFor(() => expect(upsertHolidayMock).toHaveBeenCalled());
-    const call = upsertHolidayMock.mock.calls[0][0];
+    const call = upsertHolidayMock.mock.calls[0]![0];
     expect(call.name).toBe('Team Building');
     expect(call.recurring).toBe(true);
   });

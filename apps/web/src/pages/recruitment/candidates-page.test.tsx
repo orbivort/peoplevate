@@ -39,8 +39,8 @@ vi.mock('@/components/ui/select', () => {
   const Ctx = React.createContext<{
     items: SelectItemData[];
     setItems: (items: SelectItemData[]) => void;
-    value?: string;
-    onValueChange?: (v: string) => void;
+    value?: string | undefined;
+    onValueChange?: ((v: string) => void) | undefined;
   }>({ items: [], setItems: () => {} });
   const Select = ({
     children,
@@ -217,7 +217,7 @@ describe('CandidatesPage', () => {
     const user = userEvent.setup();
     render(<CandidatesPage />);
     await screen.findByText('Jing Zhao');
-    const graceAdvance = screen.getAllByTitle('Advance')[0];
+    const graceAdvance = screen.getAllByTitle('Advance')[0]!;
     await user.click(graceAdvance);
     expect(
       await waitFor(() => expect(updateCandidateStageMock).toHaveBeenCalledWith('c1', 'OFFER')),
@@ -311,7 +311,7 @@ describe('CandidatesPage', () => {
     await screen.findByText(/jing zhao/i);
     // The Applied column exposes a forward "Advance" control (icon button with title).
     const forwardButtons = screen.getAllByTitle('Advance');
-    await user.click(forwardButtons[0]);
+    await user.click(forwardButtons[0]!);
     await waitFor(() =>
       expect(updateCandidateStageMock).toHaveBeenCalledWith('c1', expect.any(String)),
     );
@@ -330,7 +330,7 @@ describe('CandidatesPage', () => {
     render(<CandidatesPage />);
     await screen.findByText(/jing zhao/i);
     const backButtons = screen.getAllByTitle('Move back');
-    await user.click(backButtons[0]);
+    await user.click(backButtons[0]!);
     await waitFor(() =>
       expect(updateCandidateStageMock).toHaveBeenCalledWith('c1', expect.any(String)),
     );
@@ -342,7 +342,7 @@ describe('CandidatesPage', () => {
     const user = userEvent.setup();
     render(<CandidatesPage />);
     await screen.findByText(/jing zhao/i);
-    await user.click(screen.getAllByTitle('Reject')[0]);
+    await user.click(screen.getAllByTitle('Reject')[0]!);
     await screen.findByRole('dialog');
     await user.click(screen.getByRole('button', { name: /reject candidate/i }));
     await waitFor(() => expect(updateCandidateStageMock).toHaveBeenCalledWith('c1', 'REJECTED'));
@@ -356,7 +356,7 @@ describe('CandidatesPage', () => {
     const user = userEvent.setup();
     render(<CandidatesPage />);
     await screen.findByText(/jing zhao/i);
-    await user.click(screen.getAllByTitle('Reject')[0]);
+    await user.click(screen.getAllByTitle('Reject')[0]!);
     await screen.findByRole('dialog');
     await user.click(screen.getByRole('button', { name: /reject candidate/i }));
     expect(await screen.findByText(/reject failed/i)).toBeInTheDocument();

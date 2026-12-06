@@ -1,9 +1,9 @@
 /**
  * Centralized runtime configuration for the frontend.
  *
- * The `VITE_USE_MOCK` flag (set in `.env.local`) controls whether the UI reads
- * from the local mock data source (`src/data/mock-data.ts`) or from the real
- * backend API.
+ * The `VITE_USE_MOCK` flag (set in the repository-root `.env`) controls whether
+ * the UI reads from the local mock data source (`src/data/mock-data.ts`) or
+ * from the real backend API.
  *
  *   - When `'true'`: mock mode is enabled. HTTP requests are intercepted at the
  *     network layer by MSW and answered from the in-memory mock store. No
@@ -13,6 +13,10 @@
  *
  * Mock mode is an explicit opt-in so developers never unknowingly see mock data.
  * This module is the single source of truth for the switch.
+ *
+ * Note: startup code that needs the bundler to drop mock-only code (see
+ * `main.tsx`) must compare `import.meta.env.VITE_USE_MOCK` inline rather than
+ * reading `config.useMock`, because only the env access is statically replaced.
  */
 export const config = {
   useMock: import.meta.env.VITE_USE_MOCK === 'true',

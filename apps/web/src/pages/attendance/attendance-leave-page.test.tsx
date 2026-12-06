@@ -3,6 +3,8 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import userEvent from '@testing-library/user-event';
 
+import type { LeaveBalance, LeaveRequest } from '@/types';
+
 // Hoisted mutable mocks
 const useAuthMock = vi.fn();
 const clockMock = vi.fn();
@@ -51,8 +53,8 @@ const employee = {
   status: 'Active' as const,
 };
 
-const makeAuth = (overrides: Record<string, unknown> = {}) => ({
-  employee: { ...employee, ...(overrides.employee ?? {}) },
+const makeAuth = (overrides: { employee?: Record<string, unknown>; perms?: string[] } = {}) => ({
+  employee: { ...employee, ...overrides.employee },
   hasPermission: vi.fn((p: string) => (overrides.perms ? overrides.perms.includes(p) : true)),
 });
 
@@ -277,8 +279,10 @@ const balanceFixture: LeaveBalance[] = [
     employeeId: 'e1',
     leaveType: 'Annual',
     entitlement: 20,
+    accrued: 20,
     used: 5,
     pending: 2,
+    carryForward: 0,
     available: 13,
     policyGroupName: 'Standard',
   },
@@ -286,8 +290,10 @@ const balanceFixture: LeaveBalance[] = [
     employeeId: 'e2',
     leaveType: 'Sick',
     entitlement: 10,
+    accrued: 10,
     used: 1,
     pending: 0,
+    carryForward: 0,
     available: 9,
     policyGroupName: 'Standard',
   },
@@ -303,6 +309,7 @@ const approvalRequestFixture: LeaveRequest = {
   days: 3,
   reason: 'Vacation',
   status: 'Pending HR Approval',
+  submittedBy: 'e1',
   submittedAt: '2026-05-01T00:00:00.000Z',
   approvals: [],
 };

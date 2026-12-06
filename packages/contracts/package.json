@@ -51,6 +51,7 @@
     "@peoplevate/tsconfig": "workspace:*",
     "@peoplevate/vitest-config": "workspace:*",
     "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "eslint": "catalog:",
     "globals": "catalog:",
     "rimraf": "^6.1.4",

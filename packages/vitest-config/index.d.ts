@@ -3,8 +3,9 @@
  *
  * Centralises the conventions that every package should follow so they cannot
  * silently drift apart: CI-only retry, mock call history cleared before every
- * test, a generous default timeout, and a consistent v8 coverage provider and
- * reporter set.
+ * test, spies restored and env/global stubs removed after every test, a
+ * generous default timeout, and a consistent v8 coverage provider and reporter
+ * set.
  *
  * Package-specific concerns (environment, setupFiles, include, and coverage
  * include/exclude/thresholds) are left to each package's `vitest.config.ts` —
@@ -18,7 +19,11 @@
 export declare const sharedTestOptions: {
   retry: number;
   clearMocks: boolean;
+  restoreMocks: boolean;
+  unstubEnvs: boolean;
+  unstubGlobals: boolean;
   testTimeout: number;
+  hookTimeout: number;
   coverage: {
     provider: 'v8';
     reporter: ('text' | 'lcov' | 'html')[];

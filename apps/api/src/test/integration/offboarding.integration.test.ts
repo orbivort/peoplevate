@@ -140,7 +140,7 @@ describe('offboarding integration', () => {
         where: { offboarding_id: offboardingId },
       });
       await request(app)
-        .patch(`/api/offboarding/clearance-items/${items[0].id}`)
+        .patch(`/api/offboarding/clearance-items/${items[0]!.id}`)
         .set('Authorization', `Bearer ${hrToken}`)
         .send({ status: 'COMPLETE' })
         .expect(200);
@@ -189,7 +189,7 @@ describe('offboarding integration', () => {
       });
 
       const waive = await request(app)
-        .patch(`/api/offboarding/clearance-items/${items[0].id}`)
+        .patch(`/api/offboarding/clearance-items/${items[0]!.id}`)
         .set('Authorization', `Bearer ${token}`)
         .send({ status: 'WAIVED', waivedReason: 'Not applicable' });
       expect(waive.status).toBe(403);
@@ -213,7 +213,7 @@ describe('offboarding integration', () => {
       const hrToken = await loginForToken(app, hr.email, hr.password);
 
       const waive = await request(app)
-        .patch(`/api/offboarding/clearance-items/${items[0].id}`)
+        .patch(`/api/offboarding/clearance-items/${items[0]!.id}`)
         .set('Authorization', `Bearer ${hrToken}`)
         .send({ status: 'WAIVED', waivedReason: 'Device not issued' });
       expect(waive.status).toBe(200);

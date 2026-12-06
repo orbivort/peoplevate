@@ -1,15 +1,13 @@
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { sharedTestOptions } from '@peoplevate/vitest-config';
 
+/**
+ * NOTE: no `resolve.alias` is declared for `#prisma`. The `imports` map in
+ * package.json (`"#prisma": "./generated/prisma/client.ts"`) is resolved
+ * natively by Vite/Vitest, so restating it here would be a second place to keep
+ * in sync when the generated client moves.
+ */
 export default defineConfig({
-  resolve: {
-    alias: {
-      // Match the `#prisma` import alias declared in package.json so tests resolve
-      // to the generated Prisma client the same way the app does.
-      '#prisma': fileURLToPath(new URL('./generated/prisma/client.ts', import.meta.url)),
-    },
-  },
   test: {
     // Backend tests exercise Node.js APIs (Express routes, services, utils),
     // so the plain `node` environment is the correct choice.
@@ -24,7 +22,7 @@ export default defineConfig({
     // `test:integration` with a dedicated config, so exclude them from the
     // fast, hermetic unit suite.
     exclude: ['src/test/integration/**', 'src/**/*.integration.test.ts'],
-    // Shared retry/timeout and coverage provider/reporter conventions.
+    // Shared retry/timeout, mock-isolation and coverage conventions.
     ...sharedTestOptions,
     coverage: {
       // Provider/reporter come from the shared config.

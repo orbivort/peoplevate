@@ -239,7 +239,7 @@ describe('performance-service', () => {
       mocked.evaluationCycleFindMany.mockResolvedValue([] as never);
       await listEvaluationCycles({ role: 'EMPLOYEE', userId: 'u-1' });
 
-      const where = mocked.evaluationCycleFindMany.mock.calls[0][0].where as Record<
+      const where = mocked.evaluationCycleFindMany.mock.calls[0]![0]!.where as Record<
         string,
         unknown
       >;
@@ -250,7 +250,7 @@ describe('performance-service', () => {
       mocked.evaluationCycleFindMany.mockResolvedValue([] as never);
       await listEvaluationCycles({ role: 'MANAGER', userId: 'u-1' });
 
-      const where = mocked.evaluationCycleFindMany.mock.calls[0][0].where as Record<
+      const where = mocked.evaluationCycleFindMany.mock.calls[0]![0]!.where as Record<
         string,
         unknown
       >;
@@ -283,7 +283,7 @@ describe('performance-service', () => {
       mocked.evaluationCycleFindMany.mockResolvedValue([] as never);
       await listEvaluationCycles({ role: 'EMPLOYEE', userId: 'u-1', status: 'DRAFT' });
 
-      const where = mocked.evaluationCycleFindMany.mock.calls[0][0].where as Record<
+      const where = mocked.evaluationCycleFindMany.mock.calls[0]![0]!.where as Record<
         string,
         unknown
       >;
@@ -466,7 +466,7 @@ describe('performance-service', () => {
       mocked.evaluationCycleCreate.mockResolvedValue({ id: 'c-new2' } as never);
       mocked.performanceReviewCreate.mockResolvedValue({} as never);
 
-      await createEvaluationCycle({ ...validParams, type: EvaluationType.ANNUAL });
+      await createEvaluationCycle({ ...validParams, type: EvaluationType.END_YEAR });
 
       expect(mocked.performanceReviewCreate).toHaveBeenCalledWith({
         data: { cycle_id: 'c-new2', employee_id: 'emp-2', status: ReviewStatus.NOT_STARTED },
@@ -641,7 +641,7 @@ describe('performance-service', () => {
 
       await getMyReviews({ role: 'MANAGER', userId: 'u-mgr' });
 
-      const where = mocked.performanceReviewFindMany.mock.calls[0][0].where as Record<
+      const where = mocked.performanceReviewFindMany.mock.calls[0]![0]!.where as Record<
         string,
         unknown
       >;
@@ -657,7 +657,7 @@ describe('performance-service', () => {
 
       await getMyReviews({ role: 'MANAGER', userId: 'u-mgr' });
 
-      const where = mocked.performanceReviewFindMany.mock.calls[0][0].where as Record<
+      const where = mocked.performanceReviewFindMany.mock.calls[0]![0]!.where as Record<
         string,
         unknown
       >;
@@ -670,7 +670,7 @@ describe('performance-service', () => {
 
       await getMyReviews({ role: 'HR_MANAGER', userId: 'u-hr' });
 
-      const where = mocked.performanceReviewFindMany.mock.calls[0][0].where as Record<
+      const where = mocked.performanceReviewFindMany.mock.calls[0]![0]!.where as Record<
         string,
         unknown
       >;
@@ -1128,7 +1128,7 @@ describe('performance-service', () => {
 
       await finalizeReview({ reviewId: 'r1', overallRating: 3, actorId: 'u-1', actorName: 'Jane' });
 
-      const data = mocked.performanceReviewUpdate.mock.calls[0][0].data as Record<string, unknown>;
+      const data = mocked.performanceReviewUpdate.mock.calls[0]![0].data as Record<string, unknown>;
       expect(data.hr_comments).toBeNull();
       expect(data.overall_rating).toBe(3);
     });

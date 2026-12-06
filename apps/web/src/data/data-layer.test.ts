@@ -968,7 +968,7 @@ describe('GDPR data-layer functions (mock mode)', () => {
   it('getDsars filters mock data by status', async () => {
     const { data } = await getDsars('COMPLETED');
     expect(data).toHaveLength(1);
-    expect(data[0].id).toBe('dsar-003');
+    expect(data[0]!.id).toBe('dsar-003');
   });
 
   it('getDsars returns empty when status has no matches', async () => {
@@ -985,7 +985,7 @@ describe('GDPR data-layer functions (mock mode)', () => {
   it('getBreaches filters mock data by containmentStatus', async () => {
     const { data } = await getBreaches('RESOLVED');
     expect(data).toHaveLength(1);
-    expect(data[0].id).toBe('br-002');
+    expect(data[0]!.id).toBe('br-002');
   });
 
   it('getAnomalyAlerts returns mock data', async () => {
@@ -1011,7 +1011,7 @@ describe('GDPR data-layer functions (mock mode)', () => {
   it('getConsentRecords filters mock data by email', async () => {
     const { data } = await getConsentRecords({ dataSubjectEmail: 'alice.doe@example.com' });
     expect(data).toHaveLength(1);
-    expect(data[0].dataSubjectEmail).toBe('alice.doe@example.com');
+    expect(data[0]!.dataSubjectEmail).toBe('alice.doe@example.com');
   });
 
   it('getConsentRecords returns empty when no subject matches', async () => {

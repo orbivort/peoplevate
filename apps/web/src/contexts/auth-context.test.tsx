@@ -10,14 +10,20 @@ function wrapper({ children }: { children: React.ReactNode }) {
   return <AuthProvider>{children}</AuthProvider>;
 }
 
+// `config` is exported `as const`, so the flag is readonly at the type level.
+// Redefine the data property to toggle it without touching the module shape.
+function setUseMock(value: boolean) {
+  Object.defineProperty(config, 'useMock', { value, configurable: true, writable: true });
+}
+
 describe('useAuth', () => {
   const prevMock = config.useMock;
   beforeEach(() => {
-    config.useMock = true;
+    setUseMock(true);
     localStorage.clear();
   });
   afterEach(() => {
-    config.useMock = prevMock;
+    setUseMock(prevMock);
     localStorage.clear();
   });
 

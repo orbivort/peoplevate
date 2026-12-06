@@ -18,6 +18,12 @@ interface ImportMetaEnv {
   /** Vite dev-server port (read by vite.config.ts only). */
   readonly VITE_DEV_PORT?: string;
 
+  /** `vite preview` port (read by vite.config.ts only). */
+  readonly VITE_PREVIEW_PORT?: string;
+
+  /** Comma-separated extra hostnames the dev server accepts (default: none). */
+  readonly VITE_ALLOWED_HOSTS?: string;
+
   /** Sub-path the SPA is served under, e.g. `/peoplevate/` (default `/`). */
   readonly VITE_BASE_PATH?: string;
 

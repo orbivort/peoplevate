@@ -34,12 +34,14 @@ vi.mock('@/components/ui/select', () => {
     React.createElement(Ctx.Provider, { value: { value, onValueChange } }, children);
   const SelectTrigger = ({ children }: MockComponentProps) =>
     React.createElement('button', { type: 'button' }, children);
-  const SelectValue = ({ placeholder }: MockComponentProps) => {
+  const SelectValue = ({ placeholder }: { placeholder?: React.ReactNode }) => {
     const ctx = React.useContext(Ctx);
     return React.createElement(
       React.Fragment,
       null,
-      ctx && (ctx as { value?: unknown }).value ? (ctx as { value?: unknown }).value : placeholder,
+      ctx && (ctx as { value?: React.ReactNode }).value
+        ? (ctx as { value?: React.ReactNode }).value
+        : placeholder,
     );
   };
   const SelectContent = ({ children }: MockComponentProps) =>
@@ -121,7 +123,7 @@ describe('KeyManagementPage', () => {
     renderPage();
     // Click the first "Rotate" button (DATA_ENCRYPTION card).
     const rotateButtons = screen.getAllByRole('button', { name: /^rotate$/i });
-    await user.click(rotateButtons[0]);
+    await user.click(rotateButtons[0]!);
     await user.click(await screen.findByRole('button', { name: /rotate key/i }));
     expect(rotateKey).toHaveBeenCalledWith('DATA_ENCRYPTION');
     expect(reload).toHaveBeenCalled();
@@ -133,7 +135,7 @@ describe('KeyManagementPage', () => {
     const user = userEvent.setup();
     renderPage();
     const rotateButtons = screen.getAllByRole('button', { name: /^rotate$/i });
-    await user.click(rotateButtons[0]);
+    await user.click(rotateButtons[0]!);
     await user.click(await screen.findByRole('button', { name: /rotate key/i }));
     expect(await screen.findByText('Rotate failed')).toBeInTheDocument();
   });

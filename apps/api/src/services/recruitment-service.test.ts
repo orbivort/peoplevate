@@ -176,7 +176,7 @@ describe('recruitment-service', () => {
         where: { user_id: 'u-1' },
         select: { department_id: true },
       });
-      const where = mocked.requisitionFindMany.mock.calls[0][0].where as Record<string, unknown>;
+      const where = mocked.requisitionFindMany.mock.calls[0]![0]!.where as Record<string, unknown>;
       expect(where.department_id).toBe('dep-1');
       expect(where.status).toBe(RequisitionStatus.DRAFT);
     });
@@ -345,7 +345,7 @@ describe('recruitment-service', () => {
 
       await listCandidates({ requisitionId: 'r1', stage: CandidateStage.APPLIED });
 
-      const where = mocked.candidateFindMany.mock.calls[0][0].where as Record<string, unknown>;
+      const where = mocked.candidateFindMany.mock.calls[0]![0]!.where as Record<string, unknown>;
       expect(where.requisition_id).toBe('r1');
       expect(where.stage).toBe(CandidateStage.APPLIED);
     });
@@ -436,7 +436,7 @@ describe('recruitment-service', () => {
       });
 
       expect(mocked.consentRecordCreate).toHaveBeenCalledTimes(1);
-      const data = mocked.consentRecordCreate.mock.calls[0][0].data;
+      const data = mocked.consentRecordCreate.mock.calls[0]![0].data;
       expect(data.data_subject_email).toBe('john@example.com');
       expect(data.processing_purpose).toBe('candidate-recruitment');
       expect(data.status).toBe('GIVEN');

@@ -392,7 +392,6 @@ describe('repositories (real backend wrappers)', () => {
     apiMock.patch.mockResolvedValueOnce({ dsar: { id: 'd3' } });
     await dsarRepo.updateStatus('d3', {
       status: 'COMPLETED',
-      rejectionReason: undefined,
       assignedToId: 'u1',
     });
     expect(apiMock.patch).toHaveBeenCalledWith('/api/dsar/d3/status', {
