@@ -62,7 +62,7 @@
     "clean": "pnpm -r --parallel run clean",
     "postclean": "rimraf coverage .turbo node_modules",
     "clean:all": "pnpm -r --parallel run clean:all",
-    "postclean:all": "rimraf apps/api/node_modules apps/web/node_modules apps/e2e/node_modules packages/eslint-config/node_modules packages/vitest-config/node_modules coverage .turbo node_modules",
+    "postclean:all": "rimraf apps/api/node_modules apps/web/node_modules apps/e2e/node_modules packages/contracts/node_modules packages/eslint-config/node_modules packages/tsconfig/node_modules packages/vitest-config/node_modules coverage .turbo node_modules",
     "test:web": "pnpm --filter @peoplevate/web test",
     "test:web:coverage": "pnpm --filter @peoplevate/web test:coverage",
     "test:api": "pnpm --filter @peoplevate/api test",
