@@ -9,7 +9,7 @@ import { ACCOUNTS, type AccountKey } from './accounts.js';
 export async function loginThroughUI(page: Page, key: AccountKey): Promise<void> {
   const account = ACCOUNTS[key];
   await page.goto('/login');
-  await page.getByLabel('Email address').fill(account.email);
+  await page.getByLabel('Email', { exact: true }).fill(account.email);
   await page.getByLabel('Password', { exact: true }).fill(account.password);
   await page.getByRole('button', { name: /^Sign in$/ }).click();
   // Successful login lands on the authenticated app shell (the dashboard route is

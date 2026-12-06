@@ -21,6 +21,8 @@
 # To run only the database in Docker and the servers on the host, use
 # docker-compose.db.yml (`pnpm db:up`) instead of this overlay.
 
+name: peoplevate_dev
+
 # Shared definition for every API-image service in this stack (backend,
 # migrate, seed): same build target, env, bind mount and anonymous volumes.
 x-api-dev: &api-dev
@@ -69,7 +71,10 @@ services:
     <<: *api-dev
     container_name: peoplevate-backend-dev
     restart: 'no'
-    depends_on:
+    # Replace the production dependency on the one-shot `migrate` service: in
+    # this stack migrations are run explicitly via the `tools` profile, and the
+    # dev backend applies them itself on start.
+    depends_on: !override
       db:
         condition: service_healthy
 

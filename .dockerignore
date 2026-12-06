@@ -50,6 +50,14 @@ apps/e2e/playwright-report
 apps/e2e/blob-report
 apps/e2e/playwright/.cache
 
+# Source that must never reach a production image. Tests are removed from the
+# build context so neither the build stage nor the runtime can copy them; the
+# dev stack bind-mounts the repository, so they remain available there.
+apps/api/src/**/*.test.ts
+apps/api/src/**/*.spec.ts
+apps/api/src/test
+apps/api/prisma/seed.ts
+
 # Environment / secrets (never copy into an image)
 .env
 .env.*

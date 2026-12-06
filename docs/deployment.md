@@ -255,7 +255,7 @@ backend, frontend, and database into isolated, reproducible containers.
 | **Dependency isolation**    | The backend needs Node 24 + pnpm 11 + Prisma 7 and the `argon2` native module; the frontend needs Node 24 at build time and Nginx at runtime; PostgreSQL 18 is required. Containers pin all of these, so a host OS with different runtimes (or none) can still run Peoplevate without conflicts. |
 | **Environment consistency** | The same image builds identically on a laptop and a server. Because the backend runs ESM with `#prisma` subpath imports and a Prisma-generated client, "works on my machine" issues are eliminated — the container is the machine.                                                               |
 | **Ease of scaling**         | The API is stateless (JWT auth, PostgreSQL for persistence), so scaling to a cluster later only requires running more backend replicas behind a load balancer. The Compose topology already separates concerns into independent services.                                                        |
-| **Simplified updates**      | Upgrades are a rebuild-and-recreate (`docker compose up -d --build`). `prisma migrate deploy` runs on every start so the schema upgrades in lockstep with the code, and named volumes preserve data across recreation.                                                                           |
+| **Simplified updates**      | Upgrades are a rebuild-and-recreate (`docker compose up -d --build`). `prisma migrate deploy` runs in a one-shot `migrate` service before the backend starts, so the schema upgrades in lockstep with the code, and named volumes preserve data across recreation.                               |
 | **Reproducible rollback**   | Old images can be tagged and re-pinned, enabling fast rollback to a previous version.                                                                                                                                                                                                            |
 | **Operational tooling**     | Built-in health checks, restart policies, and log capture (`docker compose logs`) reduce the operational burden for a single-admin deployment.                                                                                                                                                   |
 
@@ -338,8 +338,8 @@ git pull                      # or point the build at the new tag
 docker compose up -d --build  # rebuilds images and recreates containers
 ```
 
-Migrations run automatically (`prisma migrate deploy`) on backend start. Always back up the
-database before upgrading.
+Migrations run automatically (`prisma migrate deploy`) in the one-shot `migrate` service
+before the backend starts. Always back up the database before upgrading.
 
 ### 7. Tearing down
 

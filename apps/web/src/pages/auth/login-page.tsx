@@ -37,19 +37,17 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <header className="flex items-center gap-2.5 px-6 py-6 sm:px-10">
-        <BrandLogo className="size-7" />
-        <span className="font-display text-base tracking-tight text-foreground">Peoplevate</span>
-      </header>
-
-      <main className="flex flex-1 items-center px-6 pb-16 sm:px-10 lg:pb-28">
-        <div className="w-full max-w-[22rem] animate-fade-up motion-reduce:animate-none lg:mx-auto">
-          <h1 className="font-display text-[2.5rem] leading-[1.05] tracking-[-0.03em] text-foreground">
+      <main className="flex flex-1 items-center px-6 py-14 sm:px-10 lg:pb-24">
+        <div className="mx-auto w-full max-w-[22rem] animate-fade-up motion-reduce:animate-none">
+          {/* Brand lockup opens the column instead of sitting in page chrome, so
+              the whole sign-in composition shares one vertical axis. */}
+          <div className="flex items-center justify-center gap-3">
+            <BrandLogo className="size-8" />
+            <span className="font-display text-lg tracking-tight text-foreground">Peoplevate</span>
+          </div>
+          <h1 className="mt-6 text-center font-display text-3xl leading-[1.1] font-medium text-foreground">
             Sign in
           </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-ink-500">
-            Use your work email address and password.
-          </p>
 
           {serverError && (
             <div
@@ -88,55 +86,57 @@ export function LoginPage() {
 
               return (
                 <>
-                  <Form noValidate className="mt-8 space-y-5">
-                    <div>
-                      <label htmlFor="email" className={inputLabel}>
-                        Email address
-                      </label>
-                      <Field
-                        id="email"
-                        name="email"
-                        type="email"
-                        autoComplete="username"
-                        autoFocus
-                        placeholder="you@company.com"
-                        aria-invalid={emailInvalid}
-                        aria-describedby={emailInvalid ? 'email-error' : undefined}
-                        className={inputClass(emailInvalid)}
-                      />
-                      {emailInvalid && (
-                        <p id="email-error" className={fieldError}>
-                          {errors.email}
-                        </p>
-                      )}
-                    </div>
+                  <Form noValidate className="mt-8">
+                    <div className="space-y-5">
+                      <div>
+                        <label htmlFor="email" className={inputLabel}>
+                          Email
+                        </label>
+                        <Field
+                          id="email"
+                          name="email"
+                          type="email"
+                          autoComplete="username"
+                          autoFocus
+                          placeholder="you@company.com"
+                          aria-invalid={emailInvalid}
+                          aria-describedby={emailInvalid ? 'email-error' : undefined}
+                          className={inputClass(emailInvalid)}
+                        />
+                        {emailInvalid && (
+                          <p id="email-error" className={fieldError}>
+                            {errors.email}
+                          </p>
+                        )}
+                      </div>
 
-                    <div>
-                      <label htmlFor="password" className={inputLabel}>
-                        Password
-                      </label>
-                      <Field
-                        id="password"
-                        name="password"
-                        type="password"
-                        autoComplete="current-password"
-                        placeholder="••••••••"
-                        aria-invalid={passwordInvalid}
-                        aria-describedby={passwordInvalid ? 'password-error' : undefined}
-                        className={inputClass(passwordInvalid)}
-                      />
-                      {passwordInvalid && (
-                        <p id="password-error" className={fieldError}>
-                          {errors.password}
-                        </p>
-                      )}
+                      <div>
+                        <label htmlFor="password" className={inputLabel}>
+                          Password
+                        </label>
+                        <Field
+                          id="password"
+                          name="password"
+                          type="password"
+                          autoComplete="current-password"
+                          placeholder="••••••••"
+                          aria-invalid={passwordInvalid}
+                          aria-describedby={passwordInvalid ? 'password-error' : undefined}
+                          className={inputClass(passwordInvalid)}
+                        />
+                        {passwordInvalid && (
+                          <p id="password-error" className={fieldError}>
+                            {errors.password}
+                          </p>
+                        )}
+                      </div>
                     </div>
 
                     <button
                       type="submit"
                       disabled={isSubmitting}
                       aria-busy={isSubmitting}
-                      className="flex h-12 w-full items-center justify-center gap-2 rounded-md bg-ink-950 text-sm font-medium text-ink-50 transition-colors hover:bg-ink-800 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-60"
+                      className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-ink-950 text-sm font-medium text-ink-50 transition-colors hover:bg-ink-800 focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {isSubmitting ? (
                         <>
@@ -154,7 +154,7 @@ export function LoginPage() {
                     {/* After the submit button in the DOM so the primary flow
                         (email → password → Sign in) is not interrupted by a
                         secondary action when tabbing. */}
-                    <div className="text-center">
+                    <div className="mt-4 text-center">
                       <Link to="/forgot-password" className={quietLink}>
                         Forgot password?
                       </Link>
@@ -219,7 +219,7 @@ function inputClass(invalid: boolean) {
   const base =
     'mt-2 h-12 w-full rounded-md border bg-surface px-3.5 text-[0.9375rem] text-foreground shadow-2xs transition-colors placeholder:text-ink-400 focus-visible:ring-2 focus-visible:outline-hidden';
   const state = invalid
-    ? 'border-danger-400 focus-visible:border-danger-500 focus-visible:ring-danger-500/25'
+    ? 'border-danger-500 focus-visible:border-danger-500 focus-visible:ring-danger-500/25'
     : 'border-border focus-visible:border-accent-500 focus-visible:ring-accent-500/25';
   return `${base} ${state}`;
 }

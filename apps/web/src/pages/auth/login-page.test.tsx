@@ -40,13 +40,21 @@ describe('LoginPage', () => {
     vi.clearAllMocks();
   });
 
-  it('renders the form, heading and supporting copy', () => {
+  it('renders the heading and form fields', () => {
     render(<LoginPage />);
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
-    expect(screen.getByText(/Use your work email address and password/)).toBeInTheDocument();
-    expect(screen.getByLabelText('Email address')).toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Sign in$/ })).toBeInTheDocument();
+  });
+
+  it('places the brand lockup above the sign-in heading', () => {
+    render(<LoginPage />);
+    const brand = screen.getByText('Peoplevate');
+    const heading = screen.getByRole('heading', { name: 'Sign in' });
+
+    expect(brand).toBeVisible();
+    expect(brand.compareDocumentPosition(heading)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('does not expose demo accounts when mock mode is off', () => {
@@ -70,7 +78,7 @@ describe('LoginPage', () => {
     render(<LoginPage />);
     const user = userEvent.setup();
 
-    const email = screen.getByLabelText('Email address');
+    const email = screen.getByLabelText('Email');
     const password = screen.getByLabelText('Password');
     const submit = screen.getByRole('button', { name: /^Sign in$/ });
     const forgot = screen.getByRole('link', { name: /Forgot password/i });
@@ -96,17 +104,15 @@ describe('LoginPage', () => {
     expect(screen.getByText('Password is required.')).toBeInTheDocument();
 
     // Validation errors are wired to their fields for assistive technology.
-    expect(screen.getByLabelText('Email address')).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByLabelText('Email address')).toHaveAccessibleDescription(
-      'Email is required.',
-    );
+    expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Email is required.');
     expect(loginMock).not.toHaveBeenCalled();
   });
 
   it('shows format validation errors for an invalid email and short password', async () => {
     render(<LoginPage />);
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText('Email address'), 'not-an-email');
+    await user.type(screen.getByLabelText('Email'), 'not-an-email');
     await user.type(screen.getByLabelText('Password'), 'short');
     await user.click(screen.getByRole('button', { name: /^Sign in$/ }));
 
@@ -120,7 +126,7 @@ describe('LoginPage', () => {
     render(<LoginPage />);
 
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText('Email address'), emailValue);
+    await user.type(screen.getByLabelText('Email'), emailValue);
     await user.type(screen.getByLabelText('Password'), passwordValue);
     await user.click(screen.getByRole('button', { name: /^Sign in$/ }));
 
@@ -133,7 +139,7 @@ describe('LoginPage', () => {
     render(<LoginPage />);
 
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText('Email address'), emailValue);
+    await user.type(screen.getByLabelText('Email'), emailValue);
     await user.type(screen.getByLabelText('Password'), passwordValue);
     await user.click(screen.getByRole('button', { name: /^Sign in$/ }));
 
@@ -146,7 +152,7 @@ describe('LoginPage', () => {
     render(<LoginPage />);
 
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText('Email address'), emailValue);
+    await user.type(screen.getByLabelText('Email'), emailValue);
     await user.type(screen.getByLabelText('Password'), passwordValue);
     await user.click(screen.getByRole('button', { name: /^Sign in$/ }));
 
@@ -163,7 +169,7 @@ describe('LoginPage', () => {
     render(<LoginPage />);
 
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText('Email address'), emailValue);
+    await user.type(screen.getByLabelText('Email'), emailValue);
     await user.type(screen.getByLabelText('Password'), passwordValue);
     await user.click(screen.getByRole('button', { name: /^Sign in$/ }));
 
@@ -178,7 +184,7 @@ describe('LoginPage', () => {
     render(<LoginPage />);
 
     const user = userEvent.setup();
-    const emailInput = screen.getByLabelText('Email address');
+    const emailInput = screen.getByLabelText('Email');
     const passwordInput = screen.getByLabelText('Password');
     const submitButton = screen.getByRole('button', { name: /^Sign in$/ });
 
@@ -219,7 +225,7 @@ describe('LoginPage', () => {
       const user = userEvent.setup();
       await user.click(screen.getByRole('button', { name: /Admin.*admin@example\.com/i }));
 
-      expect(screen.getByLabelText('Email address')).toHaveValue('admin@example.com');
+      expect(screen.getByLabelText('Email')).toHaveValue('admin@example.com');
       expect(screen.getByLabelText('Password')).toHaveValue('Admin@12345!');
 
       await user.click(screen.getByRole('button', { name: /^Sign in$/ }));
@@ -251,7 +257,7 @@ describe('LoginPage', () => {
       for (const account of demoUsers) {
         await user.click(screen.getByRole('button', { name: new RegExp(account.email, 'i') }));
 
-        expect(screen.getByLabelText('Email address')).toHaveValue(account.email);
+        expect(screen.getByLabelText('Email')).toHaveValue(account.email);
         expect(screen.getByLabelText('Password')).toHaveValue(account.password);
       }
     });

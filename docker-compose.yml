@@ -58,6 +58,28 @@ services:
     networks:
       - peoplevate-net
 
+  # One-shot schema migration. The API runtime image is deliberately lean and
+  # no longer carries the Prisma CLI, so migrations run here first and the
+  # backend waits for this service to finish successfully.
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: tools
+    restart: 'no'
+    logging: *default-logging
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      # Resolve the DB via the Compose network hostname, not localhost.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:-peoplevate}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
+    networks:
+      - peoplevate-net
+
   backend:
     build:
       context: .
@@ -68,6 +90,10 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      # Schema must be in place before the API starts (migrations moved out of
+      # the runtime image into the one-shot `migrate` service above).
+      migrate:
+        condition: service_completed_successfully
     # Load every value from the root `.env`. The `environment` block below
     # overrides the ones that must differ inside the container (hostnames,
     # paths, NODE_ENV) — Compose gives `environment` precedence over `env_file`.

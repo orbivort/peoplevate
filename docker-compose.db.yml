@@ -19,7 +19,7 @@
 # container stack therefore reuses the same data. Run one workflow at a time:
 # the `peoplevate-db` container name is shared by both.
 
-name: peoplevate
+name: peoplevate_dev
 
 # Bounded container logs so a chatty database cannot fill the host disk.
 x-logging: &default-logging

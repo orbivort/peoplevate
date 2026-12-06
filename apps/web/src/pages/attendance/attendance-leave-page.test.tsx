@@ -613,4 +613,3 @@ describe('AttendanceLeavePage — server clock state', () => {
     expect(screen.getByRole('button', { name: /clock out/i })).toBeDisabled();
   });
 });
-
