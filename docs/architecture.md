@@ -157,7 +157,7 @@ names, volumes and environment wiring (see [deployment](./deployment.md#11-publi
 | `ci` -> docker            | All Compose files validate; production images build (no push)         |
 | `release`                 | Publishes `backend`/`frontend` images to GHCR and creates the Release |
 | `release-prepare/publish` | Version bump, changelog, release PR, tag after merge                  |
-| `deploy-pages`            | Mock-mode SPA build of `apps/web/dist` deployed to GitHub Pages       |
+| `deploy-pages`            | Mock-mode SPA build of `apps/web/dist` deployed to Cloudflare Pages   |
 
 The `changes` job filters expensive jobs by path (API, web, Docker), while validate/test always run
 so the check names remain stable for branch protection.

@@ -16,8 +16,8 @@ async function bootstrap() {
   // Reading `config.useMock` here instead would hide the value behind a property
   // access that cannot be folded, shipping that chunk in every real-API bundle.
   // Gating on this env flag rather than `import.meta.env.DEV` also lets mock
-  // mode run in a static production build (e.g. the GitHub Pages demo, which
-  // has no backend).
+  // mode run in a static production build (e.g. the Cloudflare Pages demo,
+  // which has no backend).
   if (import.meta.env.VITE_USE_MOCK === 'true') {
     try {
       const { startMockWorker } = await import('@/mocks/browser');

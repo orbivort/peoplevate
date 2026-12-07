@@ -146,9 +146,11 @@ export default defineConfig(({ mode }) => {
   };
 
   return {
-    // Base path for asset URLs. Defaults to '/' (root). When deploying to a
-    // GitHub Pages project site (e.g. https://<user>.github.io/<repo>/), set
-    // VITE_BASE_PATH to '/<repo>/' at build time so assets resolve correctly.
+    // Base path for asset URLs. Defaults to '/' (root), which is what the
+    // Docker image and Cloudflare Pages expect. When the SPA is hosted under a
+    // subpath (e.g. https://example.com/tools/peoplevate/), set VITE_BASE_PATH
+    // to '/<prefix>/' at build time so assets and the router basename resolve
+    // correctly.
     base: readEnv('VITE_BASE_PATH', '/') || '/',
     // Read `.env` from the repository root so `import.meta.env` exposes the same
     // values the API and Compose see (overridden by real env vars).

@@ -1,0 +1,35 @@
+# Cloudflare Pages response headers for the static demo.
+#
+# Pages parses this file from the build output root (Vite copies `public/`
+# verbatim) and does not serve it as an asset. Patterns are absolute paths:
+# a bare `*.html` matches nothing, so the HTML rule must keep its leading `/`.
+# Headers set here override the defaults Pages sends.
+
+/*
+  X-Frame-Options: DENY
+  X-XSS-Protection: 1; mode=block
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+
+# Vite emits content-hashed filenames under assets/, so they never change in
+# place and can be cached permanently.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The entry document must stay fresh: it references the current asset hashes.
+/*.html
+  Cache-Control: no-cache
+
+# The MSW service worker is versioned by content, not by filename; never pin it.
+/mockServiceWorker.js
+  Cache-Control: no-cache
+
+# Keep the platform-generated hostnames out of search results. Preview and
+# branch aliases are throwaway URLs and should not compete with the canonical
+# origin, whichever domain ends up being used.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex

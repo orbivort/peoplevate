@@ -1,29 +1,28 @@
-name: Deploy to GitHub Pages
+name: Deploy to Cloudflare Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-# Grant GITHUB_TOKEN the permissions needed to deploy to Pages. `id-token: write`
-# is required for the official `actions/deploy-pages` action (OIDC-based), and
-# `contents: write` lets `actions/deploy-pages` commit the built site to the
-# `gh-pages` branch. `pages: write` is required to provision the Pages
-# deployment API.
+# The demo is built here rather than in the Cloudflare build image: the
+# monorepo pins Node 24 and pnpm 11 (`pnpm-workspace.yaml` sets
+# `engineStrict: true`, and `allowBuilds` is a pnpm 11-only key), while the
+# Pages image defaults to Node 22 / pnpm 10. Only repository read access is
+# needed — the upload authenticates with a scoped API token instead of
+# GITHUB_TOKEN.
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 # Only ever deploy the most recent push; cancel any in-flight run for the
-# previous commit so the Pages environment is not left in a partial state.
+# previous commit so the Pages project is not left in a partial state.
 concurrency:
-  group: pages
+  group: cloudflare-pages
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build frontend (mock mode)
+  deploy:
+    name: Build frontend (mock mode) and deploy
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -31,104 +30,42 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Setup pnpm
-        # Keep in sync with the root package.json `packageManager`/`engines`
-        # fields (pnpm ^11.21.0, node ^24.19.0).
-        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
-        uses: pnpm/action-setup@v6
-        with:
-          version: 11.21.0
-
-      - name: Setup Node.js
-        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24.19.0
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build shared contracts
-        # The web app resolves @peoplevate/contracts through its compiled dist/.
-        run: pnpm --filter @peoplevate/contracts build
+      - name: Setup project
+        # Installs with --frozen-lockfile and builds @peoplevate/contracts,
+        # whose compiled dist/ the web app resolves at build time.
+        uses: ./.github/actions/setup
 
       - name: Build frontend
         env:
           # Serve the static site entirely from the in-memory MSW mock store so
-          # GitHub Pages can run the app without a backend. The flag is baked in
-          # at build time by Vite.
+          # Cloudflare Pages can run the demo without a backend. Baked in at
+          # build time by Vite.
           VITE_USE_MOCK: 'true'
-          # GitHub Pages project sites are hosted under a subpath
-          # (https://<owner>.github.io/<repo>/), so assets must be rooted there.
-          VITE_BASE_PATH: '/peoplevate/'
-          # Set to match the CI policy. This workflow only builds the static
-          # frontend (no backend process), so EMAIL_MODE is inert here, but
-          # keeping it consistent avoids surprises if the build ever gains
-          # backend env validation.
+          # Cloudflare Pages serves the project at the origin root, so asset
+          # URLs and the router basename both resolve from '/'. A subpath here
+          # would request /assets/* from a location that does not exist.
+          VITE_BASE_PATH: '/'
+          # Inert for a frontend-only build, but kept aligned with the CI policy
+          # in case the build ever gains backend env validation.
           EMAIL_MODE: mock
         run: pnpm --filter @peoplevate/web build
 
-      - name: Inject Cloudflare Web Analytics
-        if: vars.CF_ANALYTICS_TOKEN != ''
-        shell: node {0}
-        env:
-          CF_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
+      - name: Assert Cloudflare Pages artifact
+        # Guards the two hosting-specific regressions: a root 404.html disables
+        # Pages' built-in SPA fallback (deep links would 404), and a non-root
+        # base would 404 every hashed asset.
         run: |
-          const fs = require('fs');
-          const path = './apps/web/dist/index.html';
-          const html = fs.readFileSync(path, 'utf8');
-          const snippet = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${process.env.CF_TOKEN}"}'></script>`;
-          if (html.includes(snippet)) {
-            console.log('Cloudflare Analytics already injected, skipping');
-          } else {
-            const updated = html.replace('</head>', snippet + '</head>');
-            if (updated === html) {
-              console.error('ERROR: </head> not found in index.html');
-              process.exit(1);
-            }
-            fs.writeFileSync(path, updated);
-            console.log('Cloudflare Analytics injected successfully');
-          }
+          test ! -f apps/web/dist/404.html
+          test -f apps/web/dist/_headers
+          test -f apps/web/dist/mockServiceWorker.js
+          grep -q 'src="/assets/' apps/web/dist/index.html
 
-      - name: Add security headers
-        run: |
-          cd apps/web/dist
-          cat > _headers << 'EOF'
-          /*
-            X-Frame-Options: DENY
-            X-XSS-Protection: 1; mode=block
-            X-Content-Type-Options: nosniff
-            Referrer-Policy: strict-origin-when-cross-origin
-            Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
-          /assets/*
-            Cache-Control: public, max-age=31536000, immutable
-          *.html
-            Cache-Control: no-cache
-          EOF
-
-      - name: Upload Pages artifact
-        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
-        uses: actions/upload-pages-artifact@v5
+      - name: Deploy to Cloudflare Pages
+        # Requires the repository secret CLOUDFLARE_API_TOKEN (Pages:Edit) and
+        # the repository variable CLOUDFLARE_ACCOUNT_ID. The `peoplevate`
+        # project and its `main` production branch are created once.
+        uses: cloudflare/wrangler-action@v3
         with:
-          path: apps/web/dist
-
-  deploy:
-    name: Deploy to GitHub Pages
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    needs: build
-
-    # The Pages environment is where the deployment is recorded and where the
-    # URL is exposed. Configure `github-pages` in the repository/environment
-    # settings, or use the site created automatically for this project.
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
-        uses: actions/deploy-pages@v5
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/web/dist --project-name=peoplevate --branch=main

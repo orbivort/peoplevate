@@ -76,16 +76,16 @@ Important production variables (see `apps/api/src/config/env.ts` for all options
 
 The web app reads the same root `.env`; no separate `.env.local` is needed.
 
-| Variable                                  | Default                 | Description                                                              |
-| ----------------------------------------- | ----------------------- | ------------------------------------------------------------------------ |
-| `VITE_USE_MOCK`                           | `false` in the template | Set to `false` to use the real API instead of bundled mock data.         |
-| `VITE_API_BASE`                           | —                       | Optional override for the API base URL.                                  |
-| `VITE_API_PROXY_TARGET` / `VITE_DEV_PORT` | `:4000` / `5173`        | Dev-server proxy target and port.                                        |
-| `VITE_PREVIEW_PORT`                       | `4173`                  | Port for `vite preview`, which proxies `/api` like the dev server.       |
-| `VITE_ALLOWED_HOSTS`                      | —                       | Extra hostnames the dev server accepts (comma-separated).                |
-| `VITE_BASE_PATH`                          | `/`                     | Sub-path for static hosting (GitHub Pages). The Docker image serves `/`. |
-| `VITE_SOURCEMAP`                          | `false`                 | Emit source maps for production builds (without `sourcesContent`).       |
-| `VITE_USE_POLLING`                        | `false`                 | Use polling file watching (Docker bind mounts on Windows/macOS).         |
+| Variable                                  | Default                 | Description                                                                       |
+| ----------------------------------------- | ----------------------- | --------------------------------------------------------------------------------- |
+| `VITE_USE_MOCK`                           | `false` in the template | Set to `false` to use the real API instead of bundled mock data.                  |
+| `VITE_API_BASE`                           | —                       | Optional override for the API base URL.                                           |
+| `VITE_API_PROXY_TARGET` / `VITE_DEV_PORT` | `:4000` / `5173`        | Dev-server proxy target and port.                                                 |
+| `VITE_PREVIEW_PORT`                       | `4173`                  | Port for `vite preview`, which proxies `/api` like the dev server.                |
+| `VITE_ALLOWED_HOSTS`                      | —                       | Extra hostnames the dev server accepts (comma-separated).                         |
+| `VITE_BASE_PATH`                          | `/`                     | Sub-path for static hosting. Root deployments (Docker, Cloudflare Pages) use `/`. |
+| `VITE_SOURCEMAP`                          | `false`                 | Emit source maps for production builds (without `sourcesContent`).                |
+| `VITE_USE_POLLING`                        | `false`                 | Use polling file watching (Docker bind mounts on Windows/macOS).                  |
 
 ### Secrets & Security
 
@@ -610,6 +610,40 @@ Nothing prevents you from running an unsigned or unverified image; the checks ab
 - **Upload size:** document uploads pass through Nginx, so `NGINX_CLIENT_MAX_BODY_SIZE` (default
   `32m`) must stay above `MAX_FILE_SIZE_MB` (default `25`). Raising the API limit alone produces
   `413` responses from the frontend before the request reaches the backend.
+
+---
+
+## 12. Static Demo (Cloudflare Pages)
+
+The public demo is a static, mock-mode build of the frontend — no API and no database. It is
+deployed by [`.github/workflows/deploy-pages.yml`](../.github/workflows/deploy-pages.yml)
+on every push to `main`.
+
+GitHub Actions builds the artifact and uploads it, instead of Cloudflare's build image, because the
+monorepo pins Node `24.19.0` and pnpm `11.21.0`: `pnpm-workspace.yaml` sets `engineStrict: true`,
+and `allowBuilds` is a pnpm 11-only key. The Pages build image defaults to Node 22 / pnpm 10, where
+`pnpm install` fails before the build starts.
+
+One-time setup:
+
+1. Create the Pages project `peoplevate` with `main` as its production branch.
+2. Add the repository secret `CLOUDFLARE_API_TOKEN` with `Pages:Edit` on the account.
+3. Add the repository variable `CLOUDFLARE_ACCOUNT_ID`.
+
+Build contract (asserted by the workflow, so a regression fails the deploy):
+
+| Requirement                         | Why                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------- |
+| `VITE_USE_MOCK=true`                | The app runs entirely from the in-memory MSW store.                 |
+| `VITE_BASE_PATH=/`                  | Pages serves the project at the origin root.                        |
+| `dist/_headers` present             | Security and cache headers; authored in `apps/web/public/_headers`. |
+| **no** `dist/404.html`              | A root `404.html` disables Pages' built-in SPA fallback.            |
+| `dist/mockServiceWorker.js` present | The worker must ship or mock mode cannot intercept requests.        |
+
+Mock data lives in memory: edits are visible until the page is reloaded, which restores the seeded
+state. Custom domains are added under the Pages project (Pages → Custom domains) without rebuilding,
+as long as the app stays at the domain root. A custom domain requires DNS on Cloudflare for an apex
+name; external DNS can only point a `CNAME` at `<project>.pages.dev`.
 
 ---
 
