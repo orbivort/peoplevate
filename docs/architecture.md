@@ -99,10 +99,11 @@ flowchart LR
   api -. SMTP .-> smtp[(configured SMTP server)]
 ```
 
-`pnpm dev` runs `contracts:build` once, starts the PostgreSQL container (`pnpm db:up`) and then both
-dev servers on the host. The API reaches the database through `DATABASE_URL` at `localhost:5432`, so
-no local PostgreSQL installation is required. Browser API calls use the Vite proxy, so the SPA needs
-no CORS exception in development.
+`pnpm dev` starts the PostgreSQL container (`pnpm db:up`), generates the Prisma client and applies
+pending migrations (`pnpm db:prepare`), runs `contracts:build` once, and then both dev servers on the
+host. The API reaches the database through `DATABASE_URL` at `localhost:5432`, so no local PostgreSQL
+installation is required. Browser API calls use the Vite proxy, so the SPA needs no CORS exception in
+development.
 
 ### Docker development (`docker-compose.dev.yml`)
 
@@ -131,8 +132,9 @@ flowchart LR
 ```
 
 Only the frontend publishes a public port. Nginx serves the built SPA and proxies `/api` and
-`/health`; the database and API ports bind to `127.0.0.1`. Migrations run at API startup, and both
-application images run non-root. Container logs are capped (`10m` x 3 files).
+`/health`; the database and API ports bind to `127.0.0.1`. Migrations run in the one-shot `migrate`
+service before the backend starts, and both application images run non-root. Container logs are
+capped (`10m` x 3 files).
 
 ## State and artifacts
 

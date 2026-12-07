@@ -138,8 +138,10 @@ immediately.
 pnpm build
 ```
 
-This builds the API (`apps/api/dist`) and the web static assets
-(`apps/web/dist`).
+This builds the shared contracts (`packages/contracts/dist`) and the web bundle
+(`apps/web/dist`). The API is type-checked with `tsc --noEmit` rather than compiled: it runs
+TypeScript directly through `tsx`, because the generated Prisma client uses extensionless relative
+imports that Node's ESM loader cannot resolve.
 
 ---
 
@@ -147,16 +149,16 @@ This builds the API (`apps/api/dist`) and the web static assets
 
 ### Backend
 
-Run the compiled server with `NODE_ENV=production`:
+Apply pending migrations, then start the API from the repository root:
 
 ```bash
-cd apps/api
-NODE_ENV=production node dist/src/index.js
+pnpm db:prepare
+NODE_ENV=production pnpm --filter @peoplevate/api start
 ```
 
-The build compiles both `src/` and the generated Prisma client `generated/`, so the
-entry point lives under `dist/src/`. The container image runs the TypeScript
-sources directly through `tsx` instead.
+`pnpm db:prepare` generates the Prisma client and runs `prisma migrate deploy`; the `start` script
+launches `tsx src/index.ts`, so no build output is needed. The container image runs the same
+command, which keeps host and container behaviour identical.
 
 Use a process manager (e.g. systemd, PM2) to keep the process alive and restart on failure.
 

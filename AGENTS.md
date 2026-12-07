@@ -33,7 +33,7 @@ encrypted PII, four-tier RBAC and a full audit trail.
 ```bash
 pnpm install
 cp .env.example .env   # needs DATABASE_URL, JWT_SECRET, FIELD_ENCRYPTION_KEY (>= 32 chars)
-pnpm dev               # db:up + contracts build + api + web
+pnpm dev               # db:up + db:prepare + contracts build + api + web
 pnpm test              # unit tests (contracts, web, api)
 pnpm test:integration  # after pnpm db:up
 pnpm run ci            # full gate: typecheck, lint, format, coverage

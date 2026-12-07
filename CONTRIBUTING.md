@@ -50,12 +50,12 @@ cp .env.example .env
 #   required: DATABASE_URL, JWT_SECRET (>= 32), FIELD_ENCRYPTION_KEY (>= 32)
 #   tests use TEST_DATABASE_URL (default peoplevate_test)
 
-# Start the development database container (pnpm dev also does this).
-pnpm db:up
-
-pnpm db:generate
-pnpm db:migrate
+# Start the development database container, generate the Prisma client, apply
+# pending migrations and run both dev servers. Idempotent — re-run it any time.
 pnpm dev
+
+# After editing prisma/schema.prisma, create a migration (interactive):
+pnpm db:migrate
 ```
 
 ## Project Conventions

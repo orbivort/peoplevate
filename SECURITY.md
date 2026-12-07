@@ -5,8 +5,10 @@
 We take security seriously. If you discover a security vulnerability in
 Peoplevate, please report it responsibly.
 
-**Do NOT open a public issue for security vulnerabilities.** Instead, please
-email the maintainers at https://github.com/orbivort/peoplevate/issues with the following details:
+**Do NOT open a public issue for security vulnerabilities.** Instead, report it privately
+through GitHub's
+[private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing/privately-reporting-a-security-vulnerability)
+(_Security → Report a vulnerability_ on this repository), with the following details:
 
 - A description of the vulnerability and its impact
 - Steps to reproduce (if applicable)

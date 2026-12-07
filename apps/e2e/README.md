@@ -69,7 +69,6 @@ pnpm --filter @peoplevate/e2e test:headed
 
 ## CI
 
-E2E is a **release-stability check**, not part of the fast `pnpm run ci` gate. Add a
-separate CI job (e.g. `test:e2e`) that runs `pnpm test:e2e` once the database is
-available. It resets its own `peoplevate_e2e` database and never touches dev/CI
-test data.
+E2E is a **release-stability check**, not part of the fast `pnpm run ci` gate. The `e2e` job in
+`.github/workflows/ci.yml` runs `pnpm test:e2e` against a dedicated PostgreSQL service. The harness
+resets its own `peoplevate_e2e` database and never touches dev or CI test data.
