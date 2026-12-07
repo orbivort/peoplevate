@@ -171,6 +171,7 @@ import {
   getKeyVersions,
   rotateKey,
 } from './data-layer';
+import type { Role, UserStatus } from '@peoplevate/contracts';
 import { config } from '@/lib/config';
 import { ApiError } from '@/lib/api-client';
 import {
@@ -217,14 +218,16 @@ describe('data-layer mappers', () => {
     expect(toBackendRole('HR Manager')).toBe('HR_MANAGER');
     expect(toBackendRole('Manager')).toBe('MANAGER');
     expect(toBackendRole('Employee')).toBe('EMPLOYEE');
-    expect(toBackendRole('Weird')).toBe('EMPLOYEE');
+    // Out-of-contract labels can still arrive from persisted data; the mapper
+    // must fall back rather than emit an unknown wire value.
+    expect(toBackendRole('Weird' as Role)).toBe('EMPLOYEE');
   });
 
   it('toBackendStatus maps statuses', () => {
     expect(toBackendStatus('active')).toBe('ACTIVE');
     expect(toBackendStatus('deactivated')).toBe('DEACTIVATED');
     expect(toBackendStatus('pending_setup')).toBe('PENDING_SETUP');
-    expect(toBackendStatus('weird')).toBe('ACTIVE');
+    expect(toBackendStatus('weird' as UserStatus)).toBe('ACTIVE');
   });
 
   it('mapRole and toBackendRole round-trip every known role', () => {

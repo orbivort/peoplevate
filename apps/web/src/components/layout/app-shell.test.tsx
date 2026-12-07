@@ -125,7 +125,7 @@ describe('AppShell', () => {
 
     const options = screen.getAllByRole('option');
     expect(options).toHaveLength(1);
-    expect(within(options[0]).getByText('Audit log')).toBeInTheDocument();
+    expect(within(options[0]!).getByText('Audit log')).toBeInTheDocument();
   });
 
   it('navigates from the palette and closes it', () => {
@@ -134,7 +134,7 @@ describe('AppShell', () => {
     const input = screen.getByRole('combobox', { name: 'Search destinations' });
     fireEvent.change(input, { target: { value: 'departments' } });
 
-    fireEvent.click(screen.getAllByRole('option')[0]);
+    fireEvent.click(screen.getAllByRole('option')[0]!);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
