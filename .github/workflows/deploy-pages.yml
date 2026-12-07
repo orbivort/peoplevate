@@ -60,6 +60,21 @@ jobs:
           test -f apps/web/dist/mockServiceWorker.js
           grep -q 'src="/assets/' apps/web/dist/index.html
 
+      - name: Check Cloudflare account ID
+        # A Pages-scoped token cannot list accounts, so a missing account ID
+        # makes wrangler fail with "Failed to automatically retrieve account
+        # IDs ... incorrect permissions on your API token", which points at the
+        # token instead of the real cause: an unset value. Fail here, first,
+        # naming the fix. The account ID is not sensitive, but it is easy to add
+        # in the wrong tab, so a repository secret of the same name also works.
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_ACCOUNT_ID is empty. Set it under Settings > Secrets and variables > Actions (Variables tab, or Secrets tab); see docs/deployment.md section 12."
+            exit 1
+          fi
+
       - name: Deploy to Cloudflare Pages
         # Requires the repository secret CLOUDFLARE_API_TOKEN (Pages:Edit) and
         # the repository variable CLOUDFLARE_ACCOUNT_ID. The `peoplevate`
@@ -76,7 +91,7 @@ jobs:
           # Wrangler reads these names directly; they are the same values the
           # action used to receive through its `apiToken`/`accountId` inputs.
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
         # Anchored at the tested 4.x line rather than an exact patch: the
         # workspace quarantines releases newer than a day
         # (`minimumReleaseAge`), so an exact pin can be rejected when it lands.
