@@ -82,7 +82,7 @@ CMD ["./node_modules/.bin/vite", "--host", "0.0.0.0", "--port", "5173"]
 # ----------------------------------------------------------------- web -------
 # Unprivileged Nginx: runs as UID 101 and listens on 8080, so the container
 # never needs root or a privileged port.
-FROM nginxinc/nginx-unprivileged:1.29-alpine AS web
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS web
 # Build context is the monorepo root, so the nginx.conf path is fully qualified.
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /workspace/apps/web/dist /usr/share/nginx/html
