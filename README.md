@@ -1,9 +1,16 @@
 # Peoplevate
 
-### The self-hosted employee lifecycle platform for teams that must prove how employee data is handled.
+### Auditable HR. HR with proof.
 
 **Recruit · Onboard · Track time · Review · Offboard** — one continuous employee record,
-with encrypted PII, four-tier RBAC and a full audit trail, on your own infrastructure.
+with encrypted PII, four-tier RBAC and an audit trail for every change and every sensitive
+read, download or export, on your own infrastructure.
+
+Most HR software asks you to trust the vendor's controls. Open-source HR leaves you to build the
+evidence yourself. Peoplevate inverts that: it runs on your infrastructure, encrypts PII and
+documents under your keys, and records who accessed, changed, exported or erased employee data —
+so answers to a DPO, works council or auditor come from your own system, not someone else's
+report.
 
 [![License](https://img.shields.io/github/license/orbivort/peoplevate?style=flat-square)](./LICENSE)
 [![Release](https://img.shields.io/github/v/release/orbivort/peoplevate?include_prereleases&sort=semver&style=flat-square)](https://github.com/orbivort/peoplevate/releases)
@@ -12,12 +19,18 @@ with encrypted PII, four-tier RBAC and a full audit trail, on your own infrastru
 
 ## About
 
-Peoplevate keeps a single record per employee across the whole lifecycle: job requisition and
-offer, onboarding, attendance, timesheets and leave, performance reviews, and offboarding with
-final settlement. It is built on a layered `routes → services → Prisma` backend in strict-mode
-TypeScript, security on by default (AES-256-GCM encryption of PII and salary, JWT with rotating
-refresh tokens, RBAC enforced on API and UI), and audit logging for every mutation and every
-sensitive read, download or export.
+Peoplevate is an **auditable HR system of record**: one record per employee across job
+requisition and offer, onboarding, attendance, timesheets and leave, performance reviews, and
+offboarding with final settlement. What distinguishes it is not the module list but what it can
+show about its own operation — AES-256-GCM encryption of PII, salary and uploaded documents; JWT
+sessions with rotating refresh tokens; RBAC enforced on API and UI; and audit logging for every
+mutation and every sensitive read, download or export, including retention purges.
+
+It is built on a layered `routes → services → Prisma` backend in strict-mode TypeScript, and
+designed to be operated by the organisation that owns the data: a single Docker Compose stack,
+employee records and documents that never leave your infrastructure, and Apache-2.0 licensing so
+the code stays available to you. It is deliberately not a payroll engine or a cloud service —
+payroll and statutory filing stay with your accountant or ERP.
 
 ## Features
 
@@ -55,16 +68,25 @@ A local PostgreSQL is not required — development uses the `peoplevate-db` cont
 # 1. Configure environment
 cp .env.example .env     # set POSTGRES_PASSWORD, JWT_SECRET, FIELD_ENCRYPTION_KEY
 
-# 2. Build and start the database, backend and frontend
+# 2. Build and start the database, migration job, backend and frontend
 docker compose up -d --build
 
-# 3. Verify all services report "healthy"
+# 3. Verify all services report "healthy" (the one-shot `migrate` service exits 0)
 docker compose ps
 ```
 
 Open the app at <http://localhost>; the API is proxied at `/api` (health at `/health`). Data lives
-in named volumes and survives `docker compose down`; migrations run on backend start. See
+in named volumes and survives `docker compose down`; the one-shot `migrate` service applies schema
+migrations before the backend starts. See
 [`docs/deployment.md`](./docs/deployment.md) for the operational guide.
+
+Three container layouts share the same services and volumes; only the image source differs:
+
+| Use case                                  | Compose file                                    | Script                                                  |
+| ----------------------------------------- | ----------------------------------------------- | ------------------------------------------------------- |
+| Production stack built from this checkout | `docker-compose.yml`                            | `pnpm docker:prod`, or `docker compose up -d --build`   |
+| Signed images published by each release   | `docker-compose.images.yml`                     | `pnpm docker:images:pull`, then `pnpm docker:images:up` |
+| Hot-reload development loop               | `docker-compose.yml` + `docker-compose.dev.yml` | `pnpm docker:dev`                                       |
 
 For a containerised development loop (bind-mounted, hot reload, Mailpit instead of sending email):
 

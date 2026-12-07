@@ -43,10 +43,10 @@ COPY apps/web/src apps/web/src
 # Nginx proxies /api to the API service, VITE_API_BASE stays empty (same
 # origin). Source maps are disabled in production unless explicitly requested.
 #
-# VITE_BASE_PATH is deliberately NOT exposed here: nginx.conf serves the build
-# from `/` with no sub-path mapping, so a non-`/` base would point every asset
-# at a location the container cannot answer. Sub-path hosting (e.g. GitHub
-# Pages project sites) builds the static assets directly instead.
+# VITE_BASE_PATH is deliberately NOT exposed here: the bundled nginx config
+# serves the build from `/` with no sub-path mapping, so a non-`/` base would
+# point every asset at a location the container cannot answer. Sub-path hosting
+# (e.g. GitHub Pages project sites) builds the static assets directly instead.
 ARG VITE_USE_MOCK=false
 ARG VITE_API_BASE=
 ARG VITE_SOURCEMAP=false
@@ -81,12 +81,33 @@ CMD ["./node_modules/.bin/vite", "--host", "0.0.0.0", "--port", "5173"]
 
 # ----------------------------------------------------------------- web -------
 # Unprivileged Nginx: runs as UID 101 and listens on 8080, so the container
-# never needs root or a privileged port.
+# never needs root or a privileged port. The base image already sets
+# `USER 101` and `STOPSIGNAL SIGQUIT` (graceful shutdown on `docker stop`).
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS web
-# Build context is the monorepo root, so the nginx.conf path is fully qualified.
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Deploy-time settings, baked in as defaults so the published image works
+# out of the box and can still be overridden with `docker run -e` / Compose
+# `environment:`. The entrypoint envsubst's the template before nginx starts.
+ENV API_UPSTREAM=backend:4000
+# Must stay above the API's MAX_FILE_SIZE_MB (default 25 MB): nginx would
+# otherwise reject document uploads with 413 before the API sees them.
+ENV NGINX_CLIENT_MAX_BODY_SIZE=32m
+# Docker's embedded DNS. Override when the container runs outside Compose.
+ENV NGINX_RESOLVER=127.0.0.11
+# Restrict envsubst to the names above. Without this filter the entrypoint
+# would substitute every environment variable it finds (e.g. HOSTNAME) and
+# leave nginx's own $variables in the template untouched by accident rather
+# than by design.
+ENV NGINX_ENVSUBST_FILTER='^(API_UPSTREAM|NGINX_CLIENT_MAX_BODY_SIZE|NGINX_RESOLVER)$'
+
+# Build context is the monorepo root, so the file paths are fully qualified.
+# nginx.conf.template -> /etc/nginx/conf.d/default.conf via
+# /docker-entrypoint.d/20-envsubst-on-templates.sh.
+COPY apps/web/nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY apps/web/nginx-security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /workspace/apps/web/dist /usr/share/nginx/html
 
 EXPOSE 8080
+
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1

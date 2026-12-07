@@ -194,11 +194,13 @@ function PageRoute({ children }: { children: ReactNode }) {
 }
 
 /**
- * Normalizes a deep-link path restored from the `p` query param. `404.html`
- * preserves the full requested path, which may or may not include the deployed
- * base path (e.g. `/peoplevate/login` vs `/login`). The router's basename
- * resolves routes relative to the base, so any base-path prefix must be
- * stripped here to avoid double-prefixing.
+ * Normalizes a deep-link path restored from the `p` query param. The former
+ * GitHub Pages deployment encoded the requested path there from its 404.html,
+ * and that value may or may not include the deployed base path (e.g.
+ * `/peoplevate/login` vs `/login`). The router's basename resolves routes
+ * relative to the base, so any base-path prefix must be stripped here to avoid
+ * double-prefixing. Kept so bookmarks from that deployment still resolve;
+ * Cloudflare Pages serves deep links through a real SPA fallback instead.
  */
 function normalizePendingPath(pendingPath: string): string {
   const { basePath } = config;
@@ -212,8 +214,8 @@ function normalizePendingPath(pendingPath: string): string {
 /**
  * Redirects the root path to the login page (or the app when already
  * authenticated). Also restores a deep link delivered via the `p` query param,
- * which `404.html` sets when GitHub Pages intercepts a direct URL access (e.g.
- * refreshing on `/login`).
+ * which the former GitHub Pages 404.html set when it intercepted a direct URL
+ * access (e.g. refreshing on `/login`).
  */
 function RootRedirect() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -581,10 +583,10 @@ const router = createBrowserRouter(
       ),
     },
   ],
-  // GitHub Pages project sites serve the SPA under a subpath
-  // (https://<owner>.github.io/<repo>/), so all routes must be scoped to that
+  // When the SPA is hosted under a subpath (e.g.
+  // https://example.com/tools/peoplevate/), all routes must be scoped to that
   // base. `basePath` is derived from VITE_BASE_PATH and kept in sync with the
-  // Vite `base` used for asset URLs.
+  // Vite `base` used for asset URLs. Root deployments use `/`.
   { basename: config.basePath },
 );
 

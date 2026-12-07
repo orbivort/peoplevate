@@ -84,7 +84,10 @@
 #                    Node tag is the exception and is ignored (see above), which
 #                    leaves nginx as the only image Dependabot may move in the
 #                    web file.
-#   docker-compose — the root compose stack (postgres).
+#   docker-compose — every root Compose file (postgres in both
+#                    docker-compose.yml and docker-compose.images.yml; the
+#                    published application images are unpinned references to
+#                    this repository's own releases, not dependencies).
 #   github-actions — workflows in .github/workflows and the composite actions in
 #                    .github/actions.
 #

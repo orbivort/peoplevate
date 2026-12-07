@@ -14,10 +14,9 @@ export const worker = setupWorker(...handlers);
  * Resolves the service worker script URL relative to the deployment base.
  *
  * MSW defaults to an absolute root path (`/mockServiceWorker.js`), which works
- * on the dev server but breaks on GitHub Pages project sites, where the app is
- * served under a subpath (`https://<owner>.github.io/<repo>/`). Registering the
- * worker at the root path there 404s, so MSW never intercepts requests and API
- * calls fall through to GitHub Pages, which rejects POSTs with 405. Prefixing
+ * on the dev server but breaks when the app is hosted under a subpath: the
+ * worker script 404s, MSW never intercepts requests, and API calls fall through
+ * to the static host, which answers them with HTML instead of JSON. Prefixing
  * with `config.basePath` keeps the worker scoped correctly in both cases.
  */
 function mockWorkerUrl(): string {

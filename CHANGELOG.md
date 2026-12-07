@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **Published-image deployment** — `docker-compose.images.yml` runs the released
+  `backend`, `frontend` and `migrate` images with the same services, volumes and
+  configuration as the source build; `docker:images:pull|up|down|logs` wrap it.
+  `docker:prod` keeps building the stack from the checkout.
+- **Migration image** — every release publishes the `migrate` (`tools`) image, so
+  a host without a checkout can apply schema migrations; the runtime image still
+  ships no Prisma CLI.
+- **Published-image verification** — releases now attach build provenance and an
+  SBOM, publish a `vX.Y.Z` tag alongside the SemVer tags, and are documented in
+  `docs/deployment.md` §11.
+- **Trivy scan gate** — the Release workflow scans each published image for
+  CRITICAL vulnerabilities with an available fix and signs only what passed;
+  `TRIVY_IMAGE` pins the scanner, `SKIP_IMAGE_SCAN` is the documented bypass.
+
+### Changed
+
+- **Container hardening** — `migrate`, `backend` and `frontend` drop all Linux
+  capabilities, run with `no-new-privileges`, and the API runs with `init` and a
+  15 s stop grace period.
+- **Graceful shutdown** — the API image `exec`s `tsx`, so `docker stop` reaches
+  the shutdown handler instead of being swallowed by a shell.
+- **Nginx config is a template** — the SPA shell is `no-cache`, hashed assets
+  stay `immutable`, `server_tokens` is off, and baseline security headers
+  (`nosniff`, `SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`) are sent.
+- **Runtime upstream resolution** — Nginx resolves the API per request, so
+  recreating the backend no longer leaves the frontend pinned to a stale IP.
+- **CI** — the `migrate` target is built and the published-image Compose file is
+  validated, so drift is caught before a release.
+
+---
+
 ## [2.0.0] - 2026-12-07
 
 ### Breaking Changes
@@ -460,7 +495,7 @@ Key achievements of this release:
 
 ---
 
-[Unreleased]: https://github.com/orbivort/peoplevate/compare/v1.1.4...HEAD
+[Unreleased]: https://github.com/orbivort/peoplevate/compare/v2.0.0...HEAD
 
 [1.0.0]: https://github.com/orbivort/peoplevate/releases/tag/v1.0.0
 [1.0.1]: https://github.com/orbivort/peoplevate/compare/v1.0.0...v1.0.1

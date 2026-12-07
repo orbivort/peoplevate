@@ -14,8 +14,10 @@ on:
 
 # Least-privilege token: `contents: write` is needed to create the GitHub
 # Release and to push the tags used by `docker/metadata-action`; `packages:
-# write` is required to publish images to GHCR. OIDC token (`id-token: write`)
-# is used for the keyless GHCR authentication. Nothing else is granted.
+# write` is required to publish images to GHCR (and to pull them back for the
+# scan). The OIDC token (`id-token: write`) is exchanged by cosign for a
+# short-lived Sigstore certificate, so images can be signed keylessly without a
+# stored key. Nothing else is granted.
 permissions:
   contents: write
   packages: write
@@ -79,9 +81,22 @@ jobs:
         with:
           previous-tag: ${{ steps.previous.outputs.previous-tag }}
 
-  # Build and publish the backend + frontend container images to GHCR. The
-  # images are tagged with the release version (vX.Y.Z), `latest`, and the
-  # short commit SHA, matching the project's Docker-first deployment model.
+  # Build and publish the three container images to GHCR. They are tagged with
+  # the release version (vX.Y.Z), `latest` and the short commit SHA, matching
+  # the project's Docker-first deployment model.
+  #
+  #   backend   apps/api/Dockerfile, `runtime` stage — the API
+  #   frontend  apps/web/Dockerfile, `web` stage — nginx-served SPA + /api proxy
+  #   migrate   apps/api/Dockerfile, `tools` stage — one-shot `prisma migrate
+  #             deploy`. The runtime image deliberately ships no Prisma CLI, so
+  #             this image is what lets a published-image deployment apply
+  #             schema migrations at all.
+  #
+  # Each push carries a signed build-provenance attestation and an SBOM
+  # (`provenance`/`sbom` below). Signing is deliberately NOT done here: the
+  # `scan` job below pulls the published tags back, scans them, and only then
+  # signs the digests, so a signature always means "scanned and passed" rather
+  # than "built" (see docs/deployment.md, "Published container images").
   docker:
     name: Build & publish images (${{ matrix.image }})
     runs-on: ubuntu-latest
@@ -92,8 +107,13 @@ jobs:
         include:
           - dir: api
             image: backend
+            target: runtime
           - dir: web
             image: frontend
+            target: web
+          - dir: api
+            image: migrate
+            target: tools
 
     steps:
       - name: Checkout code
@@ -122,6 +142,9 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
+            # Also publish the tag exactly as released (`v2.0.0`), so operators
+            # can use the same string as the GitHub Release tag.
+            type=ref,event=tag
             type=ref,event=branch
             type=sha
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/') }}
@@ -132,20 +155,182 @@ jobs:
         with:
           context: .
           file: apps/${{ matrix.dir }}/Dockerfile
+          # Explicit target: the published image must be the stage the
+          # deployment docs describe, not merely whatever the Dockerfile ends
+          # with. `migrate` and `backend` come from the same file.
+          target: ${{ matrix.target }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          # Attach signed build provenance (max records the build inputs, not
+          # just the output digest) and an SBOM to the image in GHCR.
+          provenance: mode=max
+          sbom: true
           # Cache layers across runs for faster, cheaper rebuilds.
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # Create the GitHub Release once the images are published, so the release
-  # always points to artifacts that actually exist.
+  # Pull the published tags back and scan them, then sign what passed. Two
+  # reasons for a separate job instead of a step inside the build matrix:
+  #
+  #   * a matrix leg only knows its own digest, so a scan inside the leg would
+  #     sign `backend` even when `migrate` failed the scan. The guarantee here
+  #     is whole-release: either all three images scan clean and are signed, or
+  #     nothing is signed and no Release is created;
+  #   * scanning the published artefact (not local build output) is what the
+  #     digest a self-hoster pins actually refers to.
+  scan:
+    name: Scan & sign published images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [docker]
+    # Image tags only carry meaning for a release. A manual `workflow_dispatch`
+    # can run on a branch, and those builds are not release artefacts.
+    if: startsWith(github.ref, 'refs/tags/')
+    env:
+      # Vulnerability scanner, run as a container so the job does not depend on
+      # a third-party action's release cadence. The tag floats deliberately — a
+      # scanner frozen at an old release cannot see this week's advisories — and
+      # can be pinned per repository with the `TRIVY_IMAGE` variable when the
+      # reproducibility of the scan matters more than its coverage.
+      # Namespace is `aquasec`, not `aquasecurity`: the latter is the GitHub org
+      # and has no Docker Hub repository, so `aquasecurity/trivy` fails to pull.
+      TRIVY_IMAGE: ${{ vars.TRIVY_IMAGE || 'aquasec/trivy:latest' }}
+
+    steps:
+      # `imagetools inspect` below needs buildx, which the build job created for
+      # itself only; runners ship the plugin but no initialised builder.
+      - name: Set up Docker Buildx
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
+        uses: docker/setup-buildx-action@v4
+
+      # The images are public, but an explicit login avoids anonymous pull
+      # limits and keeps working if the repository ever turns private.
+      - name: Log in to GHCR
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The digest is the only immutable name for the artifact, so it is
+      # resolved once here and reused by the signature: re-resolving later could
+      # sign a different image if a tag moved.
+      - name: Resolve the release digests
+        id: digests
+        run: |
+          set -euo pipefail
+          digest() {
+            docker buildx imagetools inspect "$1" --format '{{json .Manifest.Digest}}' | tr -d '"'
+          }
+          for image in backend frontend migrate; do
+            ref="${REGISTRY}/${IMAGE_BASE}/${image}:${GITHUB_REF_NAME}"
+            value="$(digest "${ref}")"
+            if [[ ! "${value}" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "::error::Could not resolve a digest for ${ref} (got '${value}')."
+              exit 1
+            fi
+            echo "${image}_ref=${ref}" >> "${GITHUB_OUTPUT}"
+            echo "${image}_digest=${value}" >> "${GITHUB_OUTPUT}"
+          done
+
+      # Scan what was published, not what was intended. The scanner is handed a
+      # tarball rather than the Docker socket: mounting /var/run/docker.sock into
+      # a third-party container is equivalent to giving it root on the runner.
+      #
+      # The gate fails on every CRITICAL finding that has a published fix;
+      # `--ignore-unfixed` only skips advisories upstream has not patched yet.
+      # That is deliberate — a fixable CVE in a shipped layer is a rebuild, not
+      # an accepted risk. Set the `SKIP_IMAGE_SCAN` repository variable to `true`
+      # only to ship an urgent fix, and record why.
+      - name: Scan the published images
+        if: vars.SKIP_IMAGE_SCAN != 'true'
+        env:
+          BACKEND_REF: ${{ steps.digests.outputs.backend_ref }}
+          FRONTEND_REF: ${{ steps.digests.outputs.frontend_ref }}
+          MIGRATE_REF: ${{ steps.digests.outputs.migrate_ref }}
+        run: |
+          # No `-e`: one failing image must not end the loop before the other
+          # two have been scanned. Failures are collected in `failed` instead,
+          # so a fix can be validated for all three images in a single re-run.
+          set -uo pipefail
+
+          # Shared across the three scans below, so the vulnerability database
+          # is downloaded once per run instead of once per image.
+          cache_dir="${RUNNER_TEMP}/trivy-cache"
+          mkdir -p "${cache_dir}"
+          failed=0
+          scan() {
+            local ref="${1}" rc=0
+            echo "::group::${ref}"
+            if ! docker pull "${ref}" > /dev/null; then
+              echo "::error::Could not pull ${ref} for scanning."
+              echo "::endgroup::"
+              return 1
+            fi
+            if ! docker save "${ref}" -o /tmp/image.tar; then
+              echo "::error::Could not export ${ref} for scanning."
+              rm -f /tmp/image.tar
+              echo "::endgroup::"
+              return 1
+            fi
+            docker run --rm \
+              -v /tmp/image.tar:/image.tar:ro \
+              -v "${cache_dir}:/root/.cache/trivy" \
+              "${TRIVY_IMAGE}" image \
+              --input /image.tar \
+              --scanners vuln \
+              --severity CRITICAL \
+              --ignore-unfixed \
+              --no-progress \
+              --exit-code 1 || rc=$?
+            rm -f /tmp/image.tar
+            echo "::endgroup::"
+            if [[ "${rc}" -ne 0 ]]; then
+              echo "::error::${ref} has CRITICAL findings with a fix available (scanner exit ${rc})."
+              return 1
+            fi
+          }
+
+          for ref in "${BACKEND_REF}" "${FRONTEND_REF}" "${MIGRATE_REF}"; do
+            scan "${ref}" || failed=1
+          done
+
+          if [[ "${failed}" -ne 0 ]]; then
+            echo "::error::At least one published image failed the CRITICAL scan; nothing was signed and no GitHub Release was created. Fix the finding, then re-dispatch this workflow for the tag — the tag set is republished with new digests."
+            exit 1
+          fi
+          echo "All three published images passed the CRITICAL scan."
+
+      - name: Install cosign
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
+        uses: sigstore/cosign-installer@v3
+
+      # Signed last, on the digests that already passed the scan: a self-hoster
+      # can then prove the image they run was produced by this workflow, for
+      # this tag, and was scanned before it was signed. The workflow-level
+      # `id-token: write` permission provides the OIDC token; no signing key is
+      # stored or rotated.
+      - name: Sign the published digests (keyless)
+        env:
+          BACKEND: ${{ steps.digests.outputs.backend_ref }}@${{ steps.digests.outputs.backend_digest }}
+          FRONTEND: ${{ steps.digests.outputs.frontend_ref }}@${{ steps.digests.outputs.frontend_digest }}
+          MIGRATE: ${{ steps.digests.outputs.migrate_ref }}@${{ steps.digests.outputs.migrate_digest }}
+        run: |
+          set -euo pipefail
+          for ref in "${BACKEND}" "${FRONTEND}" "${MIGRATE}"; do
+            cosign sign --yes "${ref}"
+          done
+          echo "Signed 3 digests keyless (Sigstore / GitHub OIDC)."
+
+  # Create the GitHub Release once the images are published and scanned, so the
+  # release always points to artifacts that actually exist and passed the gate.
   release:
     name: Create GitHub Release
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [changelog, docker]
+    needs: [changelog, docker, scan]
     # GitHub auto-creates a Release when a tag is pushed; this job updates its
     # body with the generated changelog. `workflow_dispatch` with no matching
     # tag is skipped so a manual run doesn't fail.

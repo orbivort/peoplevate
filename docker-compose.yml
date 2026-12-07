@@ -12,6 +12,10 @@
 #   docker compose down            # keep volumes
 #   docker compose down -v         # destroy volumes (data loss!)
 #
+# To run the prebuilt images published by the Release workflow instead of
+# building from this checkout, use docker-compose.images.yml (see
+# docs/deployment.md, "Published container images").
+#
 # Environment variables are read from the single `.env` in the monorepo root
 # (shared with local development, tests and the web build). Copy
 # .env.example -> .env and replace all secrets before first start.
@@ -77,6 +81,11 @@ services:
       NODE_ENV: production
       # Resolve the DB via the Compose network hostname, not localhost.
       DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:-peoplevate}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
+    # Short-lived job: nothing to escalate to, so drop every capability.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     networks:
       - peoplevate-net
 
@@ -144,6 +153,14 @@ services:
       # probation, anomaly thresholds, ...) arrive unchanged from `.env` via
       # `env_file` above; add an explicit override here only when the container
       # value must differ from the host value.
+    # Own PID 1 child reaper and signal forwarding for the Node process.
+    init: true
+    # Let the API's 10s graceful drain finish before Docker escalates to SIGKILL.
+    stop_grace_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     volumes:
       # Persistent uploaded documents (contracts, IDs, passports, ...).
       - uploads:/workspace/apps/api/uploads
@@ -178,6 +195,16 @@ services:
     container_name: peoplevate-frontend
     restart: unless-stopped
     logging: *default-logging
+    environment:
+      # Host:port the bundled nginx template proxies /api and /health to.
+      API_UPSTREAM: ${API_UPSTREAM:-backend:4000}
+      # Must stay above MAX_FILE_SIZE_MB (default 25 MB), or nginx rejects
+      # document uploads with 413 before the API's own limit applies.
+      NGINX_CLIENT_MAX_BODY_SIZE: ${NGINX_CLIENT_MAX_BODY_SIZE:-32m}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     depends_on:
       backend:
         condition: service_healthy

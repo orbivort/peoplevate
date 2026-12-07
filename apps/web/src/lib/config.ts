@@ -24,7 +24,8 @@ export const config = {
   /**
    * Base path the app is served under. Used as the React Router `basename` so
    * routes work correctly when the SPA is hosted under a subpath (e.g.
-   * GitHub Pages project sites at `https://<owner>.github.io/<repo>/`).
+   * `https://example.com/tools/peoplevate/`). Root deployments (the Docker
+   * image and Cloudflare Pages) leave it at `/`.
    * Derived from the same `VITE_BASE_PATH` env var that Vite uses for asset
    * URLs so routing and asset resolution always stay in sync.
    */
