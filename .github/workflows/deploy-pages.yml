@@ -64,7 +64,7 @@ jobs:
         # Requires the repository secret CLOUDFLARE_API_TOKEN (Pages:Edit) and
         # the repository variable CLOUDFLARE_ACCOUNT_ID. The `peoplevate`
         # project and its `main` production branch are created once.
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
