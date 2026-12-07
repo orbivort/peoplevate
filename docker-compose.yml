@@ -19,7 +19,7 @@ name: peoplevate
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     container_name: peoplevate-db
     restart: unless-stopped
     environment:
