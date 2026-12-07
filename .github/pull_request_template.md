@@ -12,7 +12,8 @@
 - [ ] Documentation update
 - [ ] Refactoring (no functional changes)
 - [ ] Performance improvement
-- [ ] Dependency update /Security improvement
+- [ ] Dependency update
+- [ ] Security improvement
 - [ ] Test addition/update
 
 ## Changes Made

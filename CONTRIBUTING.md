@@ -34,23 +34,28 @@ This project adheres to a [Code of Conduct](./CODE_OF_CONDUCT.md). By participat
 1. Fork the repository.
 2. Create a feature branch: `git checkout -b feat/my-feature`.
 3. Make your changes following the [project conventions](#project-conventions).
-4. Ensure all checks pass: `pnpm ci`.
+4. Ensure all checks pass: `pnpm run ci`.
 5. Open a pull request targeting `main`.
 
 ## Development Setup
 
-Prerequisites: Node.js `^24`, pnpm `^11`, PostgreSQL.
+Prerequisites: Node.js `^24`, pnpm `^11`, and Docker (runs the development PostgreSQL container).
+A locally installed PostgreSQL is not required.
 
 ```bash
 pnpm install
 
-# Backend: copy .env.example -> .env (and .env.test) and fill in
-#   DATABASE_URL, JWT_SECRET (>= 32), FIELD_ENCRYPTION_KEY (>= 32)
-# Frontend: copy .env.example -> .env.local
+# One root env for the API, web app, tests and Compose.
+cp .env.example .env
+#   required: DATABASE_URL, JWT_SECRET (>= 32), FIELD_ENCRYPTION_KEY (>= 32)
+#   tests use TEST_DATABASE_URL (default peoplevate_test)
 
-pnpm db:generate
-pnpm db:migrate
+# Start the development database container, generate the Prisma client, apply
+# pending migrations and run both dev servers. Idempotent — re-run it any time.
 pnpm dev
+
+# After editing prisma/schema.prisma, create a migration (interactive):
+pnpm db:migrate
 ```
 
 ## Project Conventions
@@ -58,9 +63,19 @@ pnpm dev
 - **Monorepo:** pnpm workspaces. Use `pnpm --filter <package>` for package-scoped commands.
 - **TypeScript strict + ESM.** Avoid `any`.
 - **Backend ESM:** relative imports must include the `.js` extension.
-- **Do not edit `src/generated/prisma`** — change `prisma/schema.prisma` and run `pnpm db:generate`.
+- **Do not edit `apps/api/generated/prisma`** — change `prisma/schema.prisma` and run `pnpm db:generate`.
 - **Formatting:** Prettier (see `.prettierrc`). Run `pnpm format:write` before committing.
 - **Linting:** shared flat config. Unused variables are errors unless prefixed with `_`.
+- **Architecture boundaries:** `apps/*` may depend on `packages/*`; `packages/*` must never import an app. Enforced by `eslint-plugin-boundaries` in `@peoplevate/eslint-config`. The repository map is in [`docs/architecture.md`](./docs/architecture.md) and the rationale in [`docs/adr/`](./docs/adr/).
+- **Shared wire values:** roles, enum labels and API primitives live in `@peoplevate/contracts`; import them rather than re-declaring unions.
+
+### Package manifest checklist
+
+Every workspace manifest must declare:
+
+- `private: true`, `engines.node`, `license`, `repository.directory`, and `type: "module"` for packages that ship JavaScript;
+- `files`/`exports` for packages that expose code (deep imports stay out of the `exports` map);
+- its versioning tier: released apps (`apps/api`, `apps/web`) and the root carry the release version; `apps/e2e`, `packages/*` are versionless internal tooling.
 - **Naming:** `*Service`, `*Routes`; co-located `*.test.ts(x)`.
 - **Database:** snake_case columns, camelCase relations, `_at` suffix on `DateTime`, soft deletes via `deleted_at`, UUID primary keys.
 - **API:** base path `/api/<resource>`, health check at `/health`.
@@ -72,7 +87,7 @@ Run tests before considering work done.
 ```bash
 pnpm test                 # frontend + backend unit tests
 pnpm test:coverage        # with coverage
-pnpm test:integration     # backend integration tests (needs local Postgres)
+pnpm test:integration     # backend integration tests (run `pnpm db:up` first)
 pnpm test:typecheck       # type-check test files
 ```
 
@@ -83,7 +98,7 @@ pnpm test:typecheck       # type-check test files
 
 - Keep PRs focused on a single concern. Prefer small, reviewable changes.
 - Ensure the PR description clearly explains the what and why, and references related issues.
-- Make sure `pnpm ci` passes (typecheck, test typecheck, lint, CSS lint, format check, coverage).
+- Make sure `pnpm run ci` passes (typecheck, test typecheck, lint, CSS lint, format check, coverage).
 - Keep your branch up to date with `main`.
 
 ## Commit Conventions
@@ -110,12 +125,12 @@ type (e.g. `feat(api)!:`) or a `BREAKING CHANGE:` footer in the commit body.
 dependencies current through [`.github/dependabot.yml`](./.github/dependabot.yml).
 It opens pull requests on a weekly schedule for four ecosystems:
 
-| Ecosystem        | Scope                                                                 |
-| ---------------- | --------------------------------------------------------------------- |
-| `npm` (pnpm)     | Root + all workspace packages, via the shared `pnpm-lock.yaml`        |
+| Ecosystem        | Scope                                                                         |
+| ---------------- | ----------------------------------------------------------------------------- |
+| `npm` (pnpm)     | Root + all workspace packages, via the shared `pnpm-lock.yaml`                |
 | `github-actions` | Workflows in `.github/workflows/` and composite actions in `.github/actions/` |
-| `docker`         | Base images in `packages/backend/Dockerfile` and `packages/frontend/Dockerfile` |
-| `docker-compose` | Service images in `docker-compose.yml`                                |
+| `docker`         | Base images in `apps/api/Dockerfile` and `apps/web/Dockerfile`                |
+| `docker-compose` | Service images in `docker-compose.yml`                                        |
 
 Conventions:
 
@@ -137,7 +152,7 @@ Conventions:
 
 Dependabot **alerts** and **security updates** must be enabled under
 _Settings → Code security_ for the security-update PRs to be created. Before
-merging a dependency PR, run `pnpm ci` and, when a container base image
+merging a dependency PR, run `pnpm run ci` and, when a container base image
 changes, rebuild the affected image with `docker compose build`.
 
 ## Release Process
@@ -159,8 +174,8 @@ The workflow:
 
 1. Computes the next version and fails early if the tag already exists.
 2. Bumps the `version` field in the release manifests — the root
-   `package.json`, `packages/backend/package.json`, and
-   `packages/frontend/package.json` — kept in lockstep with the git tag. The
+   `package.json`, `apps/api/package.json`, and
+   `apps/web/package.json` — kept in lockstep with the git tag. The
    other workspace packages (`@peoplevate/e2e`, `@peoplevate/eslint-config`,
    `@peoplevate/vitest-config`) are versionless internal tooling.
 3. Updates `CHANGELOG.md` with a
@@ -204,7 +219,7 @@ from the pushed `release/vX.Y.Z` branch with the title `chore(release): vX.Y.Z`.
 ### Phase 2 — Review
 
 Review the release PR like any other: check the version bump and the
-changelog section, and make sure `pnpm ci` passes. Note that CI may not run
+changelog section, and make sure `pnpm run ci` passes. Note that CI may not run
 automatically on the PR because the branch is pushed with the default
 `GITHUB_TOKEN` (GitHub suppresses workflow runs it triggers itself); run the
 checks locally or approve workflows from the Actions tab if prompted.
@@ -222,7 +237,7 @@ If that run fails, **Publish Release** can be re-run by hand: _Actions → Publi
 Release → Run workflow_ takes the version to publish (e.g. `1.0.3` or `v1.0.3`).
 Run it on `main` (or on the interrupted release commit); the metadata guard
 rejects a version that `package.json`/`CHANGELOG.md` on that ref do not match.
-Re-running the *failed run* from the UI is not equivalent: it replays the
+Re-running the _failed run_ from the UI is not equivalent: it replays the
 workflow file as it existed at that run's commit, so a fix pushed to `main`
 afterwards only takes effect through a freshly started run.
 

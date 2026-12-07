@@ -120,7 +120,7 @@ jobs:
           git checkout -b "$BRANCH"
           # Stage only the files the release tooling touches; any local runner
           # artifacts must never leak into the release PR.
-          git add package.json packages/backend/package.json packages/frontend/package.json CHANGELOG.md
+          git add package.json apps/api/package.json apps/web/package.json CHANGELOG.md
           git commit -m "chore(release): ${{ steps.version.outputs.tag }}"
 
           # The release/v* branch can already exist from an earlier run that
@@ -165,9 +165,9 @@ jobs:
             echo
             echo "## Review checklist"
             echo
-            echo "- [ ] Version bump is correct (\`package.json\`, \`packages/backend/package.json\`, \`packages/frontend/package.json\`)"
+            echo "- [ ] Version bump is correct (\`package.json\`, \`apps/api/package.json\`, \`apps/web/package.json\`)"
             echo "- [ ] CHANGELOG.md section accurately describes the changes"
-            echo "- [ ] \`pnpm ci\` passes on this branch"
+            echo "- [ ] \`pnpm run ci\` passes on this branch"
           } > pr-body.md
 
           # Report the URL of an existing open release PR instead of failing on

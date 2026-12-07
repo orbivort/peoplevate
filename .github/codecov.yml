@@ -1,4 +1,12 @@
-# Codecov configuration.
+# Codecov configuration — the single source of truth for this repository.
+#
+# Codecov also accepts a root-level `codecov.yml` and a `dev/codecov.yml`, so a
+# second copy silently shadows this file. Keep this as the only config.
+#
+# CI's `test` matrix uploads one lcov report per workspace package, each with a
+# named flag (`frontend`, `backend`, `contracts`), so Codecov can render a
+# per-flag status and merge the reports into the project total.
+#
 # Coverage is enforced (and fails the build) by Vitest's thresholds in each
 # package's vitest.config.ts. This file configures how Codecov reports and gates
 # coverage on pull requests.
@@ -7,26 +15,24 @@
 # whole-tree baseline. Raise them alongside the Vitest thresholds as test
 # coverage grows — do not let them fall behind.
 
+codecov:
+  # Do not post Codecov statuses until the rest of CI has finished, so a red
+  # test job is never masked by a green coverage gate.
+  require_ci_to_pass: true
+  notify:
+    wait_for_ci: true
+
 coverage:
-  # Mirror the `coverage.exclude` patterns from each package's vitest.config.ts.
-  # Vitest already strips these before writing lcov.info, but this is defense-
-  # in-depth so Codecov's view can never drift from the intended scope, even if
-  # a package's `coverage.include` is widened later. Keep these in lockstep with
-  # packages/frontend/vitest.config.ts and packages/backend/vitest.config.ts.
-  ignore:
-    # Shared: test files and test setup directories in both packages.
-    - "**/*.{test,spec}.{ts,tsx}"
-    - "**/test/**"
-    # Backend (packages/backend/vitest.config.ts): entry point and generated code.
-    - "packages/backend/src/index.ts"
-    - "packages/backend/src/generated/**"
-    # Frontend (packages/frontend/vitest.config.ts): entry points and type-only files.
-    - "packages/frontend/src/main.tsx"
-    - "packages/frontend/src/router.tsx"
-    - "packages/frontend/src/vite-env.d.ts"
-    - "packages/frontend/src/types/**"
+  precision: 2
+  round: down
+  range: '70...90'
   status:
     project:
+      # Overall gate across every flag: a small regression fails even when each
+      # flag individually stays above the floors below.
+      default:
+        target: auto
+        threshold: 1%
       frontend:
         target: 80%
         threshold: 80%
@@ -37,17 +43,54 @@ coverage:
         threshold: 80%
         flags:
           - backend
+      contracts:
+        target: 80%
+        threshold: 80%
+        flags:
+          - contracts
     patch:
       default:
         # Keep the patch floor at/under the current frontend baseline so PRs are
         # not blocked while coverage matures; raise in lockstep with the Vitest
-        # thresholds in packages/*/vitest.config.ts.
+        # thresholds in apps/*/vitest.config.ts.
         target: 80%
 
+# Flags are managed automatically from the names CI uploads. Carryforward keeps
+# the last report for a flag when a run does not upload it (for example a
+# docs-only change that skips one of the test jobs) instead of reporting it 0%.
 flag_management:
   default_rules:
     carryforward: true
 
+# `ignore` is documented as a top-level key; keep it here rather than nested
+# under `coverage`. Mirror the `coverage.exclude` patterns from each package's
+# vitest.config.ts: Vitest already strips these before writing lcov.info, but
+# this is defense-in-depth so Codecov's view can never drift from the intended
+# scope, even if a package's `coverage.include` is widened later. Keep it in
+# lockstep with apps/web/vitest.config.ts, apps/api/vitest.config.ts and
+# packages/contracts/vitest.config.ts.
+ignore:
+  # Shared: test files and test setup directories in every package.
+  - '**/*.{test,spec}.{ts,tsx}'
+  - '**/test/**'
+  # Backend: entry point and the generated Prisma client.
+  - 'apps/api/src/index.ts'
+  - 'apps/api/generated/**'
+  # Frontend: entry points and type-only files.
+  - 'apps/web/src/main.tsx'
+  - 'apps/web/src/router.tsx'
+  - 'apps/web/src/vite-env.d.ts'
+  - 'apps/web/src/types/**'
+  # Contracts: the barrel only re-exports its siblings.
+  - 'packages/contracts/src/index.ts'
+  # Type declarations cannot be instrumented.
+  - '**/*.d.ts'
+
 comment:
   layout: 'reach, diff, flags, files'
   behavior: default
+  # Only comment when coverage changes, but always on a commit that has a base
+  # and a head report to compare.
+  require_changes: true
+  require_base: false
+  require_head: true

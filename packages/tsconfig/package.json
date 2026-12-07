@@ -1,0 +1,26 @@
+{
+  "name": "@peoplevate/tsconfig",
+  "private": true,
+  "description": "Shared TypeScript configuration for the peoplevate monorepo",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orbivort/peoplevate.git",
+    "directory": "packages/tsconfig"
+  },
+  "files": [
+    "base.json",
+    "react.json"
+  ],
+  "exports": {
+    "./base.json": "./base.json",
+    "./react.json": "./react.json"
+  },
+  "engines": {
+    "node": "^24.19.0"
+  },
+  "scripts": {
+    "clean": "rimraf dist build out coverage",
+    "clean:all": "rimraf --verbose dist build out coverage node_modules"
+  }
+}

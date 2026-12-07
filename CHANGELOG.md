@@ -7,6 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Breaking Changes
+
+- **Workspace paths renamed** — `packages/backend` → `apps/api`,
+  `packages/frontend` → `apps/web`, `packages/e2e` → `apps/e2e`, with package
+  names `@peoplevate/backend` → `@peoplevate/api` and `@peoplevate/frontend` →
+  `@peoplevate/web`. Local scripts, IDE tasks, CI filters and docs using the old
+  paths must be updated; published image tags (`backend`, `frontend`) are unchanged.
+- **Environment** — the per-package `.env` templates are removed; the API, web
+  build, tests, E2E and Compose all read one root `.env`. Existing
+  `apps/api/.env` files are ignored, and test runs map `TEST_DATABASE_URL` onto
+  `DATABASE_URL`.
+- **Prisma client output** — the client generates into `apps/api/generated` (now
+  gitignored), so `pnpm db:generate` is required after pulling; `pnpm build` emits
+  `dist/src/index.js` instead of `dist/index.js`.
+- **Production deployment** — the web container listens on `8080` (unprivileged
+  nginx) and Compose maps `APP_PORT` → `8080`; external proxies and health checks
+  aimed at port 80 need updating. Migrations run from a one-shot `migrate`
+  service, and the runtime API image no longer ships the Prisma CLI, so
+  `prisma migrate deploy` cannot be run inside the backend container.
+
+### Added
+
+- **Shared contracts package** — `@peoplevate/contracts` owns the role list, wire
+  enums and pagination types for both apps, with an API parity test against the
+  Prisma enums; `@peoplevate/tsconfig` shares the strict compiler options.
+- **Docker dev stack** — `docker-compose.dev.yml` adds bind-mounted hot reload,
+  Mailpit for captured email, and one-shot migrate/seed services behind a profile.
+- **Containerized dev database** — PostgreSQL runs through `docker-compose.db.yml`;
+  `pnpm dev` waits for it and prepares the schema via the new `db:prepare` script.
+
+### Changed
+
+- **BREAKING: monorepo layout** — deployables now live in `apps/{api,web,e2e}` and
+  config packages in `packages/*`; ESLint enforces `apps → packages` imports only
+  and a structure check rejects manifests that depend on an app.
+- **BREAKING: single root `.env`** — one `cp .env.example .env` serves the API,
+  web build, tests, E2E and Compose; the per-package env templates were removed.
+- **BREAKING: leaner API image** — migrations run from a dedicated `tools` stage,
+  so the runtime image no longer carries the Prisma CLI/Studio, TypeScript or pnpm.
+- **Login page** — recentred composition with the brand lockup inside the form
+  column and a tighter field layout.
+- **Responsive pages** — attendance, audit log, dashboard, employees, performance
+  and profile screens reflow on small viewports instead of overflowing.
+
 ## [1.1.4] - 2026-12-05
 
 ### Security
@@ -254,7 +300,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- Remediate **high**-severity transitive dependency vulnerabilities:  
+- Remediate **high**-severity transitive dependency vulnerabilities:
   - `mysql2` 3.15.3 → 3.24.3 — fixes an auth-plugin downgrade to `mysql_clear_password`
     that leaks plaintext credentials
     ([GHSA-3f6p-5ww8-9rcr](https://github.com/advisories/GHSA-3f6p-5ww8-9rcr)) and an
@@ -272,7 +318,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     ([GHSA-x5fp-wj9c-mxmx](https://github.com/advisories/GHSA-x5fp-wj9c-mxmx)) and a DoS via
     an attacker-controlled `isBuffer`
     ([GHSA-4mjr-xmp4-gh2g](https://github.com/advisories/GHSA-4mjr-xmp4-gh2g)). It is pulled
-    by Express, body-parser, and superagent  
+    by Express, body-parser, and superagent
 
 - Upgrade engine to Node.js `^24.19.0` and pnpm `^11.21.0`
 
@@ -280,7 +326,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- Remediate **high**-severity transitive dependency vulnerability: 
+- Remediate **high**-severity transitive dependency vulnerability:
   - `deepmerge-ts` 1.2.0 → 1.2.1 — fixes a stack exhaustion DoS via recursive object graphs
   exhaustion when merging recursive object graphs
   ([GHSA-ggr8-5vv4-36mx](https://github.com/advisories/GHSA-ggr8-5vv4-36mx) /
@@ -414,7 +460,7 @@ Key achievements of this release:
 
 ---
 
-[Unreleased]: https://github.com/orbivort/peoplevate/compare/v1.1.3...HEAD
+[Unreleased]: https://github.com/orbivort/peoplevate/compare/v1.1.4...HEAD
 
 [1.0.0]: https://github.com/orbivort/peoplevate/releases/tag/v1.0.0
 [1.0.1]: https://github.com/orbivort/peoplevate/compare/v1.0.0...v1.0.1

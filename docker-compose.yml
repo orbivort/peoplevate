@@ -12,16 +12,28 @@
 #   docker compose down            # keep volumes
 #   docker compose down -v         # destroy volumes (data loss!)
 #
-# Environment variables are read from .env in the monorepo root. Copy
-# .env.docker.example -> .env and replace all secrets before first start.
+# Environment variables are read from the single `.env` in the monorepo root
+# (shared with local development, tests and the web build). Copy
+# .env.example -> .env and replace all secrets before first start.
+#
+# For host-run development servers with only the database in Docker, use
+# docker-compose.db.yml (`pnpm db:up`) instead of this full stack.
 
 name: peoplevate
+
+# Bounded container logs so a chatty service cannot fill the host disk.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
 
 services:
   db:
     image: postgres:18-alpine
     container_name: peoplevate-db
     restart: unless-stopped
+    logging: *default-logging
     environment:
       # Only used to initialise the fresh container on first boot. Runtime
       # credentials come from DATABASE_URL in the backend service.
@@ -35,9 +47,10 @@ services:
       - db-data:/var/lib/postgresql
     ports:
       # Host port is optional. Expose only if you need host access to the DB.
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-peoplevate} -d ${POSTGRES_DB:-peoplevate}"]
+      test:
+        ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-peoplevate} -d ${POSTGRES_DB:-peoplevate}']
       interval: 10s
       timeout: 5s
       retries: 10
@@ -45,15 +58,47 @@ services:
     networks:
       - peoplevate-net
 
-  backend:
+  # One-shot schema migration. The API runtime image is deliberately lean and
+  # no longer carries the Prisma CLI, so migrations run here first and the
+  # backend waits for this service to finish successfully.
+  migrate:
     build:
       context: .
-      dockerfile: packages/backend/Dockerfile
-    container_name: peoplevate-backend
-    restart: unless-stopped
+      dockerfile: apps/api/Dockerfile
+      target: tools
+    restart: 'no'
+    logging: *default-logging
     depends_on:
       db:
         condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      # Resolve the DB via the Compose network hostname, not localhost.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:-peoplevate}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
+    networks:
+      - peoplevate-net
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: peoplevate-backend
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      db:
+        condition: service_healthy
+      # Schema must be in place before the API starts (migrations moved out of
+      # the runtime image into the one-shot `migrate` service above).
+      migrate:
+        condition: service_completed_successfully
+    # Load every value from the root `.env`. The `environment` block below
+    # overrides the ones that must differ inside the container (hostnames,
+    # paths, NODE_ENV) — Compose gives `environment` precedence over `env_file`.
+    env_file:
+      - .env
     environment:
       NODE_ENV: production
       PORT: 4000
@@ -84,33 +129,34 @@ services:
 
       # File uploads (documents). The path is inside the backend container and
       # is backed by the `uploads` volume declared below.
-      UPLOAD_DIR: /workspace/packages/backend/uploads
+      UPLOAD_DIR: /workspace/apps/api/uploads
       MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-25}
 
       # Logs (email.log etc.). Backed by the `logs` volume below so email-send
       # activity survives container restarts. Override the path via .env if you
       # mount a host directory instead.
-      LOG_DIR: /workspace/packages/backend/logs
+      LOG_DIR: /workspace/apps/api/logs
 
       # GDPR / retention.
       TERMINATED_RECORD_RETENTION_YEARS: ${TERMINATED_RECORD_RETENTION_YEARS:-7}
 
-      # Pass through all remaining optional settings from .env unchanged.
-      # (Argon2, rate limits, cron expressions, probation, anomaly thresholds,
-      #  etc. are auto-forwarded here; add any you customise.)
+      # All remaining optional settings (Argon2, rate limits, cron expressions,
+      # probation, anomaly thresholds, ...) arrive unchanged from `.env` via
+      # `env_file` above; add an explicit override here only when the container
+      # value must differ from the host value.
     volumes:
       # Persistent uploaded documents (contracts, IDs, passports, ...).
-      - uploads:/workspace/packages/backend/uploads
+      - uploads:/workspace/apps/api/uploads
       # Persistent log files (email.log and any future file-based logs).
-      - logs:/workspace/packages/backend/logs
+      - logs:/workspace/apps/api/logs
     # No host port by default: the frontend Nginx proxies /api internally.
     # Expose only if you want the API reachable directly (e.g. for monitoring).
     expose:
-      - "4000"
+      - '4000'
     ports:
-      - "127.0.0.1:${BACKEND_PORT:-4000}:4000"
+      - '127.0.0.1:${BACKEND_PORT:-4000}:4000'
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/health | grep -q '\"status\":\"ok\"'"]
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:4000/health | grep -q ''"status":"ok"''']
       interval: 30s
       timeout: 5s
       retries: 5
@@ -121,17 +167,25 @@ services:
   frontend:
     build:
       context: .
-      dockerfile: packages/frontend/Dockerfile
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Production build defaults. The image is always served from `/` by the
+        # bundled Nginx config, so VITE_BASE_PATH is intentionally not a build
+        # arg here (see apps/web/Dockerfile).
+        VITE_USE_MOCK: ${VITE_USE_MOCK:-false}
+        VITE_API_BASE: ${VITE_API_BASE:-}
+        VITE_SOURCEMAP: ${VITE_SOURCEMAP:-false}
     container_name: peoplevate-frontend
     restart: unless-stopped
+    logging: *default-logging
     depends_on:
       backend:
         condition: service_healthy
     ports:
-      # The public entrypoint for the whole application.
-      - "${APP_PORT:-80}:80"
+      # Public entrypoint. Nginx runs unprivileged on 8080 inside the container.
+      - '${APP_PORT:-80}:8080'
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz || exit 1"]
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8080/healthz || exit 1']
       interval: 30s
       timeout: 5s
       retries: 3

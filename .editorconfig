@@ -1,0 +1,16 @@
+# https://editorconfig.org
+# Keeps editors that do not run Prettier (or run it on save only) aligned with
+# .prettierrc: 2-space indent, LF line endings, one trailing newline.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+# Markdown hard line breaks are two trailing spaces.
+trim_trailing_whitespace = false

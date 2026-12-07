@@ -9,32 +9,134 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Minimal privileges: read-only access to repository contents is all we need.
+# Minimal privileges: read access to the repository plus the one scope the
+# change-detection job needs. `dorny/paths-filter` lists pull-request files
+# through the REST API, and a token without `pull-requests: read` fails that job
+# on every PR (the action only falls back to git when no token is supplied).
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
+  # Detect which parts of the monorepo changed. Expensive jobs (integration,
+  # E2E, Docker) consult these outputs so a docs-only or web-only change does
+  # not pay for them. Validate/test always run: they are fast and their check
+  # names stay stable for branch protection.
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      web: ${{ steps.filter.outputs.web }}
+      docker: ${{ steps.filter.outputs.docker }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          # paths-filter diffs against the base commit; shallow clones do not
+          # contain it.
+          fetch-depth: 0
+
+      - name: Filter changed paths
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            api:
+              - 'apps/api/**'
+              - 'packages/contracts/**'
+              - 'packages/tsconfig/**'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'package.json'
+              - '.github/actions/setup/**'
+            web:
+              - 'apps/web/**'
+              - 'packages/contracts/**'
+              - 'packages/tsconfig/**'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'package.json'
+              - '.github/actions/setup/**'
+            docker:
+              - 'apps/api/Dockerfile'
+              - 'apps/web/Dockerfile'
+              - 'apps/web/nginx.conf'
+              - 'docker-compose.yml'
+              - 'docker-compose.dev.yml'
+              - 'docker-compose.db.yml'
+              - '.dockerignore'
+              - '.env.example'
+              - 'pnpm-lock.yaml'
+              - 'package.json'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.21.0
+
+      - name: List packages affected since main
+        # pnpm resolves changed workspace packages (and their dependents) from
+        # git. Logged for diagnosis; the path filters above decide which heavy
+        # jobs run.
+        shell: bash
+        run: pnpm --filter "...[origin/main]" list --depth -1
+
   # Validate code quality: typecheck, lint, formatting, and production build.
-  # Split into a frontend/backend matrix to run in parallel and fail fast per package.
+  # Split into a per-package matrix to run in parallel and fail fast per package.
+  # Every workspace package that owns checks is listed, including the shared
+  # tooling packages, so a broken config cannot slip through unnoticed.
   validate:
-    name: Validate (${{ matrix.package }})
+    name: Validate (${{ matrix.dir }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
-          - package: frontend
-            filter: '@peoplevate/frontend'
+          - dir: web
+            filter: '@peoplevate/web'
+            typecheckScript: typecheck
             testTypecheckScript: typecheck:test
-          - package: backend
-            filter: '@peoplevate/backend'
+            buildScript: build
+          - dir: api
+            filter: '@peoplevate/api'
+            typecheckScript: typecheck
             testTypecheckScript: test:typecheck
+            buildScript: build
+          - dir: e2e
+            filter: '@peoplevate/e2e'
+            # The E2E tsconfig includes the specs and the Playwright config, so a
+            # single `typecheck` covers both; there is no separate test tsconfig.
+            typecheckScript: typecheck
+            testTypecheckScript: ''
+            # The suite has no build artifact — it drives the real servers.
+            buildScript: ''
+          - dir: contracts
+            filter: '@peoplevate/contracts'
+            # Wire contracts are consumed through their compiled dist/, so a
+            # broken contract breaks both apps downstream; validate them alone.
+            typecheckScript: typecheck
+            testTypecheckScript: ''
+            buildScript: build
+          - dir: eslint-config
+            filter: '@peoplevate/eslint-config'
+            # Shared flat config: plain JS with no tsconfig and no build output,
+            # so only `lint` applies (it is what every other package lints with).
+            typecheckScript: ''
+            testTypecheckScript: ''
+            buildScript: ''
+          - dir: vitest-config
+            filter: '@peoplevate/vitest-config'
+            # Shared Vitest base config: plain JS plus a hand-written .d.ts.
+            typecheckScript: ''
+            testTypecheckScript: ''
+            buildScript: ''
 
     steps:
       - name: Checkout code
-        # Pin to the commit SHA for supply-chain hardening. Resolve via:
-        #   git ls-remote https://github.com/actions/checkout.git v5
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
         # Must run before using the local composite action (the action no
         # longer checks out internally to avoid a recursive checkout loop).
         uses: actions/checkout@v7
@@ -43,22 +145,28 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Typecheck (app)
-        run: pnpm --filter ${{ matrix.filter }} typecheck
+        # The tooling packages are plain JS and ship no tsconfig.
+        if: matrix.typecheckScript != ''
+        run: pnpm --filter ${{ matrix.filter }} ${{ matrix.typecheckScript }}
 
       - name: Typecheck (tests)
         # Script name differs between packages (frontend: typecheck:test,
-        # backend: test:typecheck).
+        # backend: test:typecheck). The E2E suite leaves it empty because its
+        # main tsconfig already includes the specs.
+        if: matrix.testTypecheckScript != ''
         run: pnpm --filter ${{ matrix.filter }} ${{ matrix.testTypecheckScript }}
 
       - name: Lint
         run: pnpm --filter ${{ matrix.filter }} lint
 
       - name: Lint CSS (frontend only)
-        if: matrix.package == 'frontend'
+        if: matrix.dir == 'web'
         run: pnpm --filter ${{ matrix.filter }} lint:css
 
       - name: Build
-        run: pnpm --filter ${{ matrix.filter }} build
+        # Apps that deploy emit a build artifact; the E2E suite does not.
+        if: matrix.buildScript != ''
+        run: pnpm --filter ${{ matrix.filter }} ${{ matrix.buildScript }}
 
   # Root-level checks that apply across the whole monorepo (formatting and
   # shared config) run once, not per package.
@@ -68,8 +176,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout code
-        # Pin to the commit SHA for supply-chain hardening. Resolve via:
-        #   git ls-remote https://github.com/actions/checkout.git v5
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
         uses: actions/checkout@v7
 
       - name: Setup project
@@ -80,7 +187,7 @@ jobs:
 
   # Run unit tests with coverage for each package and report to Codecov.
   test:
-    name: Test (${{ matrix.package }})
+    name: Test (${{ matrix.dir }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: [validate, format]
@@ -88,14 +195,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - package: frontend
-            filter: '@peoplevate/frontend'
+          - dir: web
+            filter: '@peoplevate/web'
+            image: frontend
             flag: frontend
-            coverage: packages/frontend/coverage
-          - package: backend
-            filter: '@peoplevate/backend'
+            coverage: apps/web/coverage
+          - dir: api
+            filter: '@peoplevate/api'
+            image: backend
             flag: backend
-            coverage: packages/backend/coverage
+            coverage: apps/api/coverage
+          - dir: contracts
+            filter: '@peoplevate/contracts'
+            flag: contracts
+            coverage: packages/contracts/coverage
 
     env:
       # Backend tests only need a resolvable DATABASE_URL for Prisma's CLI
@@ -108,22 +221,20 @@ jobs:
 
     steps:
       - name: Checkout code
-        # Pin to the commit SHA for supply-chain hardening. Resolve via:
-        #   git ls-remote https://github.com/actions/checkout.git v5
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
         uses: actions/checkout@v7
 
       - name: Setup project
         uses: ./.github/actions/setup
 
-      - name: Run ${{ matrix.package }} tests with coverage
+      - name: Run ${{ matrix.dir }} tests with coverage
         run: pnpm --filter ${{ matrix.filter }} test:coverage
 
-      - name: Upload ${{ matrix.package }} coverage to Codecov
+      - name: Upload ${{ matrix.dir }} coverage to Codecov
         # Run on success or failure so coverage is still reported, but not on
         # cancelled runs.
         if: '!cancelled()'
-        # Pin to the commit SHA for supply-chain hardening. Resolve via:
-        #   git ls-remote https://github.com/codecov/codecov-action.git v6
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -135,24 +246,25 @@ jobs:
 
       - name: Upload coverage artifacts (diagnostics)
         if: '!cancelled()'
-        # Pin to the commit SHA for supply-chain hardening. Resolve via:
-        #   git ls-remote https://github.com/actions/upload-artifact.git v6
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-${{ matrix.package }}
+          name: coverage-${{ matrix.dir }}
           path: ${{ matrix.coverage }}
           if-no-files-found: error
 
-  # Backend integration tests exercise the real HTTP + service + database stack
+  # API integration tests exercise the real HTTP + service + database stack
   # against the local `peoplevate_test` Postgres database. A PostgreSQL service
   # provides that database on the runner (no Docker daemon needed by the app).
   # Run them separately so unit-test coverage is not affected and failures
   # surface independently.
   integration:
-    name: Backend integration tests
+    name: API integration tests
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    needs: [validate, format]
+    needs: [changes, validate, format]
+    # Integration only exercises the API; skip it for web/docs-only changes.
+    if: needs.changes.outputs.api == 'true'
 
     services:
       postgres:
@@ -181,15 +293,14 @@ jobs:
 
     steps:
       - name: Checkout code
-        # Pin to the commit SHA for supply-chain hardening. Resolve via:
-        #   git ls-remote https://github.com/actions/checkout.git v5
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
         uses: actions/checkout@v7
 
       - name: Setup project
         uses: ./.github/actions/setup
 
-      - name: Run backend integration tests
-        run: pnpm --filter @peoplevate/backend run test:integration
+      - name: Run API integration tests
+        run: pnpm --filter @peoplevate/api run test:integration
 
   # End-to-end tests drive a real browser against a real frontend + real backend
   # + seeded Postgres database, closing the seam that unit and integration tests
@@ -201,7 +312,9 @@ jobs:
     name: E2E tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    needs: [validate, format]
+    needs: [changes, validate, format]
+    # E2E boots both apps; skip it when neither side changed.
+    if: needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true'
 
     services:
       postgres:
@@ -232,18 +345,17 @@ jobs:
       # Defense-in-depth: the backend spawn already sets EMAIL_MODE=mock in
       # run-e2e.mjs; keep the job-level value explicit so E2E never touches SMTP.
       EMAIL_MODE: mock
-      # The E2E DB seed (packages/backend/prisma/seed.ts) validates process.env
-      # via src/config/env.ts, which requires these two secrets. They are not
-      # committed in packages/backend/.env, so inject the same test-only values
-      # the integration suite uses. run-e2e.mjs forwards them to the seed and
-      # the spawned backend via process.env.
+      # The E2E DB seed (apps/api/prisma/seed.ts) validates process.env
+      # via src/config/env.ts, which requires these two secrets. No root `.env`
+      # exists on CI runners, so inject the same test-only values the
+      # integration suite uses. run-e2e.mjs forwards them to the seed and the
+      # spawned backend via process.env.
       JWT_SECRET: e2e-secret-that-is-at-least-32-characters-long!
       FIELD_ENCRYPTION_KEY: e2e-fedcba9876543210fedcba9876543210fedcba9876543210
 
     steps:
       - name: Checkout code
-        # Pin to the commit SHA for supply-chain hardening. Resolve via:
-        #   git ls-remote https://github.com/actions/checkout.git v5
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
         uses: actions/checkout@v7
 
       - name: Setup project
@@ -259,12 +371,71 @@ jobs:
         # Keep the report + traces available for diagnosis even when tests fail,
         # but skip cancelled runs.
         if: '!cancelled()'
-        # Pin to the commit SHA for supply-chain hardening. Resolve via:
-        #   git ls-remote https://github.com/actions/upload-artifact.git v6
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |
-            packages/e2e/playwright-report
-            packages/e2e/test-results
+            apps/e2e/playwright-report
+            apps/e2e/test-results
           if-no-files-found: ignore
+
+  # Validate both Compose files and build the production images without
+  # pushing them. This catches Dockerfile/Compose drift (targets, build args,
+  # healthchecks, env wiring) that unit tests cannot see.
+  docker:
+    name: Docker build (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [changes, format]
+    if: needs.changes.outputs.docker == 'true' || needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dir: api
+            image: backend
+            target: runtime
+          - dir: web
+            image: frontend
+            target: web
+
+    steps:
+      - name: Checkout code
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
+        uses: actions/checkout@v7
+
+      - name: Prepare environment file
+        # Compose interpolates ${JWT_SECRET:?...} and the backend env_file, and
+        # .env is gitignored. The template's placeholder secrets are >= 32
+        # chars, so config validation succeeds without real credentials.
+        run: cp .env.example .env
+
+      - name: Validate production Compose config
+        run: docker compose config >/dev/null
+
+      - name: Validate development Compose config
+        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml config >/dev/null
+
+      - name: Validate development database Compose config
+        run: docker compose -f docker-compose.db.yml config >/dev/null
+
+      - name: Set up Docker Buildx
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build ${{ matrix.image }} image
+        # Only rebuild a service when it (or shared inputs) changed; the
+        # Compose checks above still run for every matrix entry.
+        if: needs.changes.outputs.docker == 'true' || (matrix.dir == 'api' && needs.changes.outputs.api == 'true') || (matrix.dir == 'web' && needs.changes.outputs.web == 'true')
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/${{ matrix.dir }}/Dockerfile
+          target: ${{ matrix.target }}
+          # Build-only: CI does not publish images (the Release workflow does).
+          push: false
+          load: false
+          cache-from: type=gha,scope=ci-${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=ci-${{ matrix.image }}

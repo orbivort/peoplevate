@@ -1,0 +1,64 @@
+# Peoplevate — development database only.
+#
+# Runs PostgreSQL in a container for host-based development (`pnpm dev` /
+# `pnpm dev:api`). The API and the Prisma CLI connect through `DATABASE_URL` in
+# the repository-root `.env`, whose default points at `localhost:5432` — the
+# port this service publishes. No locally installed PostgreSQL is required.
+#
+# Usage (root scripts wrap these commands):
+#   pnpm db:up      # start the container and wait until PostgreSQL is healthy
+#   pnpm db:logs    # follow PostgreSQL logs
+#   pnpm db:down    # stop the container (the data volume is kept)
+#   pnpm db:reset   # stop the container and delete its data volume
+#
+# `pnpm dev`, `pnpm dev:api` and `pnpm dev:test` run `db:up` automatically, so
+# starting the servers also starts the database.
+#
+# The Compose project name and the volume name deliberately match
+# `docker-compose.yml`. Switching between the host dev loop and the full
+# container stack therefore reuses the same data. Run one workflow at a time:
+# the `peoplevate-db` container name is shared by both.
+
+name: peoplevate_dev
+
+# Bounded container logs so a chatty database cannot fill the host disk.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: peoplevate-db
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      # Local-development defaults. Values from the root `.env` (POSTGRES_DB,
+      # POSTGRES_USER, POSTGRES_PASSWORD) take precedence when present.
+      POSTGRES_DB: ${POSTGRES_DB:-peoplevate}
+      POSTGRES_USER: ${POSTGRES_USER:-peoplevate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-peoplevate}
+    volumes:
+      # Persistent database files. The volume survives container recreation and
+      # `pnpm db:down`; only `pnpm db:reset` (down -v) deletes it.
+      # PostgreSQL 18+ images require a single mount at /var/lib/postgresql;
+      # data is stored in a major-version subdirectory underneath it.
+      - db-data:/var/lib/postgresql
+    ports:
+      # Bind to loopback only: the database is for this host, not the network.
+      # Keep POSTGRES_PORT in sync with the port in DATABASE_URL.
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    healthcheck:
+      test:
+        ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-peoplevate} -d ${POSTGRES_DB:-peoplevate}']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  db-data:
+    # Same volume as docker-compose.yml, so both workflows share one database.
+    name: peoplevate-db-data

@@ -7,9 +7,12 @@ environment. It is aimed at operators, DevOps engineers, and administrators.
 
 ## Prerequisites
 
+- **Docker Engine 24+** with Docker Compose v2 — runs the database for development and the
+  recommended production stack
 - **Node.js** `^24`
 - **pnpm** `^11` (the repo pins `pnpm@11.21.0` via `packageManager`)
-- **PostgreSQL** (>= 18 recommended)
+- **PostgreSQL** (>= 18) — only for a manual, non-Docker production deployment. Development and the
+  Compose stack run PostgreSQL in the `db` container.
 
 ---
 
@@ -25,13 +28,17 @@ pnpm install
 
 ## 2. Configure Environment Variables
 
-### Backend
-
-Copy the example file and populate every required value:
+Peoplevate uses **one environment file for the whole monorepo**. The API, the web build, the test
+suites, the E2E harness and Docker Compose all read the same file, so there is nothing to keep in
+sync between packages.
 
 ```bash
-cp packages/backend/.env.example packages/backend/.env
+cp .env.example .env
 ```
+
+`apps/api/src/config/load-env.ts` loads the file for the API and its tooling, Vite reads it via
+`envDir`, and `docker compose` consumes it through `envFile` (with container-specific overrides for
+hostnames and paths). Variables already present in the process environment always take precedence.
 
 Required variables (validated by zod at startup — the server exits on invalid values):
 
@@ -41,7 +48,18 @@ Required variables (validated by zod at startup — the server exits on invalid 
 | `JWT_SECRET`           | **At least 32 characters.** Used to sign access/refresh tokens.           |
 | `FIELD_ENCRYPTION_KEY` | **At least 32 characters.** AES key that encrypts PII and salary at rest. |
 
-Important production variables (see `packages/backend/src/config/env.ts` for all options):
+Test-only variables (development and CI):
+
+| Variable                   | Description                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------------- |
+| `TEST_DATABASE_URL`        | Database for the unit/integration suites (default `peoplevate_test`). Never the dev database. |
+| `E2E_DB_URL`               | Disposable `peoplevate_e2e` database dropped and reseeded by `pnpm test:e2e`.                 |
+| `E2E_BASE_URL`             | Frontend origin Playwright drives (default `http://localhost:5173`).                          |
+| `E2E_API_URL`              | Backend origin the harness boots (default `http://localhost:4000`).                           |
+| `E2E_SKIP_DB_RESET`        | `true` reuses the existing E2E database instead of resetting it.                              |
+| `INTEGRATION_DATABASE_URL` | Optional CI override for the integration database; wins over `TEST_DATABASE_URL`.             |
+
+Important production variables (see `apps/api/src/config/env.ts` for all options):
 
 | Variable                                                            | Default                 | Description                                                         |
 | ------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------- |
@@ -56,14 +74,18 @@ Important production variables (see `packages/backend/src/config/env.ts` for all
 
 ### Frontend
 
-```bash
-cp packages/frontend/.env.example packages/frontend/.env.local
-```
+The web app reads the same root `.env`; no separate `.env.local` is needed.
 
-| Variable        | Default | Description                                                      |
-| --------------- | ------- | ---------------------------------------------------------------- |
-| `VITE_USE_MOCK` | `true`  | Set to `false` to use the real API instead of bundled mock data. |
-| `VITE_API_BASE` | —       | Optional override for the API base URL.                          |
+| Variable                                  | Default                 | Description                                                              |
+| ----------------------------------------- | ----------------------- | ------------------------------------------------------------------------ |
+| `VITE_USE_MOCK`                           | `false` in the template | Set to `false` to use the real API instead of bundled mock data.         |
+| `VITE_API_BASE`                           | —                       | Optional override for the API base URL.                                  |
+| `VITE_API_PROXY_TARGET` / `VITE_DEV_PORT` | `:4000` / `5173`        | Dev-server proxy target and port.                                        |
+| `VITE_PREVIEW_PORT`                       | `4173`                  | Port for `vite preview`, which proxies `/api` like the dev server.       |
+| `VITE_ALLOWED_HOSTS`                      | —                       | Extra hostnames the dev server accepts (comma-separated).                |
+| `VITE_BASE_PATH`                          | `/`                     | Sub-path for static hosting (GitHub Pages). The Docker image serves `/`. |
+| `VITE_SOURCEMAP`                          | `false`                 | Emit source maps for production builds (without `sourcesContent`).       |
+| `VITE_USE_POLLING`                        | `false`                 | Use polling file watching (Docker bind mounts on Windows/macOS).         |
 
 ### Secrets & Security
 
@@ -75,6 +97,18 @@ cp packages/frontend/.env.example packages/frontend/.env.local
 ---
 
 ## 3. Set Up the Database
+
+### Local development
+
+No locally installed PostgreSQL is needed. `pnpm db:up` starts the `peoplevate-db` container
+defined in [`docker-compose.db.yml`](../docker-compose.db.yml) on `127.0.0.1:5432`, using the
+`POSTGRES_*` credentials from `.env`; `pnpm dev` starts it automatically. Data persists in the
+`peoplevate-db-data` volume across restarts, and `pnpm db:reset` recreates the database from
+scratch.
+
+### Manual / production database
+
+Point `DATABASE_URL` at your PostgreSQL instance, then apply the schema:
 
 ```bash
 # Generate the Prisma client from the schema
@@ -104,8 +138,10 @@ immediately.
 pnpm build
 ```
 
-This builds the backend (`packages/backend/dist`) and the frontend static assets
-(`packages/frontend/dist`).
+This builds the shared contracts (`packages/contracts/dist`) and the web bundle
+(`apps/web/dist`). The API is type-checked with `tsc --noEmit` rather than compiled: it runs
+TypeScript directly through `tsx`, because the generated Prisma client uses extensionless relative
+imports that Node's ESM loader cannot resolve.
 
 ---
 
@@ -113,18 +149,22 @@ This builds the backend (`packages/backend/dist`) and the frontend static assets
 
 ### Backend
 
-Run the compiled server with `NODE_ENV=production`:
+Apply pending migrations, then start the API from the repository root:
 
 ```bash
-cd packages/backend
-NODE_ENV=production node dist/index.js
+pnpm db:prepare
+NODE_ENV=production pnpm --filter @peoplevate/api start
 ```
+
+`pnpm db:prepare` generates the Prisma client and runs `prisma migrate deploy`; the `start` script
+launches `tsx src/index.ts`, so no build output is needed. The container image runs the same
+command, which keeps host and container behaviour identical.
 
 Use a process manager (e.g. systemd, PM2) to keep the process alive and restart on failure.
 
 ### Frontend
 
-Serve the static files from `packages/frontend/dist` with a web server such as Nginx or
+Serve the static files from `apps/web/dist` with a web server such as Nginx or
 serve the SPA with a Node static server. The SPA uses client-side routing, so configure
 fallback to `index.html` for unknown paths (so routes like `/app/employees/1` work on
 refresh).
@@ -217,7 +257,7 @@ backend, frontend, and database into isolated, reproducible containers.
 | **Dependency isolation**    | The backend needs Node 24 + pnpm 11 + Prisma 7 and the `argon2` native module; the frontend needs Node 24 at build time and Nginx at runtime; PostgreSQL 18 is required. Containers pin all of these, so a host OS with different runtimes (or none) can still run Peoplevate without conflicts. |
 | **Environment consistency** | The same image builds identically on a laptop and a server. Because the backend runs ESM with `#prisma` subpath imports and a Prisma-generated client, "works on my machine" issues are eliminated — the container is the machine.                                                               |
 | **Ease of scaling**         | The API is stateless (JWT auth, PostgreSQL for persistence), so scaling to a cluster later only requires running more backend replicas behind a load balancer. The Compose topology already separates concerns into independent services.                                                        |
-| **Simplified updates**      | Upgrades are a rebuild-and-recreate (`docker compose up -d --build`). `prisma migrate deploy` runs on every start so the schema upgrades in lockstep with the code, and named volumes preserve data across recreation.                                                                           |
+| **Simplified updates**      | Upgrades are a rebuild-and-recreate (`docker compose up -d --build`). `prisma migrate deploy` runs in a one-shot `migrate` service before the backend starts, so the schema upgrades in lockstep with the code, and named volumes preserve data across recreation.                               |
 | **Reproducible rollback**   | Old images can be tagged and re-pinned, enabling fast rollback to a previous version.                                                                                                                                                                                                            |
 | **Operational tooling**     | Built-in health checks, restart policies, and log capture (`docker compose logs`) reduce the operational burden for a single-admin deployment.                                                                                                                                                   |
 
@@ -229,7 +269,7 @@ backend, frontend, and database into isolated, reproducible containers.
 ### 1. Configure environment
 
 ```bash
-cp .env.docker.example .env
+cp .env.example .env
 # edit .env — set POSTGRES_PASSWORD, JWT_SECRET, FIELD_ENCRYPTION_KEY (>= 32 chars)
 ```
 
@@ -241,13 +281,17 @@ docker compose up -d --build
 
 This starts three services on an isolated bridge network:
 
-| Service    | Image base            | Purpose                                 |
-| ---------- | --------------------- | --------------------------------------- |
-| `db`       | `postgres:18-alpine`  | Persistent PostgreSQL data store        |
-| `backend`  | `node:24.19.0-alpine` | Express 5 + Prisma 7 REST API           |
-| `frontend` | `nginx:1.27-alpine`   | Serves the React SPA and proxies `/api` |
+| Service    | Image base                                | Purpose                                 |
+| ---------- | ----------------------------------------- | --------------------------------------- |
+| `db`       | `postgres:18-alpine`                      | Persistent PostgreSQL data store        |
+| `backend`  | `node:24.19.0-alpine`                     | Express 5 + Prisma 7 REST API           |
+| `frontend` | `nginxinc/nginx-unprivileged:1.29-alpine` | Serves the React SPA and proxies `/api` |
 
 The app is then reachable at `http://<server-host>` (port `${APP_PORT}`, default `80`).
+
+Hardening defaults in the images: the API runs as the unprivileged `app` user with its own
+`uploads`/`logs` directories, and Nginx runs as UID 101 on port `8080` (the public port is mapped
+by Compose). Container logs use the `json-file` driver capped at 10 MB × 3 files.
 
 ### 3. Verify
 
@@ -255,7 +299,7 @@ The app is then reachable at `http://<server-host>` (port `${APP_PORT}`, default
 docker compose ps            # all services should show "healthy"
 docker compose logs -f backend
 curl http://localhost/healthz   # nginx liveness
-curl http://localhost/api/health  # backend health (proxied)
+curl http://localhost/health    # backend health (proxied)
 ```
 
 ### 4. Persistent data & volumes
@@ -264,6 +308,7 @@ curl http://localhost/api/health  # backend health (proxied)
 | -------------------- | --------------------------------- |
 | `peoplevate-db-data` | PostgreSQL database files         |
 | `peoplevate-uploads` | Uploaded documents (`UPLOAD_DIR`) |
+| `peoplevate-logs`    | File logs such as `email.log`     |
 
 Named volumes survive `docker compose down` and container recreation, so data is preserved
 across updates.
@@ -295,8 +340,8 @@ git pull                      # or point the build at the new tag
 docker compose up -d --build  # rebuilds images and recreates containers
 ```
 
-Migrations run automatically (`prisma migrate deploy`) on backend start. Always back up the
-database before upgrading.
+Migrations run automatically (`prisma migrate deploy`) in the one-shot `migrate` service
+before the backend starts. Always back up the database before upgrading.
 
 ### 7. Tearing down
 

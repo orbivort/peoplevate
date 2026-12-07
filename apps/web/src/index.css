@@ -1,0 +1,279 @@
+@import 'tailwindcss';
+
+/* Tailwind v4 scans every source file under the app root, including the
+   co-located test files. Tests never ship CSS, so their class strings are
+   excluded to keep the bundle free of utilities that only exist in assertions. */
+@source not './**/*.test.tsx';
+@source not './**/*.test.ts';
+
+/* Self-hosted fonts — loaded from bundled assets instead of Google Fonts.
+   Variable fonts carry the full weight range used by the @theme tokens. */
+@font-face {
+  font-family: Fraunces;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/fraunces-latin-var.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/geist-latin-var.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/geist-mono-latin-var.woff2') format('woff2');
+}
+
+@theme {
+  /* Typography — editorial pairing: Fraunces (display serif) + Geist (body grotesque).
+     The display face is exposed through the `font-display` utility below rather
+     than a `--font-display` token: both would generate the same utility name and
+     the bundle would emit two conflicting `.font-display` rules. */
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', monospace;
+
+  /* Surfaces — warm paper neutrals on a deep ink base */
+  --color-ink-50: #f6f5f2;
+  --color-ink-100: #e9e7e0;
+  --color-ink-200: #d4d0c4;
+  --color-ink-300: #b3ad9c;
+  --color-ink-400: #8f8775;
+  --color-ink-500: #6f6859;
+  --color-ink-600: #574f43;
+  --color-ink-700: #433d35;
+  --color-ink-800: #2c2823;
+  --color-ink-900: #1a1714;
+  --color-ink-950: #100e0c;
+
+  /* Accent — single sharp emerald-teal */
+  --color-accent-50: #ecfdf6;
+  --color-accent-100: #d1faec;
+  --color-accent-200: #a7f3d9;
+  --color-accent-300: #6ee7bb;
+  --color-accent-400: #34d39d;
+  --color-accent-500: #10b681;
+  --color-accent-600: #059066;
+  --color-accent-700: #047253;
+  --color-accent-800: #075a43;
+  --color-accent-900: #074938;
+
+  /* Semantic surfaces — the only tokens components should reference for
+     background/foreground/border. Retheming (e.g. dark mode) is a change to
+     these four values, not to every call site. */
+  --color-background: #f6f5f2;
+  --color-surface: #fff;
+  --color-foreground: #1a1714;
+  --color-border: #d4d0c4;
+
+  /* Status ramps — complete scales so call sites never reach for the default
+     palette. Tints are used for badges/callouts, the 500/600 steps for icons
+     and emphasis. `success` intentionally mirrors `accent`. */
+  --color-danger-50: #fef3f2;
+  --color-danger-100: #fee4e2;
+  --color-danger-200: #fecdca;
+  --color-danger-300: #fda29b;
+  --color-danger-400: #f97066;
+  --color-danger-500: #e5484d;
+  --color-danger-600: #d23036;
+  --color-danger-700: #b42318;
+  --color-danger-800: #912018;
+  --color-warning-50: #fffbeb;
+  --color-warning-100: #fef3c7;
+  --color-warning-200: #fde68a;
+  --color-warning-300: #fcd34d;
+  --color-warning-400: #fbbf24;
+  --color-warning-500: #f5a623;
+  --color-warning-600: #d4881a;
+  --color-warning-700: #b45309;
+  --color-warning-800: #92400e;
+  --color-info-50: #eff6ff;
+  --color-info-100: #dbeafe;
+  --color-info-200: #bfdbfe;
+  --color-info-300: #93c5fd;
+  --color-info-400: #60a5fa;
+  --color-info-500: #3b82f6;
+  --color-info-600: #2563eb;
+  --color-info-700: #1d4ed8;
+  --color-info-800: #1e40af;
+  --color-success-50: #ecfdf6;
+  --color-success-100: #d1faec;
+  --color-success-200: #a7f3d9;
+  --color-success-300: #6ee7bb;
+  --color-success-400: #34d39d;
+  --color-success-500: #10b681;
+  --color-success-600: #059066;
+  --color-success-700: #047253;
+  --color-success-800: #075a43;
+
+  /* Extra-small type steps — the 9/10/11px labels used by metadata rows were
+     arbitrary values; they are real steps of the scale now. */
+  --text-4xs: 0.5625rem; /* 9px */
+  --text-3xs: 0.625rem; /* 10px */
+  --text-2xs: 0.6875rem; /* 11px */
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+
+  /* Shadows — soft, layered */
+  --shadow-2xs: 0 1px 1px 0 rgb(16 14 12 / 3%);
+  --shadow-xs: 0 1px 2px 0 rgb(16 14 12 / 4%);
+  --shadow-sm: 0 1px 3px 0 rgb(16 14 12 / 6%), 0 1px 2px -1px rgb(16 14 12 / 5%);
+  --shadow-md: 0 4px 12px -2px rgb(16 14 12 / 8%), 0 2px 6px -2px rgb(16 14 12 / 5%);
+  --shadow-lg: 0 12px 32px -8px rgb(16 14 12 / 12%), 0 4px 12px -4px rgb(16 14 12 / 6%);
+  --shadow-xl: 0 24px 64px -16px rgb(16 14 12 / 16%);
+  --shadow-2xl: 0 32px 80px -24px rgb(16 14 12 / 20%);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-circ: cubic-bezier(0.85, 0, 0.15, 1);
+
+  /* Animations — declared here so the keyframes ship with the tokens and the
+     `animate-*` utilities are generated instead of hand-written. */
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade-in: fade-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-scale-in: scale-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-slide-in-right: slide-in-right 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes slide-in-right {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-feature-settings: 'ss01', 'cv01', 'cv03';
+  }
+
+  /* Selection */
+  ::selection {
+    background-color: var(--color-accent-200);
+    color: var(--color-ink-950);
+  }
+
+  /* Scrollbar — refined */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: 999px;
+    border: 2px solid var(--color-background);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-ink-300);
+  }
+
+  /* Focus ring — the baseline for elements that do not opt into a ring utility.
+     Components that draw their own ring pair it with `outline-hidden` so the
+     two indicators never stack. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: 2px;
+  }
+}
+
+/* Display headings — serif with optical sizing. Declared as a utility so it can
+   take variants (`md:font-display`) and sorts with the other font utilities. */
+@utility font-display {
+  font-family: Fraunces, georgia, 'Times New Roman', serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+}
+
+/* Grain texture overlay for atmospheric depth */
+@utility grain {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Subtle dotted background pattern */
+@utility bg-dots {
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  background-size: 16px 16px;
+}

@@ -4,6 +4,8 @@
 # VCS
 .git
 .gitignore
+.gitattributes
+.git-blame-ignore-revs
 .svn
 .svnignore
 
@@ -16,6 +18,7 @@
 # Dependencies
 node_modules
 .pnpm-store
+apps/*/node_modules
 packages/*/node_modules
 
 # Build outputs
@@ -23,20 +26,55 @@ dist
 build
 coverage
 *.tsbuildinfo
+apps/*/dist
+apps/*/build
+apps/*/coverage
 packages/*/dist
 packages/*/build
 packages/*/coverage
+# Vite/Vitest dependency caches.
+.vite
+.vitest
+apps/*/.vite
+apps/*/.vitest
+.turbo
+# Prisma client generated at build time; never ship a developer's copy.
+apps/api/generated
+
+# Test artifacts (not needed by either image).
+test-results
+playwright-report
+blob-report
+apps/e2e/test-results
+apps/e2e/playwright-report
+apps/e2e/blob-report
+apps/e2e/playwright/.cache
+
+# Source that must never reach a production image. Tests are removed from the
+# build context so neither the build stage nor the runtime can copy them; the
+# dev stack bind-mounts the repository, so they remain available there.
+apps/api/src/**/*.test.ts
+apps/api/src/**/*.spec.ts
+apps/api/src/test
+apps/api/prisma/seed.ts
 
 # Environment / secrets (never copy into an image)
 .env
 .env.*
-!.env.example
-!.env.docker.example
+!.env*.example
 
 # Tooling / local config (not required to build or run the image)
 .nvmrc
+.editorconfig
 .prettierrc
 .prettierignore
+.codebuddy
+apps/*/eslint.config.js
+apps/*/.stylelintrc.json
+apps/*/.stylelintignore
+apps/*/vitest.config.ts
+apps/*/vitest.integration.config.ts
+apps/*/tsconfig.test.json
 packages/*/eslint.config.js
 packages/*/.stylelintrc.json
 packages/*/.stylelintignore
@@ -44,14 +82,21 @@ packages/*/vitest.config.ts
 packages/*/vitest.integration.config.ts
 packages/*/tsconfig.test.json
 
-# Runtime / user data
+# Runtime / user data. The API writes uploads/ and logs/ inside its own package,
+# so the bare patterns below are not enough: repeated per level they stay in
+# step with the root .gitignore, which matches these directories at any depth.
 uploads
 storage
 logs
 temp
 tmp
-.vscode
-.codebuddy
+apps/*/uploads
+apps/*/storage
+apps/*/logs
+apps/*/temp
+apps/*/tmp
+apps/*/.env
+apps/*/.env.*
 
 # Docs & meta that are irrelevant to the build
 docs
@@ -68,9 +113,12 @@ AGENTS.md
 .github
 
 # Docker itself (avoid recursive context).
-# NOTE: nginx.conf must NOT be excluded — the frontend Dockerfile COPYs it in.
+# NOTE: nginx.conf must NOT be excluded — the web Dockerfile COPYs it in.
 Dockerfile
 docker-compose.yml
+docker-compose.dev.yml
+apps/*/Dockerfile
+apps/*/.dockerignore
 packages/*/Dockerfile
 packages/*/.dockerignore
 .dockerignore

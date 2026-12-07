@@ -1,0 +1,41 @@
+{
+  "name": "@peoplevate/vitest-config",
+  "private": true,
+  "type": "module",
+  "description": "Shared Vitest base config for the peoplevate monorepo",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/orbivort/peoplevate.git",
+    "directory": "packages/vitest-config"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "peerDependencies": {
+    "vitest": "catalog:"
+  },
+  "devDependencies": {
+    "@eslint/js": "catalog:",
+    "@peoplevate/eslint-config": "workspace:*",
+    "eslint": "catalog:",
+    "globals": "catalog:",
+    "typescript-eslint": "catalog:"
+  },
+  "engines": {
+    "node": "^24.19.0"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "clean": "rimraf dist build out coverage",
+    "clean:all": "rimraf --verbose dist build out coverage node_modules"
+  }
+}

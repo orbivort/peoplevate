@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["prisma.config.ts", "prisma/**/*.ts", "scripts/**/*.ts"],
+  // `tsconfig.json` excludes `prisma/seed.ts`; this config only type-checks, so
+  // the exclusion is lifted.
+  "exclude": []
+}

@@ -34,15 +34,13 @@ jobs:
       - name: Setup pnpm
         # Keep in sync with the root package.json `packageManager`/`engines`
         # fields (pnpm ^11.21.0, node ^24.19.0).
-        # Pin to the commit SHA for supply-chain hardening. Resolve via:
-        #   git ls-remote https://github.com/pnpm/action-setup.git v5
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
         uses: pnpm/action-setup@v6
         with:
           version: 11.21.0
 
       - name: Setup Node.js
-        # Pin to the commit SHA for supply-chain hardening. Resolve via:
-        #   git ls-remote https://github.com/actions/setup-node.git v5
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
         uses: actions/setup-node@v7
         with:
           node-version: 24.19.0
@@ -51,6 +49,10 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Build shared contracts
+        # The web app resolves @peoplevate/contracts through its compiled dist/.
+        run: pnpm --filter @peoplevate/contracts build
 
       - name: Build frontend
         env:
@@ -66,7 +68,7 @@ jobs:
           # keeping it consistent avoids surprises if the build ever gains
           # backend env validation.
           EMAIL_MODE: mock
-        run: pnpm --filter @peoplevate/frontend build
+        run: pnpm --filter @peoplevate/web build
 
       - name: Inject Cloudflare Web Analytics
         if: vars.CF_ANALYTICS_TOKEN != ''
@@ -75,7 +77,7 @@ jobs:
           CF_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
         run: |
           const fs = require('fs');
-          const path = './packages/frontend/dist/index.html';
+          const path = './apps/web/dist/index.html';
           const html = fs.readFileSync(path, 'utf8');
           const snippet = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${process.env.CF_TOKEN}"}'></script>`;
           if (html.includes(snippet)) {
@@ -92,7 +94,7 @@ jobs:
 
       - name: Add security headers
         run: |
-          cd packages/frontend/dist
+          cd apps/web/dist
           cat > _headers << 'EOF'
           /*
             X-Frame-Options: DENY
@@ -107,11 +109,10 @@ jobs:
           EOF
 
       - name: Upload Pages artifact
-        # Pin to the commit SHA for supply-chain hardening. Resolve via:
-        #   git ls-remote https://github.com/actions/upload-pages-artifact.git v3
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
         uses: actions/upload-pages-artifact@v5
         with:
-          path: packages/frontend/dist
+          path: apps/web/dist
 
   deploy:
     name: Deploy to GitHub Pages
@@ -129,6 +130,5 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        # Pin to the commit SHA for supply-chain hardening. Resolve via:
-        #   git ls-remote https://github.com/actions/deploy-pages.git v5
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
         uses: actions/deploy-pages@v5

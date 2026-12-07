@@ -1,0 +1,10 @@
+{
+  "extends": "@peoplevate/tsconfig/base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "lib": ["ES2024"],
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["playwright.config.ts", "tests/**/*.ts", "tests/**/*.tsx"]
+}

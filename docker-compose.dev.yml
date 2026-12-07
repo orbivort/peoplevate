@@ -1,0 +1,176 @@
+# Peoplevate — local development stack (overlay).
+#
+# Runs the API and the Vite dev server from source on the host, both inside
+# containers, against the same PostgreSQL service as the production stack.
+# Mailpit catches every outbound email and exposes its UI on the host.
+#
+# Usage (root scripts wrap these commands):
+#   pnpm docker:dev        # contracts build + up --build (db, backend, web, mailpit)
+#   pnpm docker:dev:logs   # follow logs
+#   pnpm docker:dev:down   # stop the stack (volumes are kept)
+#   pnpm docker:migrate    # one-shot migrations (tools profile)
+#   pnpm docker:seed       # one-shot seed (tools profile)
+#
+# Compose merges this file over docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+#
+# The repository is bind-mounted at /workspace, so edits on the host trigger
+# hot reload. Anonymous volumes keep the container's node_modules and the
+# generated Prisma client instead of shadowing them with the host's.
+#
+# To run only the database in Docker and the servers on the host, use
+# docker-compose.db.yml (`pnpm db:up`) instead of this overlay.
+
+name: peoplevate_dev
+
+# Shared definition for every API-image service in this stack (backend,
+# migrate, seed): same build target, env, bind mount and anonymous volumes.
+x-api-dev: &api-dev
+  image: peoplevate-dev-api
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+    target: dev
+  env_file:
+    - .env
+  environment:
+    NODE_ENV: development
+    PORT: 4000
+    # Inside the Compose network the database is reachable as `db`, never
+    # through the host port in DATABASE_URL.
+    DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:-peoplevate}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
+    CORS_ORIGIN: http://localhost:${VITE_DEV_PORT:-5173}
+    # Deliver mail to Mailpit instead of a real SMTP server.
+    EMAIL_MODE: real
+    SMTP_HOST: mailpit
+    SMTP_PORT: 1025
+    SMTP_SECURE: 'false'
+    SMTP_USER: ''
+    SMTP_PASS: ''
+    UPLOAD_DIR: /workspace/apps/api/uploads
+    LOG_DIR: /workspace/apps/api/logs
+  volumes: !override
+    - .:/workspace
+    - /workspace/node_modules
+    - /workspace/apps/api/node_modules
+    - /workspace/packages/contracts/node_modules
+    # Generated client is produced inside the image (and by db:generate); keep
+    # it out of the host bind mount so the container always has a usable copy.
+    - /workspace/apps/api/generated
+    # Separate dev volumes: the dev container runs as root, so its files must
+    # never land in the production volumes (which the non-root runtime owns).
+    - uploads-dev:/workspace/apps/api/uploads
+    - logs-dev:/workspace/apps/api/logs
+  working_dir: /workspace/apps/api
+  init: true
+  networks:
+    - peoplevate-net
+
+services:
+  backend:
+    <<: *api-dev
+    container_name: peoplevate-backend-dev
+    restart: 'no'
+    # Replace the production dependency on the one-shot `migrate` service: in
+    # this stack migrations are run explicitly via the `tools` profile, and the
+    # dev backend applies them itself on start.
+    depends_on: !override
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: peoplevate-dev-web
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: dev
+    container_name: peoplevate-frontend-dev
+    restart: 'no'
+    environment:
+      VITE_USE_MOCK: 'false'
+      # The browser calls the Vite dev server, which proxies /api to the API
+      # container over the Compose network.
+      VITE_API_PROXY_TARGET: http://backend:4000
+      VITE_DEV_PORT: '5173'
+      # Bind mounts on Docker Desktop (Windows/macOS) miss native file events.
+      VITE_USE_POLLING: 'true'
+    volumes:
+      - .:/workspace
+      - /workspace/node_modules
+      - /workspace/apps/web/node_modules
+      - /workspace/packages/contracts/node_modules
+    working_dir: /workspace/apps/web
+    init: true
+    # Replace the production mapping (APP_PORT -> 8080) with a host-local Vite
+    # port; `!override` drops the inherited list instead of appending to it.
+    ports: !override
+      - '127.0.0.1:${VITE_DEV_PORT:-5173}:5173'
+    depends_on:
+      backend:
+        condition: service_started
+    # The inherited production healthcheck probes Nginx on 8080; the dev
+    # container serves Vite on 5173 instead.
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:5173/ || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - peoplevate-net
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: peoplevate-mailpit
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    environment:
+      # Keep the dev mailbox bounded; accept unauthenticated SMTP from the
+      # Compose network only (the SMTP port is never published to the host).
+      MP_MAX_MESSAGES: '5000'
+      MP_SMTP_AUTH_ACCEPT_ANY: '1'
+      MP_SMTP_AUTH_ALLOW_INSECURE: '1'
+    ports:
+      - '127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025'
+    networks:
+      - peoplevate-net
+
+  # One-shot helpers. They are not started by `up`; run them explicitly:
+  #   docker compose -f docker-compose.yml -f docker-compose.dev.yml \
+  #     --profile tools run --rm migrate|seed
+  migrate:
+    <<: *api-dev
+    profiles: ['tools']
+    container_name: peoplevate-migrate
+    restart: 'no'
+    command: ['sh', '-c', './node_modules/.bin/prisma migrate deploy']
+    depends_on:
+      db:
+        condition: service_healthy
+
+  seed:
+    <<: *api-dev
+    profiles: ['tools']
+    container_name: peoplevate-seed
+    restart: 'no'
+    command:
+      [
+        'sh',
+        '-c',
+        './node_modules/.bin/prisma migrate deploy && ./node_modules/.bin/tsx prisma/seed.ts',
+      ]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  # Development-only data, kept apart from the production `uploads`/`logs`
+  # volumes so the root-run dev container cannot change their ownership.
+  uploads-dev:
+    name: peoplevate-dev-uploads
+  logs-dev:
+    name: peoplevate-dev-logs

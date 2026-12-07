@@ -1,0 +1,14 @@
+# Revisions that only move files or reformat code, excluded from `git blame`
+# so `git blame` reaches the real author and history of each line.
+#
+# Opt in locally (once per clone):
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# GitHub honours this file automatically when the repository setting
+# "Ignore revisions listed in .git-blame-ignore-revs" is enabled.
+#
+# Entry format: one full 40-character commit SHA per line, `#` comments allowed.
+
+# Move packages/{backend,frontend,e2e} to apps/{api,web,e2e} and split
+# packages/config into packages/{eslint-config,vitest-config} (git mv only).
+8a6a07f7c6062ef62fbde59225523c1e565c473e

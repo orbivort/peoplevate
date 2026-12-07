@@ -125,9 +125,7 @@ export function insertSection(changelog, section) {
   const lines = changelog.split('\n');
   const index = lines.findIndex((line) => line.startsWith('## ['));
   if (index === -1) {
-    throw new Error(
-      'CHANGELOG.md has no existing version sections; cannot position the new one.',
-    );
+    throw new Error('CHANGELOG.md has no existing version sections; cannot position the new one.');
   }
   lines.splice(index, 0, section);
   return lines.join('\n');

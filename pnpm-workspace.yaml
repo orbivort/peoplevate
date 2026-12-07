@@ -1,11 +1,24 @@
 packages:
+  - 'apps/*'
   - 'packages/*'
-  - 'packages/config/*'
 
 # Fail install/build when the local Node/pnpm version does not match the
 # `engines` field. In pnpm v11 this is configured here (not in .npmrc, where
-# pnpm-specific settings are ignored).
+# pnpm-specific settings are ignored). The npm-style `engine-strict` key in
+# package.json is ignored by pnpm and has been removed.
 engineStrict: true
+
+# Fail `pnpm install` when a dependency has a build script that is not reviewed
+# below (ERR_PNPM_IGNORED_BUILDS). This is pnpm v11's default; it is pinned
+# explicitly because the `allowBuilds` block below is only a real gate while it
+# is on — with it off, unreviewed builds degrade to a warning.
+strictDepBuilds: true
+
+# Only resolve package versions published at least a day ago (minutes), so a
+# compromised release is usually yanked before it can be installed. This is
+# pnpm v11's default; it is pinned explicitly because the
+# `minimumReleaseAgeExclude` entry below only makes sense alongside it.
+minimumReleaseAge: 1440
 
 # Control which dependencies may run postinstall/lifecycle scripts.
 # In pnpm v11, `allowBuilds` is the ONLY supported build-setting key; the legacy
@@ -144,13 +157,22 @@ overrides:
   # bypassed when root/cwd contains braces), both patched >=14.0.6.
   # rimraf declares `^14.0.3`, so 14.0.7 stays in range.
   glob: 14.0.7
+  # stylelint 18 pulls @csstools/css-calc 3.4.4 and
+  # @csstools/media-query-list-parser 5.0.3, which declare peer dependencies on
+  # @csstools/css-parser-algorithms and @csstools/css-tokenizer ^4.0.3, while
+  # stylelint itself allows ^4.0.2. Pin both to 4.0.3 so the peer graph is
+  # satisfied; 4.0.3 stays within every consumer's declared ^4.0.2 range.
+  '@csstools/css-parser-algorithms': 4.0.3
+  '@csstools/css-tokenizer': 4.0.3
 
 # Shared dependency versions across all packages
 catalog:
   typescript: ^6.0.0
-  eslint: ^10.15.0
+  eslint: ^10.16.0
   '@eslint/js': ^10.0.1
-  '@types/node': ^24.19.2
+  eslint-import-resolver-typescript: ^4.4.6
+  eslint-plugin-boundaries: ^7.4.5
+  '@types/node': ^24.19.4
   cross-env: ^10.1.0
   # Runtime dependencies shared by more than one workspace package.
   dotenv: ^18.0.10
@@ -162,10 +184,12 @@ catalog:
   # @vitest/mocker redirect allowlist) — are fixed upstream in @vitest/mocker
   # >=4.1.12 / >=5.0.3, so 5.0.5 is already patched. `vitest` pins
   # `@vitest/mocker` to its own version, so both entries move together.
-  vitest: ^5.1.1
-  '@vitest/coverage-v8': ^5.1.1
-  typescript-eslint: ^8.73.0
-  globals: ^17.14.0
+  vitest: ^5.1.2
+  '@vitest/coverage-v8': ^5.1.2
+  typescript-eslint: ^8.74.0
+  globals: ^17.15.0
 
 minimumReleaseAgeExclude:
+  # 3.3.18 was published to fix GHSA-2v37-7h3g-55p8; the override below pins it,
+  # so it must be exempt from the one-day quarantine or installs fail.
   - nanoid@3.3.18

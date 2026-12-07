@@ -1,3 +1,7 @@
+# Single authoritative ignore file for the monorepo. App-level `.gitignore`
+# files are intentionally absent: their rules live here, expressed relative to
+# the repository root, so git cannot be filtered by two disagreeing files.
+
 # ---- Dependencies -----------------------------------------------------------
 node_modules/
 .pnpm-store/
@@ -12,22 +16,23 @@ out/
 # ---- Test / coverage --------------------------------------------------------
 coverage/
 .coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
 # Vitest 5 artifact root (attachments, blob reports, html/json/junit output).
 .vitest/
 *.lcov
 .nyc_output/
 *.ts.tmp
 
-# ---- Environment (keep .env.example tracked) --------------------------------
-# Local / personal env files. Never ignore the .example templates.
+# ---- Environment (only the committed template is tracked) -------------------
+# A single root .env feeds the API, web app, tests and Compose. Personal
+# overrides of any kind stay untracked; .env.example is the one committed file.
 .env
 .env.*
-!.env.example
-!*.env.example
-!.env.production.example
-!*.env.production.example
-!.env.docker.example
-!*.env.docker.example
+!.env*.example
+*.local
 
 # ---- Runtime / user data ----------------------------------------------------
 uploads/
@@ -38,6 +43,7 @@ logs/
 
 # ---- Logs -------------------------------------------------------------------
 *.log
+*.log.*
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -45,34 +51,77 @@ pnpm-debug.log*
 lerna-debug.log*
 
 # ---- Caches / tooling -------------------------------------------------------
+# Present whenever the linters run with --cache (no script passes the flag yet,
+# but the files must never be committable). Prettier's cache lives under
+# node_modules/.cache and is already covered by the rule above.
 .eslintcache
 .stylelintcache
 *.cache
-.eslintcache
-tsconfig.tsbuildinfo
+.vite/
+.turbo/
 
 # ---- IDE / OS ---------------------------------------------------------------
 .idea/
-.vscode/
+# Shared editor settings are committed; everything else in .vscode/ stays local.
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
 .DS_Store
+._*
 Thumbs.db
+ehthumbs.db
 Desktop.ini
 
-# ---- local workspace---------------------------------------------------------
-.svn
-AGENTS.md
+# ---- Local agent / editor workspaces ----------------------------------------
+.codex/
+.claude/
+.cursor/
+.windsurf/
+.continue/
+.gemini/
+.roo/
+.kiro/
+.openhands/
+.specstory/
 .codebuddy/
+.trae/
+.qoder/
 openspec/
 
+# ---- Local workspace --------------------------------------------------------
+.svn
+
 # ---- Misc -------------------------------------------------------------------
+# Merge/patch leftovers, packed tarballs and stray run state. None belong in the
+# repository, and none are worth an "untracked file" in a review diff.
 *.tgz
 *.tar.gz
 *.zip
-npm-debug.log*
 *.orig
 *.rej
+*.pid
+
+# ---- Backups and database dumps --------------------------------------------
+backups/
+*.dump
+*.db
+*.db-journal
+
+# -----------------------------------------------------------------------------
+# Database & ORM
+# -----------------------------------------------------------------------------
+# Prisma generated client (generator output = ../generated/prisma in the schema,
+# i.e. apps/api/generated/prisma). Ignoring every `generated` directory keeps git
+# in step with ESLint, Prettier and Docker, and also covers a defensive
+# `src/generated` / `prisma/generated` layout if one is ever configured. Nothing
+# hand-written belongs there.
+**/generated/
+
+# NOTE: prisma/migrations/migration_lock.toml is intentionally NOT ignored.
+# Prisma keeps it in the migration history (it detects datasource provider
+# changes), and the file itself states it must be added to version control.

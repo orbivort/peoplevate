@@ -5,7 +5,7 @@ the backend middleware. This document describes the four roles and the capabilit
 that governs what each role can do.
 
 > **Enforcement:** the capability matrix below mirrors the backend RBAC layer
-> (`packages/backend/src/middleware/rbac.ts`). Frontend route guards provide the same
+> (`apps/api/src/middleware/rbac.ts`). Frontend route guards provide the same
 > role gating for the UI. Role changes require an **Admin** and cannot be applied to your
 > own account.
 
