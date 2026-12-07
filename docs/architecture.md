@@ -17,7 +17,6 @@ packages/
   vitest-config/  shared Vitest base options
   tsconfig/       shared base.json / react.json
 docs/         operator, API and architecture documentation (+ adr/)
-scripts/      repository-level checks (workspace structure)
 ```
 
 `apps/*` are deployable (or runnable) artifacts. `packages/*` are internal libraries and tooling.
@@ -31,14 +30,10 @@ packages/*  ->  apps/*        (forbidden)
 packages/*  ->  packages/*    (allowed for tooling/config packages)
 ```
 
-Two mechanisms enforce it:
-
-1. `@peoplevate/eslint-config` configures `eslint-plugin-boundaries` with the
-   `app`/`contracts`/`tooling` elements and a `default: disallow` policy plus explicit policies
-   (`app -> {app, contracts, tooling}`, `contracts -> contracts`, `tooling -> tooling`). A
-   `packages/*` import of `apps/*` fails `pnpm lint`.
-2. `scripts/check-workspace-structure.mjs` validates the physical layout and rejects a workspace
-   manifest that depends on an app package, so the rule also holds when linting is skipped.
+`@peoplevate/eslint-config` enforces it: it configures `eslint-plugin-boundaries` with the
+`app`/`contracts`/`tooling` elements and a `default: disallow` policy plus explicit policies
+(`app -> {app, contracts, tooling}`, `contracts -> contracts`, `tooling -> tooling`). A
+`packages/*` import of `apps/*` fails `pnpm lint`.
 
 Apps may depend on other apps only through the contracts package, never by importing each other's
 source.

@@ -3,26 +3,6 @@
 -- This single migration replaces all previous incremental
 -- migrations and produces the complete final schema on a fresh
 -- database. Source of truth: prisma/schema.prisma.
---
--- Merged from:
---   20260802235300_init
---   20260802235312_audit_triggers
---   20260803090000_fix_audit_trigger
---   20260803210000_phase2_workflow_modules
---   20260803210001_phase2_audit_triggers
---   20260803230000_leave_holidays_config
---   20260804230000_leave_policy_group
---   20260804235000_leave_policy_group_grades
---   20260805120000_drop_leave_entitlement_template
---   20260807014847_gdpr_compliance (retention, DSAR, breach,
---     consent, key management, anomaly detection)
---
--- The intermediate ALTER/DROP steps (e.g. LeaveEntitlementTemplate,
--- LeavePolicyGroup.grade/min_tenure_months) are intentionally
--- omitted because a fresh database already starts from the final
--- shape. Likewise, GDPR enums are defined in full and the extra
--- AuditAction / AuditEntity values are inlined into their CREATE
--- TYPE statements rather than using ALTER TYPE ... ADD VALUE.
 
 -- CreateSchema
 CREATE SCHEMA IF NOT EXISTS "public";
@@ -55,10 +35,10 @@ CREATE TYPE "DocumentType" AS ENUM ('CONTRACT', 'NATIONAL_ID', 'PASSPORT', 'WORK
 CREATE TYPE "AlertSeverity" AS ENUM ('EXPIRED', 'SOON');
 
 -- CreateEnum
-CREATE TYPE "AuditAction" AS ENUM ('CREATE', 'UPDATE', 'DELETE', 'LOGIN', 'LOGOUT', 'READ', 'VIEW', 'DOWNLOAD', 'EXPORT', 'CONSENT', 'PURGE', 'DSAR');
+CREATE TYPE "AuditAction" AS ENUM ('CREATE', 'UPDATE', 'DELETE', 'LOGIN', 'LOGOUT', 'READ', 'VIEW', 'DOWNLOAD', 'EXPORT', 'CONSENT', 'PURGE', 'DSAR', 'APPROVE', 'REJECT');
 
 -- CreateEnum
-CREATE TYPE "AuditEntity" AS ENUM ('EMPLOYEES', 'DEPARTMENTS', 'POSITIONS', 'USERS', 'AUTH', 'DOCUMENTS', 'JOB_REQUISITIONS', 'JOB_POSTINGS', 'CANDIDATES', 'INTERVIEWS', 'OFFER_LETTERS', 'ONBOARDING_TASKS', 'ATTENDANCE_RECORDS', 'LEAVE_TYPES', 'LEAVE_ENTITLEMENTS', 'LEAVE_REQUESTS', 'LEAVE_APPROVALS', 'LEAVE_BALANCES', 'EVALUATION_CYCLES', 'PERFORMANCE_REVIEWS', 'OFFBOARDING_RECORDS', 'CLEARANCE_ITEMS', 'EXIT_INTERVIEWS', 'SETTLEMENTS', 'DATA_SUBJECT_RIGHTS', 'BREACH', 'CONSENT', 'RETENTION', 'KEYS', 'ANOMALIES');
+CREATE TYPE "AuditEntity" AS ENUM ('EMPLOYEES', 'DEPARTMENTS', 'POSITIONS', 'USERS', 'AUTH', 'DOCUMENTS', 'JOB_REQUISITIONS', 'JOB_POSTINGS', 'CANDIDATES', 'INTERVIEWS', 'OFFER_LETTERS', 'ONBOARDING_TASKS', 'ATTENDANCE_RECORDS', 'LEAVE_TYPES', 'LEAVE_ENTITLEMENTS', 'LEAVE_REQUESTS', 'LEAVE_APPROVALS', 'LEAVE_BALANCES', 'EVALUATION_CYCLES', 'PERFORMANCE_REVIEWS', 'OFFBOARDING_RECORDS', 'CLEARANCE_ITEMS', 'EXIT_INTERVIEWS', 'SETTLEMENTS', 'DATA_SUBJECT_RIGHTS', 'BREACH', 'CONSENT', 'RETENTION', 'KEYS', 'ANOMALIES', 'TIMESHEET', 'TIMESHEET_ENTRY', 'PROJECT', 'PROJECT_TASK');
 
 -- CreateEnum
 CREATE TYPE "RequisitionStatus" AS ENUM ('DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'PUBLISHED', 'CLOSED');
@@ -149,6 +129,9 @@ CREATE TYPE "AnomalyAlertType" AS ENUM ('FAILED_LOGIN_SPIKE', 'BULK_DOWNLOAD_SPI
 
 -- CreateEnum
 CREATE TYPE "AnomalyAlertStatus" AS ENUM ('OPEN', 'REVIEWED', 'DISMISSED');
+
+-- CreateEnum
+CREATE TYPE "TimesheetStatus" AS ENUM ('DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED');
 
 -- CreateTable
 CREATE TABLE "User" (
@@ -823,6 +806,82 @@ CREATE TABLE "AnomalyAlert" (
     CONSTRAINT "AnomalyAlert_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "Project" (
+    "id" TEXT NOT NULL,
+    "code" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "description" TEXT,
+    "client" TEXT,
+    "is_billable" BOOLEAN NOT NULL DEFAULT false,
+    "start_date" TIMESTAMP(3),
+    "end_date" TIMESTAMP(3),
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+    "deleted_at" TIMESTAMP(3),
+
+    CONSTRAINT "Project_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ProjectTask" (
+    "id" TEXT NOT NULL,
+    "project_id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+    "deleted_at" TIMESTAMP(3),
+
+    CONSTRAINT "ProjectTask_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Timesheet" (
+    "id" TEXT NOT NULL,
+    "employee_id" TEXT NOT NULL,
+    "period_start" TIMESTAMP(3) NOT NULL,
+    "period_end" TIMESTAMP(3) NOT NULL,
+    "status" "TimesheetStatus" NOT NULL DEFAULT 'DRAFT',
+    "submitted_at" TIMESTAMP(3),
+    "submitted_by" TEXT,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+    "deleted_at" TIMESTAMP(3),
+
+    CONSTRAINT "Timesheet_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "TimesheetEntry" (
+    "id" TEXT NOT NULL,
+    "timesheet_id" TEXT NOT NULL,
+    "employee_id" TEXT NOT NULL,
+    "entry_date" TIMESTAMP(3) NOT NULL,
+    "project_id" TEXT NOT NULL,
+    "task_id" TEXT,
+    "hours" DECIMAL(5,2) NOT NULL,
+    "description" VARCHAR(500),
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+    "deleted_at" TIMESTAMP(3),
+
+    CONSTRAINT "TimesheetEntry_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "TimesheetApproval" (
+    "id" TEXT NOT NULL,
+    "timesheet_id" TEXT NOT NULL,
+    "approver_id" TEXT NOT NULL,
+    "action" "ApprovalAction" NOT NULL,
+    "comment" TEXT,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "TimesheetApproval_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 
@@ -1099,6 +1158,36 @@ CREATE INDEX "AnomalyAlert_status_idx" ON "AnomalyAlert"("status");
 -- CreateIndex
 CREATE INDEX "AnomalyAlert_alert_type_idx" ON "AnomalyAlert"("alert_type");
 
+-- CreateIndex
+CREATE UNIQUE INDEX "Project_code_key" ON "Project"("code");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "ProjectTask_project_id_name_key" ON "ProjectTask"("project_id", "name");
+
+-- CreateIndex
+CREATE INDEX "Timesheet_employee_id_idx" ON "Timesheet"("employee_id");
+
+-- CreateIndex
+CREATE INDEX "Timesheet_status_idx" ON "Timesheet"("status");
+
+-- CreateIndex
+CREATE INDEX "Timesheet_period_start_idx" ON "Timesheet"("period_start");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Timesheet_employee_id_period_start_key" ON "Timesheet"("employee_id", "period_start");
+
+-- CreateIndex
+CREATE INDEX "TimesheetEntry_employee_id_entry_date_idx" ON "TimesheetEntry"("employee_id", "entry_date");
+
+-- CreateIndex
+CREATE INDEX "TimesheetEntry_project_id_entry_date_idx" ON "TimesheetEntry"("project_id", "entry_date");
+
+-- CreateIndex
+CREATE INDEX "TimesheetEntry_timesheet_id_idx" ON "TimesheetEntry"("timesheet_id");
+
+-- CreateIndex
+CREATE INDEX "TimesheetApproval_timesheet_id_idx" ON "TimesheetApproval"("timesheet_id");
+
 -- AddForeignKey
 ALTER TABLE "RefreshToken" ADD CONSTRAINT "RefreshToken_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
@@ -1246,13 +1335,34 @@ ALTER TABLE "ConsentRecord" ADD CONSTRAINT "ConsentRecord_withdraws_consent_id_f
 -- AddForeignKey
 ALTER TABLE "AnomalyAlert" ADD CONSTRAINT "AnomalyAlert_reviewed_by_id_fkey" FOREIGN KEY ("reviewed_by_id") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
+-- AddForeignKey
+ALTER TABLE "ProjectTask" ADD CONSTRAINT "ProjectTask_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "Project"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Timesheet" ADD CONSTRAINT "Timesheet_employee_id_fkey" FOREIGN KEY ("employee_id") REFERENCES "Employee"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "TimesheetEntry" ADD CONSTRAINT "TimesheetEntry_timesheet_id_fkey" FOREIGN KEY ("timesheet_id") REFERENCES "Timesheet"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "TimesheetEntry" ADD CONSTRAINT "TimesheetEntry_employee_id_fkey" FOREIGN KEY ("employee_id") REFERENCES "Employee"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "TimesheetEntry" ADD CONSTRAINT "TimesheetEntry_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "Project"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "TimesheetEntry" ADD CONSTRAINT "TimesheetEntry_task_id_fkey" FOREIGN KEY ("task_id") REFERENCES "ProjectTask"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "TimesheetApproval" ADD CONSTRAINT "TimesheetApproval_timesheet_id_fkey" FOREIGN KEY ("timesheet_id") REFERENCES "Timesheet"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
 -- ──────────────────────────────────────────────
 -- Audit Log Triggers
 -- ──────────────────────────────────────────────
 -- Reusable audit function. Maps every tracked table to its
 -- AuditEntity enum value and writes a row into the immutable
--- AuditLog table. This is the final version (includes all Phase 1
--- and Phase 2 workflow tables).
+-- AuditLog table. This is the final version (includes all Phase 1,
+-- Phase 2 workflow and Phase 3 timesheet tables).
 
 CREATE OR REPLACE FUNCTION audit_trigger_fn()
 RETURNS TRIGGER
@@ -1299,6 +1409,10 @@ BEGIN
     WHEN 'ClearanceItem'      THEN 'CLEARANCE_ITEMS'
     WHEN 'ExitInterview'      THEN 'EXIT_INTERVIEWS'
     WHEN 'Settlement'         THEN 'SETTLEMENTS'
+    WHEN 'Project'            THEN 'PROJECT'
+    WHEN 'ProjectTask'        THEN 'PROJECT_TASK'
+    WHEN 'Timesheet'          THEN 'TIMESHEET'
+    WHEN 'TimesheetEntry'     THEN 'TIMESHEET_ENTRY'
     ELSE TG_TABLE_NAME
   END;
 
@@ -1422,6 +1536,15 @@ CREATE TRIGGER "OffboardingRecord_audit" AFTER INSERT OR UPDATE OR DELETE ON "Of
 CREATE TRIGGER "ClearanceItem_audit" AFTER INSERT OR UPDATE OR DELETE ON "ClearanceItem" FOR EACH ROW EXECUTE FUNCTION audit_trigger_fn();
 CREATE TRIGGER "ExitInterview_audit" AFTER INSERT OR UPDATE OR DELETE ON "ExitInterview" FOR EACH ROW EXECUTE FUNCTION audit_trigger_fn();
 CREATE TRIGGER "Settlement_audit" AFTER INSERT OR UPDATE OR DELETE ON "Settlement" FOR EACH ROW EXECUTE FUNCTION audit_trigger_fn();
+
+-- Phase 3 audit triggers: timesheet tables
+-- Note: no trigger on "TimesheetApproval" — approve/reject decisions are
+-- logged at the application level with AuditAction APPROVE/REJECT against
+-- entity TIMESHEET (the trigger can only emit CREATE/UPDATE/DELETE).
+CREATE TRIGGER "Project_audit" AFTER INSERT OR UPDATE OR DELETE ON "Project" FOR EACH ROW EXECUTE FUNCTION audit_trigger_fn();
+CREATE TRIGGER "ProjectTask_audit" AFTER INSERT OR UPDATE OR DELETE ON "ProjectTask" FOR EACH ROW EXECUTE FUNCTION audit_trigger_fn();
+CREATE TRIGGER "Timesheet_audit" AFTER INSERT OR UPDATE OR DELETE ON "Timesheet" FOR EACH ROW EXECUTE FUNCTION audit_trigger_fn();
+CREATE TRIGGER "TimesheetEntry_audit" AFTER INSERT OR UPDATE OR DELETE ON "TimesheetEntry" FOR EACH ROW EXECUTE FUNCTION audit_trigger_fn();
 
 -- ──────────────────────────────────────────────
 -- Audit Log Immutability
