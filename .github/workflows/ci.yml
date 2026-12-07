@@ -62,8 +62,10 @@ jobs:
             docker:
               - 'apps/api/Dockerfile'
               - 'apps/web/Dockerfile'
-              - 'apps/web/nginx.conf'
+              - 'apps/web/nginx.conf.template'
+              - 'apps/web/nginx-security-headers.conf'
               - 'docker-compose.yml'
+              - 'docker-compose.images.yml'
               - 'docker-compose.dev.yml'
               - 'docker-compose.db.yml'
               - '.dockerignore'
@@ -380,9 +382,12 @@ jobs:
             apps/e2e/test-results
           if-no-files-found: ignore
 
-  # Validate both Compose files and build the production images without
-  # pushing them. This catches Dockerfile/Compose drift (targets, build args,
-  # healthchecks, env wiring) that unit tests cannot see.
+  # Validate every Compose file and build the production images without pushing
+  # them. This catches Dockerfile/Compose drift (targets, build args,
+  # healthchecks, env wiring) that unit tests cannot see. The `migrate` target
+  # is built too: it is a published artifact in its own right (the release
+  # workflow pushes it), so a breakage there would only surface during a
+  # release otherwise.
   docker:
     name: Docker build (${{ matrix.image }})
     runs-on: ubuntu-latest
@@ -396,6 +401,9 @@ jobs:
           - dir: api
             image: backend
             target: runtime
+          - dir: api
+            image: migrate
+            target: tools
           - dir: web
             image: frontend
             target: web
@@ -413,6 +421,11 @@ jobs:
 
       - name: Validate production Compose config
         run: docker compose config >/dev/null
+
+      - name: Validate published-image Compose config
+        # The deployment path that never builds from source still has to
+        # interpolate against a real .env (registry/tag defaults included).
+        run: docker compose -f docker-compose.images.yml config >/dev/null
 
       - name: Validate development Compose config
         run: docker compose -f docker-compose.yml -f docker-compose.dev.yml config >/dev/null

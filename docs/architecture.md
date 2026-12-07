@@ -131,6 +131,10 @@ Only the frontend publishes a public port. Nginx serves the built SPA and proxie
 service before the backend starts, and both application images run non-root. Container logs are
 capped (`10m` x 3 files).
 
+The same topology is available from prebuilt images: the Release workflow publishes `backend`,
+`frontend` and `migrate` to GHCR, and `docker-compose.images.yml` runs them with identical service
+names, volumes and environment wiring (see [deployment](./deployment.md#11-published-container-images)).
+
 ## State and artifacts
 
 | Path                          | Kind                   | Notes                                                |

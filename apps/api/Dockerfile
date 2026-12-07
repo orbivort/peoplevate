@@ -109,6 +109,9 @@ COPY apps/api/package.json ./package.json
 # root so it can be invoked directly (no pnpm in this image).
 RUN p=$(ls -d node_modules/.pnpm/prisma@*/node_modules/prisma) \
   && ln -s "${p#node_modules/}" node_modules/prisma
+# Non-root like the runtime image: the migration is a short-lived job that only
+# needs read access to the schema/migrations and network access to Postgres.
+USER node
 CMD ["sh", "-c", "node node_modules/prisma/build/index.js migrate deploy"]
 
 # ----------------------------------------------------------------- dev -------
@@ -157,5 +160,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=5 \
   CMD wget -qO- http://127.0.0.1:4000/health | grep -q '"status":"ok"' || exit 1
 
 # Schema migrations are applied by the one-shot `migrate` service before this
-# container starts, so the runtime only launches the server.
-CMD ["sh", "-c", "./node_modules/.bin/tsx src/index.ts"]
+# container starts, so the runtime only launches the server. `exec` makes tsx
+# PID 1 instead of a shell that would swallow SIGTERM, so `docker stop` reaches
+# the handler in src/index.ts and the 10s graceful drain actually runs.
+CMD ["sh", "-c", "exec ./node_modules/.bin/tsx src/index.ts"]

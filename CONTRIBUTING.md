@@ -130,7 +130,7 @@ It opens pull requests on a weekly schedule for four ecosystems:
 | `npm` (pnpm)     | Root + all workspace packages, via the shared `pnpm-lock.yaml`                |
 | `github-actions` | Workflows in `.github/workflows/` and composite actions in `.github/actions/` |
 | `docker`         | Base images in `apps/api/Dockerfile` and `apps/web/Dockerfile`                |
-| `docker-compose` | Service images in `docker-compose.yml`                                        |
+| `docker-compose` | Service images in `docker-compose.yml` and `docker-compose.images.yml`        |
 
 Conventions:
 
@@ -230,8 +230,14 @@ Merging the release PR triggers **Publish Release** (`release-publish.yml`),
 which verifies `package.json` and `CHANGELOG.md` match the release version,
 tags `main` with an annotated `vX.Y.Z` tag, and dispatches the existing
 **Release** (`release.yml`) workflow for the tag. That workflow then builds
-and publishes the backend/frontend Docker images to GHCR and creates the
-GitHub Release with the reviewed changelog section as its body.
+and publishes three Docker images to GHCR — `backend`, `frontend` and the
+one-shot `migrate` job — each with a signed provenance attestation and an
+SBOM. The workflow then pulls the published tags back, scans them for
+fixable CRITICAL vulnerabilities, and signs the digests keylessly with cosign
+only if every scan passed; nothing is signed or released otherwise. Finally it
+creates the GitHub Release with the reviewed changelog section as its body. See
+[docs/deployment.md](./docs/deployment.md#11-published-container-images) for
+how operators consume them.
 
 If that run fails, **Publish Release** can be re-run by hand: _Actions → Publish
 Release → Run workflow_ takes the version to publish (e.g. `1.0.3` or `v1.0.3`).

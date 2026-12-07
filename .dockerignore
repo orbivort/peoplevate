@@ -113,7 +113,8 @@ AGENTS.md
 .github
 
 # Docker itself (avoid recursive context).
-# NOTE: nginx.conf must NOT be excluded — the web Dockerfile COPYs it in.
+# NOTE: apps/web/nginx.conf.template and apps/web/nginx-security-headers.conf
+# must NOT be excluded — the web Dockerfile COPYs them in.
 Dockerfile
 docker-compose.yml
 docker-compose.dev.yml

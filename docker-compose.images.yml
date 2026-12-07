@@ -1,0 +1,202 @@
+# Peoplevate — published-image Docker Compose deployment.
+#
+# Runs the container images published by the Release workflow (GHCR) instead of
+# building from this checkout. Pick this file when the host has no source tree,
+# Node toolchain or build cache:
+#
+#   docker compose -f docker-compose.images.yml pull
+#   docker compose -f docker-compose.images.yml up -d
+#   docker compose -f docker-compose.images.yml ps
+#
+# Root-script equivalents: pnpm docker:images:pull / docker:images:up /
+# docker:images:down / docker:images:logs. The source-build sibling is
+# docker-compose.yml (pnpm docker:prod); both are production stacks, they
+# differ only in where the images come from.
+#
+# Images (three, all built from the same release tag):
+#   <registry>/backend:<tag>   API runtime (tsx, non-root, healthcheck)
+#   <registry>/frontend:<tag>  Nginx-served SPA + /api reverse proxy
+#   <registry>/migrate:<tag>   one-shot `prisma migrate deploy` job
+#
+# The migrate image exists because the runtime image deliberately ships no
+# Prisma CLI: without it a published-image deployment could not apply schema
+# migrations at all.
+#
+# Registry and tag are read from `.env` (same file as every other entry point):
+#   PEOPLEVATE_IMAGE_REGISTRY=ghcr.io/orbivort/peoplevate
+#   PEOPLEVATE_IMAGE_TAG=v2.0.0        # a tag, or tag@sha256:<digest> to pin
+#
+# This file mirrors docker-compose.yml service-for-service (same env wiring,
+# volumes, healthchecks and hardening) minus the `build:` blocks; keep the two
+# in step. Volume names are identical, so switching between the source build
+# and the published images keeps the existing database and uploads.
+#
+# See docs/deployment.md, "Published container images", for upgrades, rollback,
+# GHCR authentication and signature verification.
+
+name: peoplevate
+
+# Bounded container logs so a chatty service cannot fill the host disk.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: peoplevate-db
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      # Only used to initialise the fresh container on first boot. Runtime
+      # credentials come from DATABASE_URL in the backend service.
+      POSTGRES_DB: ${POSTGRES_DB:-peoplevate}
+      POSTGRES_USER: ${POSTGRES_USER:-peoplevate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-peoplevate}
+    volumes:
+      # PostgreSQL 18+ images require a single mount at /var/lib/postgresql;
+      # data is stored in a major-version subdirectory underneath it.
+      - db-data:/var/lib/postgresql
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    healthcheck:
+      test:
+        ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-peoplevate} -d ${POSTGRES_DB:-peoplevate}']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - peoplevate-net
+
+  # One-shot schema migration from the published `migrate` image. The backend
+  # waits for it to exit successfully, so a failed migration blocks startup
+  # instead of serving traffic against an outdated schema.
+  migrate:
+    image: ${PEOPLEVATE_IMAGE_REGISTRY:-ghcr.io/orbivort/peoplevate}/migrate:${PEOPLEVATE_IMAGE_TAG:-latest}
+    restart: 'no'
+    logging: *default-logging
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      # Resolve the DB via the Compose network hostname, not localhost.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:-peoplevate}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - peoplevate-net
+
+  backend:
+    image: ${PEOPLEVATE_IMAGE_REGISTRY:-ghcr.io/orbivort/peoplevate}/backend:${PEOPLEVATE_IMAGE_TAG:-latest}
+    container_name: peoplevate-backend
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      # Frontend origin served by Nginx. Override if you use a custom domain.
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:-peoplevate}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
+
+      # Secrets (>=32 chars) — MUST be set in .env, never in this file.
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required (>=32 chars)}
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:?FIELD_ENCRYPTION_KEY is required (>=32 chars)}
+
+      JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-15m}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+
+      EMAIL_MODE: ${EMAIL_MODE:-real}
+      SMTP_HOST: ${SMTP_HOST:-localhost}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-noreply@peoplevate.local}
+
+      # Paths inside the backend container, backed by the volumes below.
+      UPLOAD_DIR: /workspace/apps/api/uploads
+      MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-25}
+      LOG_DIR: /workspace/apps/api/logs
+
+      TERMINATED_RECORD_RETENTION_YEARS: ${TERMINATED_RECORD_RETENTION_YEARS:-7}
+    init: true
+    # Let the API's 10s graceful drain finish before Docker escalates to SIGKILL.
+    stop_grace_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - uploads:/workspace/apps/api/uploads
+      - logs:/workspace/apps/api/logs
+    expose:
+      - '4000'
+    ports:
+      - '127.0.0.1:${BACKEND_PORT:-4000}:4000'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:4000/health | grep -q ''"status":"ok"''']
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - peoplevate-net
+
+  frontend:
+    image: ${PEOPLEVATE_IMAGE_REGISTRY:-ghcr.io/orbivort/peoplevate}/frontend:${PEOPLEVATE_IMAGE_TAG:-latest}
+    container_name: peoplevate-frontend
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      # Host:port the bundled nginx template proxies /api and /health to.
+      API_UPSTREAM: ${API_UPSTREAM:-backend:4000}
+      # Must stay above MAX_FILE_SIZE_MB (default 25 MB), or nginx rejects
+      # document uploads with 413 before the API's own limit applies.
+      NGINX_CLIENT_MAX_BODY_SIZE: ${NGINX_CLIENT_MAX_BODY_SIZE:-32m}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      # Public entrypoint. Nginx runs unprivileged on 8080 inside the container.
+      - '${APP_PORT:-80}:8080'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8080/healthz || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - peoplevate-net
+
+volumes:
+  # Same explicit names as docker-compose.yml: the data survives a switch
+  # between the source build and the published images.
+  db-data:
+    name: peoplevate-db-data
+  uploads:
+    name: peoplevate-uploads
+  logs:
+    name: peoplevate-logs
+
+networks:
+  peoplevate-net:
+    driver: bridge

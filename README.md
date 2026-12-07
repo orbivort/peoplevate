@@ -55,16 +55,25 @@ A local PostgreSQL is not required — development uses the `peoplevate-db` cont
 # 1. Configure environment
 cp .env.example .env     # set POSTGRES_PASSWORD, JWT_SECRET, FIELD_ENCRYPTION_KEY
 
-# 2. Build and start the database, backend and frontend
+# 2. Build and start the database, migration job, backend and frontend
 docker compose up -d --build
 
-# 3. Verify all services report "healthy"
+# 3. Verify all services report "healthy" (the one-shot `migrate` service exits 0)
 docker compose ps
 ```
 
 Open the app at <http://localhost>; the API is proxied at `/api` (health at `/health`). Data lives
-in named volumes and survives `docker compose down`; migrations run on backend start. See
+in named volumes and survives `docker compose down`; the one-shot `migrate` service applies schema
+migrations before the backend starts. See
 [`docs/deployment.md`](./docs/deployment.md) for the operational guide.
+
+Three container layouts share the same services and volumes; only the image source differs:
+
+| Use case                                  | Compose file                                    | Script                                                  |
+| ----------------------------------------- | ----------------------------------------------- | ------------------------------------------------------- |
+| Production stack built from this checkout | `docker-compose.yml`                            | `pnpm docker:prod`, or `docker compose up -d --build`   |
+| Signed images published by each release   | `docker-compose.images.yml`                     | `pnpm docker:images:pull`, then `pnpm docker:images:up` |
+| Hot-reload development loop               | `docker-compose.yml` + `docker-compose.dev.yml` | `pnpm docker:dev`                                       |
 
 For a containerised development loop (bind-mounted, hot reload, Mailpit instead of sending email):
 

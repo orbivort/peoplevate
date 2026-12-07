@@ -91,8 +91,10 @@ The web app reads the same root `.env`; no separate `.env.local` is needed.
 
 - Generate strong random secrets for `JWT_SECRET` and `FIELD_ENCRYPTION_KEY` (>= 32 chars).
 - **Never commit** `.env` files or secrets to version control.
-- The frontend `/api` proxy is intended for development; configure a reverse proxy (see below)
-  for production.
+- The frontend container ships an Nginx config that proxies `/api` and `/health` to the backend, so
+  the Compose stack needs no extra proxy for same-origin traffic. You still need a TLS-terminating
+  reverse proxy in front of it (see [Reverse Proxy](#6-reverse-proxy-recommended)). If you serve the
+  static build yourself instead of using the container, mirror those two proxies in your own server.
 
 ---
 
@@ -227,8 +229,12 @@ manager with restart) so scheduled jobs continue to fire.
 
 ## 8. Health Checks & Monitoring
 
-- **Health endpoint:** `GET /health` returns `{ "status": "ok", "timestamp": ... }`.
-- Configure your load balancer or monitoring system to poll `/health`.
+- **API health endpoint:** `GET /health` returns `{ "status": "ok", "timestamp": ... }`. It is not
+  rate limited, so orchestrators can probe it freely.
+- **Frontend health endpoint:** `GET /healthz` returns `ok` from Nginx itself; it does not depend on
+  the API, so it reports the web server, not the whole stack.
+- Configure your load balancer or monitoring system to poll `/health` (and `/healthz` if you route to
+  Nginx directly). Both images declare `HEALTHCHECK`s, so `docker compose ps` already shows a state.
 - Monitor application logs (winston) and the immutable audit log for security events.
 
 ---
@@ -242,6 +248,9 @@ manager with restart) so scheduled jobs continue to fire.
 - [ ] Database backed up regularly and migrations versioned.
 - [ ] Backend kept running so scheduled cron jobs fire.
 - [ ] Data retention and DSAR policies configured to meet your compliance obligations.
+- [ ] Deploying published images? They are pinned to a release tag (or digest) and pass
+      `cosign verify` (see [§11.5](#115-verify-what-you-run)).
+- [ ] Uploads larger than 25 MB? `NGINX_CLIENT_MAX_BODY_SIZE` raised above `MAX_FILE_SIZE_MB`.
 
 ---
 
@@ -249,6 +258,37 @@ manager with restart) so scheduled jobs continue to fire.
 
 Docker is the recommended way to self-host Peoplevate on a single host. It bundles the
 backend, frontend, and database into isolated, reproducible containers.
+
+### Choosing a stack
+
+The repository ships three Compose layouts for the same topology. They differ only in where the
+images come from, and they share service names, volumes and `.env` wiring — so data survives a
+switch between them, but two stacks must never run at once (the container names collide).
+
+| Need                                                         | Compose file                                    | Start with                                                         |
+| ------------------------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------ |
+| Production on a host with this checkout (build once, run it) | `docker-compose.yml`                            | `docker compose up -d --build`, or `pnpm docker:prod` (foreground) |
+| Production without a checkout or build step                  | `docker-compose.images.yml`                     | `pnpm docker:images:pull`, then `pnpm docker:images:up`            |
+| Development with hot reload and captured email               | `docker-compose.yml` + `docker-compose.dev.yml` | `pnpm docker:dev`                                                  |
+
+`docker-compose.images.yml` is **not** a "more secure" variant of `docker-compose.yml`: it runs the
+same services from the images each release publishes to GHCR, and it builds nothing. Use it when the
+host has no source tree or Node toolchain; use `docker-compose.yml` when you want to build the exact
+commit in front of you. Both are production-capable.
+
+The root scripts are thin wrappers and none of them is required — each is a short `docker compose`
+invocation, so prefer the script for convenience and the raw command when you need a flag it does
+not pass:
+
+- `docker:prod` — builds and runs the **source stack** in the foreground (`docker compose up --build`,
+  without `-d`). It is the production-mode entry point for `docker-compose.yml`.
+- `docker:images:pull` / `docker:images:up` / `docker:images:down` / `docker:images:logs` — operate
+  the **published-image stack** from `docker-compose.images.yml`. `docker:images:up` passes `-d`.
+- `docker:dev*` — the development overlay (`docker-compose.yml` + `docker-compose.dev.yml`).
+
+The word "prod" now appears only in `docker:prod`. The image stack is named after what it runs
+(`docker-compose.images.yml`), so a compose file and a script can no longer be mistaken for one
+another.
 
 ### Why Docker is essential for self-hosting
 
@@ -277,21 +317,29 @@ cp .env.example .env
 
 ```bash
 docker compose up -d --build
+# or, from the repo scripts: pnpm docker:prod   (same build, foreground, Ctrl-C to stop)
 ```
 
-This starts three services on an isolated bridge network:
+This starts four services on an isolated bridge network:
 
-| Service    | Image base                                | Purpose                                 |
-| ---------- | ----------------------------------------- | --------------------------------------- |
-| `db`       | `postgres:18-alpine`                      | Persistent PostgreSQL data store        |
-| `backend`  | `node:24.19.0-alpine`                     | Express 5 + Prisma 7 REST API           |
-| `frontend` | `nginxinc/nginx-unprivileged:1.29-alpine` | Serves the React SPA and proxies `/api` |
+| Service    | Image base                                | Purpose                                      |
+| ---------- | ----------------------------------------- | -------------------------------------------- |
+| `db`       | `postgres:18-alpine`                      | Persistent PostgreSQL data store             |
+| `migrate`  | `node:24.19.0-alpine` (`tools` stage)     | One-shot `prisma migrate deploy`, then exits |
+| `backend`  | `node:24.19.0-alpine` (`runtime` stage)   | Express 5 + Prisma 7 REST API                |
+| `frontend` | `nginxinc/nginx-unprivileged:1.29-alpine` | Serves the React SPA and proxies `/api`      |
 
 The app is then reachable at `http://<server-host>` (port `${APP_PORT}`, default `80`).
 
+To run the same stack from the prebuilt images instead of building, skip this step and use
+[docker-compose.images.yml](#11-published-container-images) — the services, volumes and
+configuration are otherwise identical.
+
 Hardening defaults in the images: the API runs as the unprivileged `app` user with its own
 `uploads`/`logs` directories, and Nginx runs as UID 101 on port `8080` (the public port is mapped
-by Compose). Container logs use the `json-file` driver capped at 10 MB × 3 files.
+by Compose). The three application services (`migrate`, `backend`, `frontend`) drop all Linux
+capabilities and run with `no-new-privileges`; the API also runs with `init: true` so signals reach
+the process it started. Container logs use the `json-file` driver capped at 10 MB × 3 files.
 
 ### 3. Verify
 
@@ -343,6 +391,9 @@ docker compose up -d --build  # rebuilds images and recreates containers
 Migrations run automatically (`prisma migrate deploy`) in the one-shot `migrate` service
 before the backend starts. Always back up the database before upgrading.
 
+Upgrading without a source tree is covered in
+[Published container images](#11-published-container-images).
+
 ### 7. Tearing down
 
 ```bash
@@ -357,6 +408,208 @@ docker compose down -v    # ALSO destroy data volumes (irreversible)
 - Set `CORS_ORIGIN` to your public origin.
 - Rotate `JWT_SECRET`, `FIELD_ENCRYPTION_KEY`, and `POSTGRES_PASSWORD` after first install.
 - Restrict the published DB/backend ports (they bind to `127.0.0.1` by default) or remove them.
+
+---
+
+## 11. Published Container Images
+
+Every release tag (`vX.Y.Z`) publishes three images to GitHub Container Registry, so a host can run
+Peoplevate without a checkout, a Node toolchain or a build step. The images are built from the same
+Dockerfiles as [§10](#10-docker-deployment), scanned, signed, and attested (see
+[§11.5](#115-verify-what-you-run)).
+
+For this repository (`github.com/orbivort/peoplevate`) they are:
+
+| Image                                  | Dockerfile stage      | Purpose                                               |
+| -------------------------------------- | --------------------- | ----------------------------------------------------- |
+| `ghcr.io/orbivort/peoplevate/backend`  | `apps/api`, `runtime` | Express 5 + Prisma 7 REST API (non-root, healthcheck) |
+| `ghcr.io/orbivort/peoplevate/frontend` | `apps/web`, `web`     | Nginx-served SPA + `/api` and `/health` reverse proxy |
+| `ghcr.io/orbivort/peoplevate/migrate`  | `apps/api`, `tools`   | One-shot `prisma migrate deploy`, then exits          |
+
+The `migrate` image exists because the runtime image deliberately ships no Prisma CLI: without it a
+published-image deployment could not apply schema migrations at all. It is idempotent, so re-running
+it against an up-to-date schema is a no-op.
+
+The registry path is `<registry>/<github.repository>/<image>`. On a fork, replace
+`ghcr.io/orbivort/peoplevate` with your own namespace in the commands below.
+
+### 11.1 Tags
+
+| Tag                | Source                             | Use                                         |
+| ------------------ | ---------------------------------- | ------------------------------------------- |
+| `vX.Y.Z` / `X.Y.Z` | the release tag                    | production — **recommended**                |
+| `X.Y`              | latest patch of that minor release | receiving patch fixes automatically         |
+| `X`                | latest release of that major       | receiving minor upgrades automatically      |
+| `sha-<7 chars>`    | a specific commit                  | debugging a build                           |
+| `latest`           | the most recent release            | evaluation only — it moves on every release |
+
+`latest` is a moving pointer, so production should pin `vX.Y.Z` and optionally the digest
+(see [§11.5](#115-verify-what-you-run)). A manual `workflow_dispatch` run from a branch also adds
+that branch name as a tag; those builds are not release artefacts.
+
+### 11.2 Pulling
+
+The images are publicly readable, so `docker compose pull` needs no credentials. For a private
+mirror or an unpublished tag, authenticate first with a token that has `read:packages`:
+
+```bash
+echo "$GHCR_TOKEN" | docker login ghcr.io -u <github-user> --password-stdin
+```
+
+For an air-gapped host, export and import the three images on a connected machine:
+
+```bash
+for image in backend frontend migrate; do
+  docker pull "ghcr.io/orbivort/peoplevate/$image:v2.0.0"
+  docker save "ghcr.io/orbivort/peoplevate/$image:v2.0.0" -o "peoplevate-$image-v2.0.0.tar"
+done
+# on the target host
+for image in backend frontend migrate; do
+  docker load -i "peoplevate-$image-v2.0.0.tar"
+done
+```
+
+`docker save` preserves the repository name, so the Compose file resolves the loaded images as-is.
+
+### 11.3 Running
+
+[`docker-compose.images.yml`](../docker-compose.images.yml) is the same stack as
+[`docker-compose.yml`](../docker-compose.yml) with the `build:` blocks replaced by the published
+images. It reads the same root `.env`, plus two image selectors:
+
+```bash
+# .env
+PEOPLEVATE_IMAGE_REGISTRY=ghcr.io/orbivort/peoplevate
+PEOPLEVATE_IMAGE_TAG=v2.0.0
+```
+
+```bash
+docker compose -f docker-compose.images.yml pull
+docker compose -f docker-compose.images.yml up -d
+docker compose -f docker-compose.images.yml ps     # db/backend/frontend healthy, migrate exited 0
+docker compose -f docker-compose.images.yml logs -f backend
+```
+
+The same commands have repo-script equivalents: `pnpm docker:images:pull`, `pnpm docker:images:up`,
+`pnpm docker:images:logs`, `pnpm docker:images:down`. They are wrappers — nothing is lost by calling
+`docker compose -f docker-compose.images.yml` directly.
+
+Volumes and container names are identical to the source-build stack (`peoplevate-db-data`,
+`peoplevate-uploads`, `peoplevate-logs`), so you can stop one stack and start the other without
+losing data — but not run both at once, because the container names collide.
+
+The `migrate` service runs before `backend` and the backend waits for it to exit successfully, so a
+failed migration stops the deployment instead of serving traffic against an outdated schema:
+
+```bash
+docker compose -f docker-compose.images.yml logs migrate
+```
+
+#### Frontend settings
+
+The published frontend image is configurable at deploy time; nothing needs rebuilding.
+
+| Variable                     | Default        | Purpose                                                               |
+| ---------------------------- | -------------- | --------------------------------------------------------------------- |
+| `API_UPSTREAM`               | `backend:4000` | Host and port Nginx proxies `/api` and `/health` to (plain HTTP)      |
+| `NGINX_CLIENT_MAX_BODY_SIZE` | `32m`          | Request-body ceiling; **must stay above** `MAX_FILE_SIZE_MB` (25 MB)  |
+| `NGINX_RESOLVER`             | `127.0.0.11`   | DNS used to resolve `API_UPSTREAM` per request; change outside Docker |
+
+Nginx resolves `API_UPSTREAM` on every request rather than once at startup. Two consequences matter
+operationally: the frontend starts (and stays healthy) even while the API is down, and recreating
+the backend container does not leave the frontend pinned to a stale container IP (which would
+otherwise answer `502` until the frontend was restarted too).
+
+If the API runs under a different Compose service name, or outside this stack entirely, set
+`API_UPSTREAM` accordingly — for example `API_UPSTREAM=api.internal:8080`. TLS between the frontend
+and the API is not supported by the bundled config; keep the hop on the private network and
+terminate TLS at the edge (see [§6](#6-reverse-proxy-recommended)).
+
+### 11.4 Upgrading and rolling back
+
+```bash
+# 1. Back up first (see §10.5)
+docker compose -f docker-compose.images.yml exec db pg_dump -U peoplevate peoplevate > backup_$(date +%F).sql
+
+# 2. Move to the new release
+PEOPLEVATE_IMAGE_TAG=v2.1.0 docker compose -f docker-compose.images.yml pull
+PEOPLEVATE_IMAGE_TAG=v2.1.0 docker compose -f docker-compose.images.yml up -d
+```
+
+Or set `PEOPLEVATE_IMAGE_TAG` in `.env` and run `pull` + `up -d` without the inline variable. Either
+way the `migrate` service runs the new release's migrations before the new backend starts.
+
+Rolling back the images is the same flow with the previous tag. Be aware that **migrations are
+forward-only**: `prisma migrate deploy` never reverts a schema change, so an older image may not run
+against a schema a newer release already migrated. A rollback is safe for additive changes, and
+otherwise requires restoring the matching database backup. Test the rollback path on a copy of the
+database before you need it.
+
+### 11.5 Verify what you run
+
+Pin the exact bytes, not just the tag:
+
+```bash
+docker buildx imagetools inspect ghcr.io/orbivort/peoplevate/backend:v2.0.0 --format '{{.Manifest.Digest}}'
+# .env:  PEOPLEVATE_IMAGE_TAG=v2.0.0@sha256:<digest>
+```
+
+Every image is scanned before it is signed: the Release workflow pulls each published tag, scans it
+with Trivy for **CRITICAL vulnerabilities that have a published fix**, and only signs the digests that
+passed. A failing scan fails the run, so the image stays unsigned and no GitHub Release is created
+(the tags still exist in GHCR — re-dispatching `release.yml` for the tag republishes them with fixed
+digests). Signing is therefore a claim that the image was scanned as well as built.
+
+Two repository variables control the gate, both optional:
+
+| Variable          | Default                | Effect                                                                      |
+| ----------------- | ---------------------- | --------------------------------------------------------------------------- |
+| `TRIVY_IMAGE`     | `aquasec/trivy:latest` | Pins the scanner (use when scan reproducibility matters more than coverage) |
+| `SKIP_IMAGE_SCAN` | unset                  | `true` skips the scan for an urgent fix — record why in the release PR      |
+
+Each digest is signed keylessly with cosign and carries a signed build provenance attestation
+(`mode=max`) plus an SBOM. Verify the signature against the workflow identity that is allowed to
+publish:
+
+```bash
+cosign verify ghcr.io/orbivort/peoplevate/backend:v2.0.0 \
+  --certificate-identity-regexp '^https://github\.com/orbivort/peoplevate/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Read the attestations to see which commit and workflow produced the image, and inspect the SBOM:
+
+```bash
+docker buildx imagetools inspect ghcr.io/orbivort/peoplevate/backend:v2.0.0 --format '{{json .Provenance}}'
+cosign download attestation ghcr.io/orbivort/peoplevate/backend:v2.0.0 --predicate-type https://spdx.dev/Document
+```
+
+Rescan the artefact you are about to run (the release gate used the same scanner, but your database
+may be newer than the one the tag was scanned against):
+
+```bash
+trivy image ghcr.io/orbivort/peoplevate/backend:v2.0.0   # or: docker scout cves <image>
+```
+
+Nothing prevents you from running an unsigned or unverified image; the checks above are what turns
+"the tag looks right" into "this is the artefact CI built, scanned and signed from that commit".
+
+### 11.6 Known limitations
+
+- **Platform:** the images are published for `linux/amd64` only. On Apple Silicon or an ARM server
+  they run under emulation — functional, but slower, and the `argon2` login hashing is noticeably
+  affected. A native `linux/arm64` build is a follow-up, not a current guarantee.
+- **Base-image freshness:** base images are pinned by tag (`node:24.19.0-alpine`,
+  `nginxinc/nginx-unprivileged:1.29-alpine`), not by digest, so a patch release of the base image
+  changes the bytes a rebuild produces. Dependabot tracks the Docker ecosystem
+  (`.github/dependabot.yml`); rebuild and re-release to pick up base-image CVE fixes.
+- **Content-Security-Policy:** the bundled Nginx config sends baseline security headers
+  (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) but no CSP,
+  because the SPA relies on inline style attributes. Add a tested CSP at your edge proxy if your
+  policy requires one.
+- **Upload size:** document uploads pass through Nginx, so `NGINX_CLIENT_MAX_BODY_SIZE` (default
+  `32m`) must stay above `MAX_FILE_SIZE_MB` (default `25`). Raising the API limit alone produces
+  `413` responses from the frontend before the request reaches the backend.
 
 ---
 
