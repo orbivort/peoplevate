@@ -83,7 +83,7 @@ CMD ["./node_modules/.bin/vite", "--host", "0.0.0.0", "--port", "5173"]
 # Unprivileged Nginx: runs as UID 101 and listens on 8080, so the container
 # never needs root or a privileged port. The base image already sets
 # `USER 101` and `STOPSIGNAL SIGQUIT` (graceful shutdown on `docker stop`).
-FROM nginxinc/nginx-unprivileged:1.29-alpine AS web
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS web
 
 # Deploy-time settings, baked in as defaults so the published image works
 # out of the box and can still be overridden with `docker run -e` / Compose
