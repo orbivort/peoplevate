@@ -37,7 +37,7 @@ image carries its own license files.
 | `jsonwebtoken`       | 9.0.3   | MIT          | Auth0, Inc.                                                |
 | `multer`             | 2.5.0   | MIT          | Hage Yaapa                                                 |
 | `node-cron`          | 4.6.0   | ISC          | Lucas Merencia                                             |
-| `nodemailer`         | 10.6.3  | MIT-0        | Andris Reinman                                             |
+| `nodemailer`         | 10.6.4  | MIT-0        | Andris Reinman                                             |
 | `pg`                 | 8.23.1  | MIT          | Brian Carlson                                              |
 | `tsx`                | 4.23.15 | MIT          | Hiroki Osame                                               |
 | `uuid`               | 14.0.3  | MIT          | Robert Kieffer and other contributors                      |
@@ -48,16 +48,16 @@ image carries its own license files.
 
 | Component                       | Version | License    | Copyright                                             |
 | ------------------------------- | ------- | ---------- | ----------------------------------------------------- |
-| `@radix-ui/react-avatar`        | 1.3.2   | MIT        | WorkOS                                                |
-| `@radix-ui/react-dialog`        | 1.3.2   | MIT        | WorkOS                                                |
-| `@radix-ui/react-dropdown-menu` | 2.2.2   | MIT        | WorkOS                                                |
-| `@radix-ui/react-label`         | 2.1.18  | MIT        | WorkOS                                                |
-| `@radix-ui/react-popover`       | 1.3.2   | MIT        | WorkOS                                                |
-| `@radix-ui/react-select`        | 2.4.2   | MIT        | WorkOS                                                |
-| `@radix-ui/react-separator`     | 1.2.1   | MIT        | WorkOS                                                |
-| `@radix-ui/react-slot`          | 1.5.1   | MIT        | WorkOS                                                |
-| `@radix-ui/react-tabs`          | 1.2.2   | MIT        | WorkOS                                                |
-| `@radix-ui/react-tooltip`       | 1.4.2   | MIT        | WorkOS                                                |
+| `@radix-ui/react-avatar`        | 1.3.3   | MIT        | WorkOS                                                |
+| `@radix-ui/react-dialog`        | 1.3.3   | MIT        | WorkOS                                                |
+| `@radix-ui/react-dropdown-menu` | 2.2.3   | MIT        | WorkOS                                                |
+| `@radix-ui/react-label`         | 2.1.19  | MIT        | WorkOS                                                |
+| `@radix-ui/react-popover`       | 1.3.3   | MIT        | WorkOS                                                |
+| `@radix-ui/react-select`        | 2.4.3   | MIT        | WorkOS                                                |
+| `@radix-ui/react-separator`     | 1.2.2   | MIT        | WorkOS                                                |
+| `@radix-ui/react-slot`          | 1.5.2   | MIT        | WorkOS                                                |
+| `@radix-ui/react-tabs`          | 1.2.3   | MIT        | WorkOS                                                |
+| `@radix-ui/react-tooltip`       | 1.4.3   | MIT        | WorkOS                                                |
 | `class-variance-authority`      | 0.7.1   | Apache-2.0 | Joe Bell                                              |
 | `clsx`                          | 2.1.1   | MIT        | Luke Edwards                                          |
 | `formik`                        | 2.4.9   | Apache-2.0 | Formik, Inc.                                          |
