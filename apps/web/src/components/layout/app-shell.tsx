@@ -352,8 +352,7 @@ function SidebarPanel({ collapsed, onToggleCollapse, onNavigate }: SidebarPanelP
 
       <MockModeIndicator collapsed={collapsed} />
 
-      <div className="shrink-0 border-t border-border p-3">
-        <AppVersion collapsed={collapsed} />
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border p-3">
         {onToggleCollapse && (
           <button
             type="button"
@@ -362,8 +361,8 @@ function SidebarPanel({ collapsed, onToggleCollapse, onNavigate }: SidebarPanelP
             aria-expanded={!collapsed}
             aria-controls="app-sidebar"
             className={cn(
-              'flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-xs font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900',
-              collapsed && 'justify-center px-0',
+              'flex h-9 max-w-full min-w-0 grow basis-auto items-center gap-2.5 rounded-lg px-3 text-xs font-medium text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900',
+              collapsed && 'shrink-0 justify-center px-0',
             )}
           >
             {collapsed ? (
@@ -371,8 +370,13 @@ function SidebarPanel({ collapsed, onToggleCollapse, onNavigate }: SidebarPanelP
             ) : (
               <ChevronsLeft className="size-4 shrink-0" aria-hidden="true" />
             )}
-            {!collapsed && <span>Collapse sidebar</span>}
+            {!collapsed && <span className="truncate">Collapse sidebar</span>}
           </button>
+        )}
+        {!collapsed && (
+          <div className="ml-auto flex shrink-0 items-center">
+            <AppVersion collapsed={collapsed} />
+          </div>
         )}
       </div>
     </div>

@@ -110,6 +110,19 @@ describe('AppShell', () => {
     expect(screen.queryByRole('note', { name: /^Version / })).not.toBeInTheDocument();
   });
 
+  it('keeps the build version on the collapse control row without merging their names', () => {
+    renderShell({ id: '1', role: 'Admin', email: 'admin@example.com' });
+    const sidebar = screen.getByRole('complementary', { name: 'Sidebar' });
+    const toggle = within(sidebar).getByRole('button', { name: 'Collapse sidebar' });
+    const note = within(sidebar).getByRole('note', { name: /^Version / });
+
+    // Same footer row, but the note stays outside the button: it must not join
+    // the control's accessible name or its click target.
+    expect(toggle.parentElement).toContainElement(note);
+    expect(toggle).not.toContainElement(note);
+    expect(toggle).toHaveAccessibleName('Collapse sidebar');
+  });
+
   it('shows the section and page in the header breadcrumb', () => {
     renderShell({ id: '1', role: 'Admin', email: 'admin@example.com' });
     const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });
