@@ -606,7 +606,7 @@ Nothing prevents you from running an unsigned or unverified image; the checks ab
   they run under emulation — functional, but slower, and the `argon2` login hashing is noticeably
   affected. A native `linux/arm64` build is a follow-up, not a current guarantee.
 - **Base-image freshness:** base images are pinned by tag (`node:24.19.0-alpine`,
-  `nginxinc/nginx-unprivileged:1.29-alpine`), not by digest, so a patch release of the base image
+  `nginxinc/nginx-unprivileged:1.31-alpine`), not by digest, so a patch release of the base image
   changes the bytes a rebuild produces. Dependabot tracks the Docker ecosystem
   (`.github/dependabot.yml`); rebuild and re-release to pick up base-image CVE fixes.
 - **Content-Security-Policy:** the bundled Nginx config sends baseline security headers
