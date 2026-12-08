@@ -8,10 +8,11 @@
 #                     Prisma client, typechecks TypeScript (no emit)
 #   stage deps      : per-package production dependency tree (unpruned)
 #   stage prod-deps : `deps` pruned of the Prisma CLI/Studio closure and dev tooling
+#   stage node-slim : node without npm, the shared base of the published images
 #   stage tools     : lean one-shot `prisma migrate deploy` image
 #   stage dev       : build-stage image used by docker-compose.dev.yml (source is
 #                     bind-mounted, hot reload via tsx watch)
-#   stage runtime   : lean production image (no pnpm, no dev tooling, non-root,
+#   stage runtime   : lean production image (no npm, no dev tooling, non-root,
 #                     healthcheck)
 #
 # Why the runtime does not carry `prisma`: schema migrations run in the separate
@@ -91,11 +92,23 @@ RUN cd /deploy/node_modules/.pnpm \
     magicast@* c12@* jiti@* csstype@* lodash@* fast-check@* ajv@8* \
     @types+* mysql2@* named-placeholders@* aws-ssl-profiles@*
 
+# ----------------------------------------------------------- node-slim ------
+# Shared base for the two published images (`tools`, `runtime`). Neither ever
+# runs npm: the build stages use pnpm, the migration is `node` plus the Prisma
+# CLI already in node_modules, and the runtime is `node` plus tsx. npm is
+# therefore dead weight — 18 MB, and it carries its own dependency tree,
+# including `tar` 7.5.16 (CVE-2026-59873), which the release image scan reports
+# as CRITICAL even though nothing in these images can reach it. Deleting npm
+# removes that surface rather than waiting for an npm rebuild in the base image.
+FROM node:24.19.0-alpine AS node-slim
+RUN rm -rf /usr/local/lib/node_modules/npm \
+  /usr/local/bin/npm /usr/local/bin/npx
+
 # --------------------------------------------------------------- tools -------
 # Lean one-shot migration image (Compose `migrate` service). It keeps the Prisma
 # CLI (and its engines) but none of the lint/test/dev tooling. The API runtime
 # image never includes this stage.
-FROM node:24.19.0-alpine AS tools
+FROM node-slim AS tools
 ENV NODE_ENV=production
 WORKDIR /workspace/apps/api
 # Unpruned production closure: includes the `prisma` CLI and its engines.
@@ -126,7 +139,7 @@ CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && ./node_modules/.b
 
 # ------------------------------------------------------------ runtime --------
 # Deliberately not `FROM base`: the runtime must not carry corepack/pnpm.
-FROM node:24.19.0-alpine AS runtime
+FROM node-slim AS runtime
 ENV NODE_ENV=production
 WORKDIR /workspace
 

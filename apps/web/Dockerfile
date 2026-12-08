@@ -85,6 +85,16 @@ CMD ["./node_modules/.bin/vite", "--host", "0.0.0.0", "--port", "5173"]
 # `USER 101` and `STOPSIGNAL SIGQUIT` (graceful shutdown on `docker stop`).
 FROM nginxinc/nginx-unprivileged:1.31-alpine AS web
 
+# Security patch the pinned base image does not include yet: Alpine 3.24 ships
+# brotli-libs 1.2.0-r1, which the release image scan reports as CRITICAL
+# (CVE-2026-111497), while 1.2.1-r0 is already published for the same Alpine
+# release. Upgrade that package only, so the rest of the base image keeps the
+# versions it was tested with. The base image runs as UID 101, so apk needs
+# root; the stage returns to 101 afterwards.
+USER root
+RUN apk upgrade --no-cache brotli-libs
+USER 101
+
 # Deploy-time settings, baked in as defaults so the published image works
 # out of the box and can still be overridden with `docker run -e` / Compose
 # `environment:`. The entrypoint envsubst's the template before nginx starts.
