@@ -140,6 +140,9 @@ For the exact URL mapping, see the [Usage Guide](./usage-guide.md).
 
 - **Salary access** is restricted to Admin and HR Manager. Salary values are encrypted at
   rest and never logged or returned in plaintext to other roles.
+- **Role model limits** — the four roles are fixed. There are no custom roles, no field-level
+  grants beyond the salary rule, and no scoping to legal entity or location; see
+  [what Peoplevate is not](../README.md#what-peoplevate-is-not).
 - **Account deactivation** also cannot be applied to your own account.
 - This matrix is authoritative for access control. When adding features, update both the
   backend `hasCapability` matrix and the corresponding route guards.

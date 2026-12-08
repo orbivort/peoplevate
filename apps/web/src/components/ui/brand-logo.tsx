@@ -9,8 +9,7 @@ type BrandLogoProps = {
 
 /**
  * Shared brand mark for Peoplevate — a bold, solid block-letter 'P' as the hero,
- * encircled by a thin lifecycle loop with milestone dots and a directional arrow,
- * echoing the continuous employee journey (hire → develop → engage → offboard).
+ * encircled by a thin ring with milestone dots and a directional arrow.
  */
 export function BrandLogo({ dark = false, className }: BrandLogoProps) {
   return (
@@ -27,7 +26,7 @@ export function BrandLogo({ dark = false, className }: BrandLogoProps) {
         fill="none"
         aria-hidden="true"
       >
-        {/* Lifecycle loop — thin, secondary ring around the P */}
+        {/* Thin, secondary ring around the P */}
         <path
           d="M12 4.2 A 7.8 7.8 0 1 1 4.6 10"
           stroke="currentColor"
@@ -37,7 +36,7 @@ export function BrandLogo({ dark = false, className }: BrandLogoProps) {
         />
         {/* Loop arrowhead indicating forward motion */}
         <path d="M4.4 9.2 L2.9 11.4 L5.5 11.6 Z" fill="currentColor" opacity="0.4" />
-        {/* Lifecycle milestone dots */}
+        {/* Milestone dots */}
         <circle cx="12" cy="4.4" r="0.7" fill="currentColor" opacity="0.4" />
         <circle cx="19.4" cy="12" r="0.7" fill="currentColor" opacity="0.4" />
 

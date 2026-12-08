@@ -2,6 +2,13 @@
 
 declare module '*.css';
 
+/**
+ * Version of the web package, replaced at build time by a Vite `define` in
+ * `vite.config.ts`. Surfaced through `config.appVersion` (see `src/lib/config.ts`)
+ * and rendered in the sidebar footer.
+ */
+declare const __APP_VERSION__: string;
+
 interface ImportMetaEnv {
   /**
    * When 'true', the frontend uses the local mock data source

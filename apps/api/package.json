@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Peoplevate backend — Express 5 + Prisma 7 REST API for the self-hosted employee lifecycle platform.",
+  "description": "Peoplevate backend — the Express 5 + Prisma 7 REST API behind the auditable HR system of record.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -13,9 +13,10 @@
   "keywords": [
     "express",
     "prisma",
-    "api",
+    "rest-api",
     "hr",
-    "employee-lifecycle"
+    "auditable-hr",
+    "audit-trail"
   ],
   "engines": {
     "node": "^24.19.0"
@@ -60,7 +61,7 @@
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
     "node-cron": "^4.6.0",
-    "nodemailer": "^10.6.3",
+    "nodemailer": "^10.6.4",
     "pg": "catalog:",
     "tsx": "^4.23.15",
     "uuid": "^14.0.3",

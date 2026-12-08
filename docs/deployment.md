@@ -3,6 +3,10 @@
 This guide explains how to build, configure, and operate **Peoplevate** in a production
 environment. It is aimed at operators, DevOps engineers, and administrators.
 
+Production here means one host running one organisation's data. High availability, Kubernetes,
+object storage, payroll and multi-entity operation are out of scope by design — see the
+[project README](../README.md#what-peoplevate-is-not).
+
 ---
 
 ## Prerequisites
@@ -235,7 +239,9 @@ manager with restart) so scheduled jobs continue to fire.
   the API, so it reports the web server, not the whole stack.
 - Configure your load balancer or monitoring system to poll `/health` (and `/healthz` if you route to
   Nginx directly). Both images declare `HEALTHCHECK`s, so `docker compose ps` already shows a state.
-- Monitor application logs (winston) and the immutable audit log for security events.
+- Monitor application logs (winston) and the audit log for security events. `UPDATE` and `DELETE`
+  are blocked by triggers, but there is no hash chain and a database owner can disable them; see
+  [the audit limitation](../README.md#the-limit-of-the-audit-trail-today).
 
 ---
 

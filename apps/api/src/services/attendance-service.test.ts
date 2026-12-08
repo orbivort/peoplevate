@@ -594,6 +594,7 @@ describe('attendance-service', () => {
     });
 
     it('scopes a MANAGER to a specific employeeId when provided', async () => {
+      mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-1' } as never);
       mocked.employeeFindMany.mockResolvedValue([
         { id: 'e2', first_name: 'Bob', last_name: 'Ray' },
       ] as never);
@@ -602,8 +603,42 @@ describe('attendance-service', () => {
       await getDailySummaries({ role: 'MANAGER', userId: 'u1', employeeId: 'e2' });
 
       expect(mocked.employeeFindMany).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { id: 'e2' } }),
+        expect.objectContaining({
+          where: { id: 'e2', OR: [{ manager_id: 'mgr-1' }, { id: 'mgr-1' }] },
+        }),
       );
+    });
+
+    it('cannot resolve an employeeId outside a MANAGER direct reports', async () => {
+      mocked.employeeFindUnique.mockResolvedValue({ id: 'mgr-1' } as never);
+      // The scoped query matches no row for a non-report, so no summary is built.
+      mocked.employeeFindMany.mockResolvedValue([] as never);
+
+      const result = await getDailySummaries({
+        role: 'MANAGER',
+        userId: 'u1',
+        employeeId: 'outsider',
+      });
+
+      expect(result).toEqual([]);
+      expect(mocked.employeeFindMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'outsider', OR: [{ manager_id: 'mgr-1' }, { id: 'mgr-1' }] },
+        }),
+      );
+    });
+
+    it('returns no summary when a MANAGER has no employee record but passes an employeeId', async () => {
+      mocked.employeeFindUnique.mockResolvedValue(null);
+
+      const result = await getDailySummaries({
+        role: 'MANAGER',
+        userId: 'u1',
+        employeeId: 'e2',
+      });
+
+      expect(result).toEqual([]);
+      expect(mocked.employeeFindMany).not.toHaveBeenCalled();
     });
 
     it('filters by employeeId for an admin role and honours an explicit date', async () => {
