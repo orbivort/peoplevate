@@ -3,62 +3,66 @@ import { cn } from '@/lib/utils';
 type BrandLogoProps = {
   /** Toggle dark tile background (e.g. dark header / mobile). Defaults to brand teal tile. */
   dark?: boolean;
-  /** Override size of the tile. Defaults to `size-8` (icon size scales automatically). */
+  /** Override size of the tile. Defaults to `size-8`. */
   className?: string;
 };
 
 /**
- * Shared brand mark for Peoplevate — a bold, solid block-letter 'P' as the hero,
- * encircled by a thin ring with milestone dots and a directional arrow.
+ * Fixed brand palette, transcribed from `public/favicon.svg`. A logo keeps its
+ * own colours wherever it is placed, so these are deliberately not theme
+ * tokens: retheming the app must not repaint the mark.
+ */
+const brand = {
+  tile: '#0E4A46',
+  mark: '#F7F4EE',
+  node: '#B07C1F',
+} as const;
+
+/**
+ * Shared brand mark for Peoplevate — a block-letter 'P' inside an open
+ * lifecycle loop, with one brass node marking the current position on the
+ * cycle.
+ *
+ * The geometry is the canonical `public/favicon.svg` transcribed by hand (an
+ * SVG asset cannot be rendered as a component), and must stay identical to it.
+ * `brand-logo.test.tsx` compares both to catch drift.
  */
 export function BrandLogo({ dark = false, className }: BrandLogoProps) {
   return (
-    <div
-      className={cn(
-        'flex shrink-0 items-center justify-center rounded-lg',
-        dark ? 'bg-ink-900' : 'bg-accent-500',
-        className ?? 'size-8',
-      )}
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      className={cn('shrink-0', className ?? 'size-8')}
     >
-      <svg
-        viewBox="0 0 24 24"
-        className="h-[68%] w-[68%] text-white"
+      {/* Brand tile. The dark variant is a token so it tracks the ink ramp. */}
+      <rect
+        width="24"
+        height="24"
+        rx="3.2"
+        fill={brand.tile}
+        className={dark ? 'fill-ink-900' : undefined}
+      />
+      {/* Open lifecycle loop, broken where the arrow resumes it. */}
+      <path
+        d="M12 3A9 9 0 1 1 3.31 9.67"
         fill="none"
-        aria-hidden="true"
-      >
-        {/* Thin, secondary ring around the P */}
-        <path
-          d="M12 4.2 A 7.8 7.8 0 1 1 4.6 10"
-          stroke="currentColor"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-          opacity="0.4"
-        />
-        {/* Loop arrowhead indicating forward motion */}
-        <path d="M4.4 9.2 L2.9 11.4 L5.5 11.6 Z" fill="currentColor" opacity="0.4" />
-        {/* Milestone dots */}
-        <circle cx="12" cy="4.4" r="0.7" fill="currentColor" opacity="0.4" />
-        <circle cx="19.4" cy="12" r="0.7" fill="currentColor" opacity="0.4" />
-
-        {/* Bold solid block-letter 'P' (single path, even-odd = real counter hole) */}
-        <path
-          fillRule="evenodd"
-          fill="currentColor"
-          d="
-            M8.6 18.8 V5.4 H13 C16.8 5.4 18.2 7.8 18.2 10.9 C18.2 14 16.8 16.4 13 16.4 V18.8 Z
-            M13 7.3 V14.9 C15.2 14.9 16.2 13.7 16.2 11.1 C16.2 8.5 15.2 7.3 13 7.3 Z
-          "
-        />
-        {/* Upward growth arrow above the stem */}
-        <path
-          d="M8.6 5.4 L12 2.6 L15.4 5.4"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
-        />
-      </svg>
-    </div>
+        stroke={brand.mark}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="1.15"
+        opacity="0.45"
+      />
+      <path d="M3.88 7.54 4.66 10.03 1.96 9.31Z" fill={brand.mark} opacity="0.45" />
+      {/* Brass node: where the record currently sits in the cycle. */}
+      <circle cx="18.36" cy="18.36" r="1.35" fill={brand.node} />
+      {/* Block letter 'P' with a real counter hole (even-odd). */}
+      <path
+        d="M6.2 5.6H12.7A4.9 4.9 0 0 1 12.7 15.4H10.1V18.4H6.2Z
+           M10.1 7.9H12.7A2.6 2.6 0 0 1 12.7 13.1H10.1Z"
+        fill={brand.mark}
+        fillRule="evenodd"
+      />
+    </svg>
   );
 }
