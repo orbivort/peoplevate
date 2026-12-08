@@ -12,6 +12,7 @@ import {
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 
+import { AppVersion } from '@/components/layout/app-version';
 import { CommandPalette } from '@/components/layout/command-palette';
 import { MockModeIndicator } from '@/components/layout/mock-mode-indicator';
 import {
@@ -316,7 +317,7 @@ function SidebarPanel({ collapsed, onToggleCollapse, onNavigate }: SidebarPanelP
               Peoplevate
             </div>
             <div className="mt-1 truncate text-3xs tracking-[0.14em] text-ink-500 uppercase">
-              Employee lifecycle
+              Auditable HR
             </div>
           </div>
         )}
@@ -351,8 +352,9 @@ function SidebarPanel({ collapsed, onToggleCollapse, onNavigate }: SidebarPanelP
 
       <MockModeIndicator collapsed={collapsed} />
 
-      {onToggleCollapse && (
-        <div className="shrink-0 border-t border-border p-3">
+      <div className="shrink-0 border-t border-border p-3">
+        <AppVersion collapsed={collapsed} />
+        {onToggleCollapse && (
           <button
             type="button"
             onClick={onToggleCollapse}
@@ -371,8 +373,8 @@ function SidebarPanel({ collapsed, onToggleCollapse, onNavigate }: SidebarPanelP
             )}
             {!collapsed && <span>Collapse sidebar</span>}
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

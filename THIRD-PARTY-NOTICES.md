@@ -14,7 +14,7 @@ plugins) are not part of any distributed artifact and are therefore omitted.
 | Node.js              | 24.19.0     | MIT                | Node.js contributors; Joyent, Inc. and other Node contributors                   |
 | pnpm                 | 11.21.0     | MIT                | Zoltan Kochan and other contributors; Rico Sta. Cruz and other contributors      |
 | PostgreSQL           | 18-alpine   | PostgreSQL License | PostgreSQL Global Development Group; The Regents of the University of California |
-| Nginx (unprivileged) | 1.29-alpine | BSD-2-Clause       | Igor Sysoev; Nginx, Inc.                                                         |
+| Nginx (unprivileged) | 1.31-alpine | BSD-2-Clause       | Igor Sysoev; Nginx, Inc.                                                         |
 
 Image tags are as pinned in `apps/*/Dockerfile` and `docker-compose.yml`. `pnpm` is a
 build-time engine only — the API runtime image removes it. The dev-only mail catcher

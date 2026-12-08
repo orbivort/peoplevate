@@ -157,8 +157,19 @@ export async function getDailySummaries(params: {
     if (!self) return [];
     employees = [{ id: self.id, first_name: '', last_name: '' }];
   } else if (params.role === 'MANAGER' && params.employeeId) {
+    // A manager may only select one of their direct reports (or themselves);
+    // any other id must not resolve, otherwise the query parameter would allow
+    // reading another employee's attendance summary (horizontal privilege escalation).
+    const self = await prisma.employee.findUnique({
+      where: { user_id: params.userId },
+      select: { id: true },
+    });
+    if (!self) return [];
     employees = await prisma.employee.findMany({
-      where: { id: params.employeeId },
+      where: {
+        id: params.employeeId,
+        OR: [{ manager_id: self.id }, { id: self.id }],
+      },
       select: { id: true, first_name: true, last_name: true },
     });
   } else if (params.role === 'MANAGER') {

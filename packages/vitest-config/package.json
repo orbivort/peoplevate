@@ -2,7 +2,7 @@
   "name": "@peoplevate/vitest-config",
   "private": true,
   "type": "module",
-  "description": "Shared Vitest base config for the peoplevate monorepo",
+  "description": "Shared Vitest base config for the Peoplevate monorepo.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

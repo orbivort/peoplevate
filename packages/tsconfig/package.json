@@ -1,7 +1,7 @@
 {
   "name": "@peoplevate/tsconfig",
   "private": true,
-  "description": "Shared TypeScript configuration for the peoplevate monorepo",
+  "description": "Shared TypeScript configuration for the Peoplevate monorepo.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

@@ -160,6 +160,12 @@ changes, rebuild the affected image with `docker compose build`.
 Releases are automated across three GitHub Actions workflows; maintainers
 review a release pull request before anything is tagged or published.
 
+### Release notes vocabulary
+
+Describe Peoplevate as an **auditable HR system of record**. Do not claim employee-lifecycle
+breadth, payroll, enterprise readiness or tamper-evident auditing; the current limits are stated in
+the [README](./README.md).
+
 ### Phase 1 — Prepare (`Prepare Release` workflow)
 
 Run **Prepare Release** (`release-prepare.yml`) via _Actions → Prepare Release

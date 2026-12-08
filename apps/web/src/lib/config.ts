@@ -30,6 +30,13 @@ export const config = {
    * URLs so routing and asset resolution always stay in sync.
    */
   basePath: (import.meta.env.VITE_BASE_PATH || '/').replace(/\/$/, '') || '/',
+  /**
+   * Version of this build, injected from `apps/web/package.json` by
+   * `vite.config.ts` (see `__APP_VERSION__`). Rendered as chrome in the sidebar
+   * footer so support can identify a deployment from a screenshot; it is not a
+   * user-facing feature, so it never takes space on the work surface.
+   */
+  appVersion: __APP_VERSION__,
 } as const;
 
 /** True when the app is talking to the real backend (mock mode disabled). */

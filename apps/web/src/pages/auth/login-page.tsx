@@ -45,6 +45,9 @@ export function LoginPage() {
             <BrandLogo className="size-8" />
             <span className="font-display text-lg tracking-tight text-foreground">Peoplevate</span>
           </div>
+          <p className="mt-3 text-center text-2xs tracking-[0.14em] text-ink-500 uppercase">
+            Auditable HR. HR with proof.
+          </p>
           <h1 className="mt-6 text-center font-display text-3xl leading-[1.1] font-medium text-foreground">
             Sign in
           </h1>

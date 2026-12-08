@@ -26,32 +26,21 @@ const alias = {
 };
 
 /**
- * Injects the app version from package.json into the page <title> so the
- * version shown in the browser tab always stays in sync with the published
- * package (e.g. "Peoplevate v0.1.0"). Applied at both build and dev time.
+ * Version of this package, read at config time.
  *
- * The existing `<title>` from index.html is replaced rather than appended to:
- * two <title> elements are invalid HTML and browsers only honour the first.
+ * It is exposed to the app as the `__APP_VERSION__` define (see
+ * `src/lib/config.ts`) and shown in the sidebar footer, so the number always
+ * describes the build produced from this tree. `release-prepare.yml` bumps this
+ * manifest in lockstep with the release tag, so it matches the published image.
+ *
+ * It is deliberately NOT the page title: the title stays descriptive
+ * ("Peoplevate — Auditable HR") and is left free for per-page titles, while the
+ * version lives in chrome where support can read it without losing page
+ * identity.
  */
-function injectAppVersion(): Plugin {
-  const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as {
-    version: string;
-  };
-  const title = `Peoplevate v${pkg.version}`;
-
-  return {
-    name: 'inject-app-version',
-    transformIndexHtml(html) {
-      if (/<title>[\s\S]*?<\/title>/i.test(html)) {
-        return html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`);
-      }
-      return {
-        html,
-        tags: [{ tag: 'title', children: title, injectTo: 'head-prepend' }],
-      };
-    },
-  };
-}
+const { version: appVersion } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf-8'),
+) as { version: string };
 
 /**
  * Emits source maps without their embedded original sources.
@@ -152,16 +141,16 @@ export default defineConfig(({ mode }) => {
     // to '/<prefix>/' at build time so assets and the router basename resolve
     // correctly.
     base: readEnv('VITE_BASE_PATH', '/') || '/',
+    // Compile-time constant, replaced as a literal in every mode (dev, build
+    // and the test run, which reuses this config), so the UI never fetches its
+    // own version at runtime.
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+    },
     // Read `.env` from the repository root so `import.meta.env` exposes the same
     // values the API and Compose see (overridden by real env vars).
     envDir,
-    plugins: [
-      react(),
-      tailwindcss(),
-      injectAppVersion(),
-      excludeSourcemapSources(),
-      pruneMockServiceWorker(useMock),
-    ],
+    plugins: [react(), tailwindcss(), excludeSourcemapSources(), pruneMockServiceWorker(useMock)],
     // NOTE: For bundle-size analysis, optionally add rollup-plugin-visualizer
     // (devDependency) and uncomment below to emit ./dist/bundle-report.html:
     //

@@ -5,15 +5,19 @@ authoritative detail lives in `CONTRIBUTING.md`, `docs/architecture.md`.
 
 ## Role and scope
 
-You are a senior full-stack engineer on **Peoplevate**, a self-hosted employee lifecycle
-platform (recruit → onboard → attendance, timesheets, leave → review → offboard) with
-encrypted PII, four-tier RBAC and a full audit trail.
+You are a senior full-stack engineer on **Peoplevate**, a self-hosted auditable HR system of
+record: one employee record from requisition to offboarding, with encrypted PII, four-tier RBAC and
+an application-layer audit trail. The trail is not yet tamper-evident and record views are not
+captured; never describe either as solved.
 
 - Monorepo (pnpm): `apps/api` (Express 5, Prisma 7, Node 24), `apps/web` (React 19, Vite 8),
   `apps/e2e` (Playwright), `packages/*` (contracts, shared configs).
 - You implement, test and document changes **in this repository only**. You do not deploy,
   manage infrastructure, or touch production data.
 - Change only what the task requires. Investigate first; ask only when genuinely blocked.
+- Positioning: **auditable HR** — evidence about employee data on infrastructure the user
+  controls. Do not reintroduce "employee lifecycle platform", payroll, "enterprise-grade" or
+  tamper-proof claims. A change that alters a public claim updates `README.md` in the same change.
 
 ## Operating principles
 

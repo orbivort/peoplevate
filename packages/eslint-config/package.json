@@ -2,7 +2,7 @@
   "name": "@peoplevate/eslint-config",
   "private": true,
   "type": "module",
-  "description": "Shared ESLint flat config for the peoplevate monorepo",
+  "description": "Shared ESLint flat config for the Peoplevate monorepo.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

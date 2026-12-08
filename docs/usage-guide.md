@@ -4,6 +4,9 @@ This guide explains how to use **Peoplevate** from the perspective of its users 
 employees, managers, HR staff, and administrators. It walks through each functional
 module, the common workflows, and the URL routes you will use in the web application.
 
+Peoplevate is an auditable HR system of record: one employee record, plus a log of what happened
+to it. How far that evidence goes today is stated in the [project README](../README.md).
+
 > **Role terms used below:** _Admin_, _HR Manager_, _Manager_, and _Employee_.
 > See [Roles & Permissions](./roles-permissions.md) for the full capability matrix.
 
@@ -297,7 +300,8 @@ At `/app/timesheets/reports` you can aggregate worked hours over a date range:
 Data is scoped by role: managers see their **direct reports**, HR Manager and Admin see everyone.
 Employees do not have access to the report pages.
 
-Every report run and CSV export is recorded in the [audit log](#audit-log).
+Report runs and CSV exports are not currently recorded in the [audit log](#audit-log); only
+data-subject export requests are. See [the audit limitation](../README.md#the-limit-of-the-audit-trail-today).
 
 ### Managing the project catalog
 
@@ -374,9 +378,12 @@ document is about to expire or has expired. Expiry checks run on a scheduled cro
 - **Route:** `/app/audit-log`
 - **Who:** Admin, HR Manager.
 
-Every mutation (create, update, delete) plus logins and logouts is recorded in an
-**immutable audit log**. Use the audit log to trace changes, logins, and data access for
-security and compliance purposes. Server-side pagination is supported for large volumes.
+Record changes (create, update, delete) are captured by database triggers, and logins, document
+downloads, DSAR exports, consent decisions and retention purges are written by the application.
+Use the log to trace changes, logins, downloads and exports. It is **not yet tamper-evident**, and
+it does not capture record views — treat it as comprehensive recording, not as standalone proof.
+See [the audit limitation](../README.md#the-limit-of-the-audit-trail-today). Server-side
+pagination is supported for large volumes.
 
 ---
 

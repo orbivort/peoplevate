@@ -1,8 +1,9 @@
 # Peoplevate API Overview
 
-Peoplevate exposes a REST API under the base path `/api/<resource>`. All endpoints,
-except public authentication and health-check routes, require a valid **Bearer** access
-token.
+Peoplevate exposes a REST API under the base path `/api/<resource>`, used by the bundled web app.
+All endpoints, except public authentication and health-check routes, require a valid **Bearer**
+access token. There are no public API keys, scopes or webhooks yet; third-party integrations are
+not supported (see [what Peoplevate is not](../README.md#what-peoplevate-is-not)).
 
 This document is an overview and endpoint index.
 
@@ -17,7 +18,8 @@ This document is an overview and endpoint index.
   new access token. The refresh token is delivered as an `httpOnly`, `SameSite=Strict`
   cookie scoped to `/api/auth` and is never present in JSON response bodies.
 - **Rate limiting:** login and password-change endpoints are rate-limited.
-- **Audit:** every mutation records an immutable audit log entry.
+- **Audit:** every mutation records an audit log entry; record views are not audited, and the log
+  has no hash chain yet.
 
 ---
 

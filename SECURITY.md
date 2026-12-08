@@ -19,14 +19,18 @@ to understand and address it. We will not share your details without permission.
 
 ## Security Highlights
 
-- PII and salary data are **encrypted at rest** (AES-256) using
-  `FIELD_ENCRYPTION_KEY`. Plaintext passwords, salaries, and national IDs are
-  never logged or stored.
+- PII and salary data are **encrypted at rest** with AES-256-GCM using
+  `FIELD_ENCRYPTION_KEY`. Salaries and national IDs are stored only as ciphertext,
+  passwords only as argon2 hashes, and no salary, national ID or secret is written to a log.
 - Passwords are hashed with **argon2**; JWT secrets and encryption keys require
   at least 32 characters and are environment-only (never committed).
 - **RBAC** is enforced on both frontend routes and backend middleware.
-- Every mutation records an **AuditLog** entry (CREATE / UPDATE / DELETE /
-  LOGIN / LOGOUT).
+- Record changes (CREATE / UPDATE / DELETE) via database triggers, plus logins, document
+  downloads, DSAR exports, consent decisions and retention purges, produce **AuditLog** entries
+  with salaries redacted.
+- The audit log rejects `UPDATE` and `DELETE` through database triggers, but it has no hash chain
+  or external anchor: a database owner can disable those triggers. Record views are not captured.
+  Do not treat it as standalone evidence.
 
 ## Responsible Disclosure
 

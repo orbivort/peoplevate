@@ -593,10 +593,10 @@ export function EmployeeFormPage() {
         >
           <Shield className="mt-0.5 size-4 shrink-0 text-accent-600" />
           <p>
-            All changes to this employee record are captured in the immutable audit log with actor,
-            action, old/new values, and timestamp. Sensitive fields (national ID, salary) are
-            encrypted at rest with AES-256 and access-restricted to Admin and HR Manager roles.
-            Records are soft-deleted only — never physically removed — per the retention policy.
+            All changes to this employee record are captured in the audit log with actor, action,
+            old/new values, and timestamp. Sensitive fields (national ID, salary) are encrypted at
+            rest with AES-256-GCM and access-restricted to Admin and HR Manager roles. Records are
+            soft-deleted, then purged by the retention policy on its schedule.
           </p>
         </motion.div>
       </form>

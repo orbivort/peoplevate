@@ -95,6 +95,21 @@ describe('AppShell', () => {
     expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument();
   });
 
+  it('shows the build version in the sidebar footer', () => {
+    renderShell({ id: '1', role: 'Admin', email: 'admin@example.com' });
+    const sidebar = screen.getByRole('complementary', { name: 'Sidebar' });
+    // Pattern, not a literal: the version tracks the package and release tag.
+    expect(
+      within(sidebar).getByRole('note', { name: /^Version \d+\.\d+\.\d+/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('hides the build version on the icon-only rail', () => {
+    window.localStorage.setItem('peoplevate:sidebar-collapsed', 'true');
+    renderShell({ id: '1', role: 'Admin', email: 'admin@example.com' });
+    expect(screen.queryByRole('note', { name: /^Version / })).not.toBeInTheDocument();
+  });
+
   it('shows the section and page in the header breadcrumb', () => {
     renderShell({ id: '1', role: 'Admin', email: 'admin@example.com' });
     const breadcrumb = screen.getByRole('navigation', { name: 'Breadcrumb' });

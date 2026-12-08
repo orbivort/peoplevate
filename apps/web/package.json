@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Peoplevate frontend — React 19 + Vite SPA for the self-hosted employee lifecycle platform.",
+  "description": "Peoplevate frontend — the React 19 + Vite single-page app for the auditable HR system of record.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -15,7 +15,8 @@
     "vite",
     "tailwindcss",
     "hr",
-    "employee-lifecycle"
+    "auditable-hr",
+    "audit-trail"
   ],
   "engines": {
     "node": "^24.19.0"

@@ -1,8 +1,11 @@
 # Architecture
 
 This document is the map of the repository: how the workspaces relate, how code and configuration
-flow through them, and how the local and production topologies are assembled. Detailed decisions
-live in [`adr/`](./adr/).
+flow through them, and how the local and production topologies are assembled.
+
+**Scope.** One deployment holds one organisation's data: the schema is single-tenant, with no
+legal-entity boundary and no `tenant_id`. Payroll and statutory filing are out of scope by design.
+See [what Peoplevate is not](../README.md#what-peoplevate-is-not).
 
 ## Repository layout
 

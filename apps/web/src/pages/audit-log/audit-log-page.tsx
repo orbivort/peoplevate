@@ -270,7 +270,7 @@ export function AuditLogPage() {
         title="Audit log"
         description={
           isFullAudit
-            ? 'Immutable record of all create, update, and delete operations on protected entities.'
+            ? 'Record of all create, update and delete operations on protected entities, written by database triggers.'
             : 'Audit trail for employee and document changes (HR-scoped view).'
         }
         actions={
@@ -482,7 +482,9 @@ export function AuditLogPage() {
           protected tables — even when application logic is bypassed. The list refreshes
           automatically every 30 seconds. The{' '}
           <code className="rounded bg-ink-100 px-1 py-0.5 font-mono">audit_log</code> table is
-          immutable: UPDATE and DELETE are rejected by a database rule.
+          append-only in normal operation: UPDATE and DELETE are rejected by database triggers.
+          There is no hash chain yet, so a database owner can disable the triggers and rewrite
+          history.
         </p>
       </div>
     </div>

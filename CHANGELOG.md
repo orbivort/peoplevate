@@ -39,6 +39,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   recreating the backend no longer leaves the frontend pinned to a stale IP.
 - **CI** — the `migrate` target is built and the published-image Compose file is
   validated, so drift is caught before a release.
+- **Build version placement** — the web app no longer rewrites the page `<title>`
+  to `Peoplevate v<version>`; the title stays descriptive and the version is
+  shown as chrome in the sidebar footer (hidden on the collapsed rail). Keeps the
+  tab readable per page and stops advertising the exact version to anonymous
+  visitors, consistent with `server_tokens off`.
 
 ---
 

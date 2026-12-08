@@ -2,7 +2,7 @@
   "name": "peoplevate",
   "version": "2.0.0",
   "private": true,
-  "description": "Peoplevate — the self-hosted employee lifecycle platform: one continuous, auditable record per employee, with encryption, RBAC and GDPR tooling built in.",
+  "description": "Peoplevate — auditable HR. The self-hosted HR system of record that encrypts employee data and records every access, change, export and erasure.",
   "license": "Apache-2.0",
   "author": "Orbivort",
   "repository": {
@@ -10,17 +10,25 @@
     "url": "https://github.com/orbivort/peoplevate.git"
   },
   "keywords": [
+    "auditable-hr",
+    "audit-trail",
     "hr",
-    "employee-lifecycle",
+    "hrms",
+    "hr-system-of-record",
+    "compliance",
+    "gdpr",
+    "data-protection",
+    "encryption",
+    "rbac",
+    "self-hosted",
+    "on-premises",
     "recruitment",
     "onboarding",
     "attendance",
     "leave",
-    "timesheet",
+    "timesheets",
     "performance-management",
-    "offboarding",
-    "rbac",
-    "audit"
+    "offboarding"
   ],
   "packageManager": "pnpm@11.21.0",
   "engines": {

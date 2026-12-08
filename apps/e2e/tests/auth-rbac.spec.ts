@@ -11,6 +11,14 @@ import { loginThroughUI } from './fixtures/auth.js';
  * honored in the browser.
  */
 test.describe('Auth & RBAC seam', () => {
+  test('serves the descriptive page title', async ({ page }) => {
+    // The shell ships a stable, descriptive title. A build number in the tab
+    // would cost page identity and advertise the deployment version to
+    // anonymous visitors, so the version lives in the sidebar footer instead.
+    await page.goto('/login');
+    await expect(page).toHaveTitle('Peoplevate — Auditable HR');
+  });
+
   test('redirects unauthenticated visitors to the login page', async ({ page }) => {
     await page.goto('/app/employees');
     await expect(page).toHaveURL(/\/login/, { timeout: 15_000 });
