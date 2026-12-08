@@ -1,6 +1,6 @@
 {
   "name": "@peoplevate/web",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Peoplevate frontend — the React 19 + Vite single-page app for the auditable HR system of record.",
