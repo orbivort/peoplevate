@@ -1,6 +1,6 @@
 {
   "name": "@peoplevate/api",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Peoplevate backend — the Express 5 + Prisma 7 REST API behind the auditable HR system of record.",

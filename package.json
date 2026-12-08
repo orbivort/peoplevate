@@ -1,6 +1,6 @@
 {
   "name": "peoplevate",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Peoplevate — auditable HR. The self-hosted HR system of record that encrypts employee data and records every access, change, export and erasure.",
   "license": "Apache-2.0",
