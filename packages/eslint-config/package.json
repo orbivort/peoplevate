@@ -16,7 +16,7 @@
     ".": "./index.js"
   },
   "dependencies": {
-    "eslint-config-prettier": "^10.1.9",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-boundaries": "catalog:"
   },
   "peerDependencies": {
