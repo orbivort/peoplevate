@@ -400,7 +400,7 @@ describe('performance-service', () => {
           email: 'j@example.com',
           first_name: 'J',
           last_name: 'D',
-          hire_date: new Date(Date.now() - 165 * DAY),
+          hire_date: new Date('2026-01-15'),
         },
         {
           id: 'emp-no-hire',
