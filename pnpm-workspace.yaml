@@ -58,12 +58,20 @@ overrides:
   effect: 3.22.5
   # Force `mysql2` (pulled by the prisma CLI, which still pins 3.15.3 exactly)
   # to a patched version to fix GHSA-3f6p-5ww8-9rcr (auth plugin downgrade to
-  # mysql_clear_password leaks plaintext credentials, patched >=3.22.0) and
+  # mysql_clear_password leaks plaintext credentials, patched >=3.22.0),
   # GHSA-rgwj-5xj2-c3m3 (unbounded zlib inflate decompression-bomb DoS, patched
-  # >=3.23.1). Peoplevate only uses PostgreSQL, so mysql2 is never loaded at
-  # runtime; the override keeps `pnpm audit` clean while the prisma CLI remains a
-  # dev dependency.
-  mysql2: 3.24.3
+  # >=3.23.1) and GHSA-f763-mv98-7rv9 (SQL injection under the server's
+  # NO_BACKSLASH_ESCAPES SQL mode, patched >=3.24.7; 3.24.7 was only published
+  # as canaries, so 3.25.0 is the earliest stable patched release). Peoplevate
+  # only uses PostgreSQL, so mysql2 is never loaded at runtime; the override
+  # keeps `pnpm audit` clean while the prisma CLI remains a dev dependency.
+  mysql2: 3.25.0
+  # Force `semver` 7.x (pulled by jsonwebtoken, @typescript-eslint/typescript-estree
+  # and is-bun-module) to a patched version to fix GHSA-rfgr-cjwv-66j6 (ReDoS in
+  # range parsing, patched >=7.8.6). The selector is scoped to `^7.0.0` so that
+  # @babel/core and @babel/helper-compilation-targets, which declare `^6.3.1`,
+  # stay on their declared major.
+  'semver@^7.0.0': 7.8.6
   # Force `fast-uri` (pulled by ajv v8, which is used by the prisma CLI via
   # @prisma/dev > @prisma/streams-local and by stylelint via table) to a patched
   # version to fix GHSA-5jgf-p345-68v8, GHSA-f65p-4m7j-42xc, GHSA-fph4-wmhf-6fwf

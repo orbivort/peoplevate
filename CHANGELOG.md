@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Security
+
+- Remediate **2** dependency vulnerabilities (**1 high**, **1 moderate**):
+  - `mysql2` 3.24.3 → 3.25.0 — fixes SQL injection under the server's
+    `NO_BACKSLASH_ESCAPES` SQL mode
+    ([GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9)).
+    It is pulled by the Prisma CLI, which pins `3.15.3` exactly; 3.24.7 was only
+    published as canaries, so the override moves to the earliest stable patched
+    release. Peoplevate uses PostgreSQL only, so `mysql2` is never loaded at
+    runtime
+  - `semver` 7.8.5 → 7.8.6 — fixes a regular expression denial of service in range
+    parsing ([GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)).
+    It is pulled by `jsonwebtoken`, `@typescript-eslint/typescript-estree` and
+    `is-bun-module`; the override is scoped to `^7.0.0` so Babel's `^6.3.1`
+    dependency stays on its declared major
+
+---
+
 ## [2.1.0] - 2026-12-08
 
 ### Added
