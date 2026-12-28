@@ -194,7 +194,7 @@ catalog:
   # `@vitest/mocker` to its own version, so both entries move together.
   vitest: ^5.1.2
   '@vitest/coverage-v8': ^5.1.2
-  typescript-eslint: ^8.75.0
+  typescript-eslint: ^8.76.0
   globals: ^17.15.0
 
 minimumReleaseAgeExclude:
