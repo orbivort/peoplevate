@@ -54,7 +54,7 @@
     "@vitest/coverage-v8": "catalog:",
     "eslint": "catalog:",
     "globals": "catalog:",
-    "rimraf": "^6.1.6",
+    "rimraf": "^6.1.7",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
     "vitest": "catalog:"

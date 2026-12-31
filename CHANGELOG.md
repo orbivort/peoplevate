@@ -7,6 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Security
+
+- Remediate **11** dependency vulnerabilities (**1 high**, **7 moderate**,
+  **3 low**):
+  - `js-yaml` 4.3.2 → 4.3.3 — fixes uncontrolled resource consumption in the
+    latest 4.x release
+    ([GHSA-2xrw-5p2q-h55j](https://github.com/advisories/GHSA-2xrw-5p2q-h55j)). It
+    is pulled by `stylelint > cosmiconfig`, which declares `^4.1.0`, so the fix
+    stays inside the declared range and is pinned by a pnpm override
+  - `minimatch` 11.0.10 → 11.0.31 — fixes superlinear compile time in `mergeRows`
+    via repeated `#mergeKeys` recomputation
+    ([GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr)), a
+    DFA cache eviction bypass that retains excessive memory
+    ([GHSA-69rp-mmxg-f33g](https://github.com/advisories/GHSA-69rp-mmxg-f33g)), a
+    cache weight that ignores `optimizationLevel:2` expansion
+    ([GHSA-x3pc-7mcg-p4r2](https://github.com/advisories/GHSA-x3pc-7mcg-p4r2)), and
+    cache-poisoning issues in `optionsKey()`
+    ([GHSA-49wm-jrhm-7jr8](https://github.com/advisories/GHSA-49wm-jrhm-7jr8)) and
+    `defaults()`
+    ([GHSA-2mvf-44v5-7m6v](https://github.com/advisories/GHSA-2mvf-44v5-7m6v)). Every
+    consumer declares `^11.0.x`, so the fix stays inside the declared ranges and is
+    pinned by a pnpm override. `brace-expansion` moves 5.0.12 → 5.1.6 to satisfy
+    the new `^5.1.6` requirement
+  - `@isaacs/nonrecursive-glob-match` 1.1.x → 1.1.14 — fixes the DFA cache
+    eviction bypass above
+    ([GHSA-69rp-mmxg-f33g](https://github.com/advisories/GHSA-69rp-mmxg-f33g)). It is
+    pulled by `minimatch`, which declares `^1.1.14`, so the fix stays inside the
+    declared range and is pinned by a pnpm override
+  - `glob` 14.0.7 → 15.0.20 — fixes an absolute `ignore` pattern silently bypassed
+    when the `root` path contains a literal backslash on POSIX
+    ([GHSA-c2rc-mfgr-7g6v](https://github.com/advisories/GHSA-c2rc-mfgr-7g6v)), an
+    incomplete fix for that issue when the root has braces and
+    `windowsPathsNoEscape` is set
+    ([GHSA-hp5p-9wvv-f553](https://github.com/advisories/GHSA-hp5p-9wvv-f553)), an
+    `includeChildMatches:false` ignore pattern built from an unescaped directory
+    name leaking children and suppressing siblings
+    ([GHSA-ph72-6qx5-m2gq](https://github.com/advisories/GHSA-ph72-6qx5-m2gq)), and a
+    `childrenIgnored()` bypass for literal path prefixes
+    ([GHSA-w4g8-mp59-hhc3](https://github.com/advisories/GHSA-w4g8-mp59-hhc3)).
+    `glob` is pulled by `rimraf`, so `rimraf` moves 6.1.6 → 6.1.7 (which declares
+    `^15.0.19`) and the patched `glob` stays inside the declared range
+
+---
+
 ## [2.1.1] - 2026-12-23
 
 ### Security
@@ -520,7 +566,7 @@ Key achievements of this release:
 
 ---
 
-[Unreleased]: https://github.com/orbivort/peoplevate/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/orbivort/peoplevate/compare/v2.1.1...HEAD
 
 [1.0.0]: https://github.com/orbivort/peoplevate/releases/tag/v1.0.0
 [1.0.1]: https://github.com/orbivort/peoplevate/compare/v1.0.0...v1.0.1

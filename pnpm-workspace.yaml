@@ -98,10 +98,11 @@ overrides:
   body-parser: 2.4.0
   # Force `js-yaml` (pulled by stylelint > cosmiconfig) to a patched version to
   # fix GHSA-2883-xcg3-v3hh (maxTotalMergeKeys does not bound CPU consumption for
-  # empty merge sources, patched >=4.3.2). cosmiconfig declares `^4.1.0`, so 4.3.2
-  # is the newest release inside the declared range; a 5.x override would break
-  # the declared contract.
-  js-yaml: 4.3.2
+  # empty merge sources, patched >=4.3.2) and GHSA-2xrw-5p2q-h55j (uncontrolled
+  # resource consumption, patched >=4.3.3). cosmiconfig declares `^4.1.0`, so
+  # 4.3.3 is the newest 4.x release and stays inside the declared range; a 5.x
+  # override would break the declared contract.
+  js-yaml: 4.3.3
   # Force `colord` (pulled by stylelint) to a patched version to fix
   # GHSA-2wm5-q62r-hmrv (slow rejection of oversized malformed color strings,
   # patched >=2.9.4). stylelint declares `^2.9.3`, so 2.10.0 stays in range.
@@ -129,8 +130,9 @@ overrides:
   # rimraf > glob toolchains) to a patched version to fix GHSA-qhr7-859c-m2p7 and
   # GHSA-6j4f-fj2g-mc7p (stack exhaustion via uncontrolled recursion) and
   # GHSA-q2hr-2g5m-vwhr (quadratic-time CPU DoS on the `{a},b}` rewrite), all
-  # patched >=5.0.12. minimatch declares `^5.0.8`, so 5.0.12 stays in range.
-  brace-expansion: 5.0.12
+  # patched >=5.0.12. minimatch 11.0.31 declares `^5.1.6`, so 5.1.6 satisfies
+  # both its range and the consumers that still declare `^5.0.8`.
+  brace-expansion: 5.1.6
   # Force `ip-address` (pulled by express-rate-limit) to a patched version to fix
   # GHSA-j6r3-76f7-8jcv (isInSubnet() compares mixed address families and can
   # admit an address outside its range) and GHSA-h3mg-xc3c-68pw (unbounded parse
@@ -152,19 +154,40 @@ overrides:
   # to fix GHSA-g3hv-75wg-m249 (denial of service via globparts amplification),
   # GHSA-cf2h-pxjq-68xw (quadratic compile time for long wildcard patterns,
   # patched >=11.0.7), GHSA-c859-jr93-m5j4 (`escape()` output no longer matches
-  # the literal input, patched >=11.0.8) and GHSA-hqmv-qgp3-jx75 (global pattern
-  # cache retains large expansions, patched >=11.0.8). Every consumer declares
-  # `^11.0.x` (eslint and @eslint/config-array `^11.0.5`, glob `^11.0.5`,
-  # @typescript-eslint/typescript-estree `^11.0.1`), so 11.0.10 stays in range.
-  minimatch: 11.0.10
+  # the literal input, patched >=11.0.8), GHSA-hqmv-qgp3-jx75 (global pattern
+  # cache retains large expansions, patched >=11.0.8),
+  # GHSA-p9q2-3w37-w9wr (superlinear compile time in mergeRows via repeated
+  # `#mergeKeys` recomputation, patched >=11.0.25), GHSA-69rp-mmxg-f33g (DFA
+  # cache eviction bypass retains excessive memory, patched >=11.0.23),
+  # GHSA-x3pc-7mcg-p4r2 (cache weight ignores optimizationLevel:2 expansion,
+  # patched >=11.0.14), GHSA-49wm-jrhm-7jr8 (cache poisoning via `optionsKey()`
+  # mapping null/NaN/Infinity to one key, patched >=11.0.12) and
+  # GHSA-2mvf-44v5-7m6v (cache poisoning through `defaults()` omitting inherited
+  # options, patched >=11.0.11). Every consumer declares `^11.0.x` (eslint and
+  # @eslint/config-array `^11.0.5`, glob `^11.0.5`,
+  # @typescript-eslint/typescript-estree `^11.0.1`, rimraf's glob `^11.0.31`), so
+  # 11.0.31 stays in range.
+  minimatch: 11.0.31
+  # Force `@isaacs/nonrecursive-glob-match` (pulled by minimatch) to a patched
+  # version to fix GHSA-69rp-mmxg-f33g (DFA cache eviction bypass causes
+  # excessive memory retention, patched >=1.1.11). minimatch 11.0.31 declares
+  # `^1.1.14`, so 1.1.14 stays in range.
+  '@isaacs/nonrecursive-glob-match': 1.1.14
   # Force `glob` (pulled by rimraf, which powers the `clean` scripts) to a patched
   # version to fix GHSA-3g3m-2fjr-6pw4 (AbortSignal cancellation bypass allows
   # post-timeout filesystem traversal in glob >=9.0.0 <=14.0.1, patched >=14.0.2),
   # GHSA-qxr8-q827-836c (`ignore` patterns lack the braceExpandMax limit applied
-  # to `pattern`) and GHSA-c6wh-w8c3-cv3g (absolute `ignore` pattern silently
-  # bypassed when root/cwd contains braces), both patched >=14.0.6.
-  # rimraf declares `^14.0.3`, so 14.0.7 stays in range.
-  glob: 14.0.7
+  # to `pattern`), GHSA-c6wh-w8c3-cv3g (absolute `ignore` pattern silently
+  # bypassed when root/cwd contains braces), GHSA-c2rc-mfgr-7g6v (absolute
+  # `ignore` pattern bypassed when root contains a literal backslash on POSIX,
+  # patched >=14.0.9), GHSA-hp5p-9wvv-f553 (incomplete fix still drops absolute
+  # ignore when root has braces and windowsPathsNoEscape is set, patched
+  # >=14.0.8), GHSA-ph72-6qx5-m2gq (includeChildMatches:false ignore pattern
+  # built from an unescaped directory name leaks children and suppresses
+  # siblings, patched >=15.0.5) and GHSA-w4g8-mp59-hhc3 (childrenIgnored bypass
+  # for literal path prefixes, patched >=15.0.14). rimraf 6.1.7 declares
+  # `^15.0.19`, so 15.0.20 stays in range.
+  glob: 15.0.20
   # stylelint 18 pulls @csstools/css-calc 3.4.4 and
   # @csstools/media-query-list-parser 5.0.3, which declare peer dependencies on
   # @csstools/css-parser-algorithms and @csstools/css-tokenizer ^4.0.3, while
