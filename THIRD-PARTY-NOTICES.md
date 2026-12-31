@@ -33,11 +33,11 @@ image carries its own license files.
 | `dotenv`             | 18.0.10 | BSD-2-Clause | Scott Motte                                                |
 | `express`            | 5.3.0   | MIT          | TJ Holowaychuk; Roman Shtylman; Douglas Christopher Wilson |
 | `express-rate-limit` | 8.7.6   | MIT          | Nathan Friedly; Vedant K                                   |
-| `helmet`             | 8.3.1   | MIT          | Evan Hahn; Adam Baldwin                                    |
+| `helmet`             | 9.0.0   | MIT          | Evan Hahn; Adam Baldwin                                    |
 | `jsonwebtoken`       | 9.0.3   | MIT          | Auth0, Inc.                                                |
 | `multer`             | 2.5.0   | MIT          | Hage Yaapa                                                 |
 | `node-cron`          | 4.6.0   | ISC          | Lucas Merencia                                             |
-| `nodemailer`         | 10.6.7  | MIT-0        | Andris Reinman                                             |
+| `nodemailer`         | 10.6.8  | MIT-0        | Andris Reinman                                             |
 | `pg`                 | 8.23.1  | MIT          | Brian Carlson                                              |
 | `tsx`                | 4.23.16 | MIT          | Hiroki Osame                                               |
 | `uuid`               | 14.0.3  | MIT          | Robert Kieffer and other contributors                      |
@@ -48,25 +48,25 @@ image carries its own license files.
 
 | Component                       | Version | License    | Copyright                                             |
 | ------------------------------- | ------- | ---------- | ----------------------------------------------------- |
-| `@radix-ui/react-avatar`        | 1.3.4   | MIT        | WorkOS                                                |
-| `@radix-ui/react-dialog`        | 1.3.4   | MIT        | WorkOS                                                |
-| `@radix-ui/react-dropdown-menu` | 2.2.4   | MIT        | WorkOS                                                |
-| `@radix-ui/react-label`         | 2.1.20  | MIT        | WorkOS                                                |
-| `@radix-ui/react-popover`       | 1.3.4   | MIT        | WorkOS                                                |
-| `@radix-ui/react-select`        | 2.4.4   | MIT        | WorkOS                                                |
-| `@radix-ui/react-separator`     | 1.2.3   | MIT        | WorkOS                                                |
-| `@radix-ui/react-slot`          | 1.5.3   | MIT        | WorkOS                                                |
-| `@radix-ui/react-tabs`          | 1.2.4   | MIT        | WorkOS                                                |
-| `@radix-ui/react-tooltip`       | 1.4.4   | MIT        | WorkOS                                                |
+| `@radix-ui/react-avatar`        | 1.3.5   | MIT        | WorkOS                                                |
+| `@radix-ui/react-dialog`        | 1.3.6   | MIT        | WorkOS                                                |
+| `@radix-ui/react-dropdown-menu` | 2.3.1   | MIT        | WorkOS                                                |
+| `@radix-ui/react-label`         | 2.1.21  | MIT        | WorkOS                                                |
+| `@radix-ui/react-popover`       | 1.4.1   | MIT        | WorkOS                                                |
+| `@radix-ui/react-select`        | 2.5.1   | MIT        | WorkOS                                                |
+| `@radix-ui/react-separator`     | 1.2.4   | MIT        | WorkOS                                                |
+| `@radix-ui/react-slot`          | 1.5.4   | MIT        | WorkOS                                                |
+| `@radix-ui/react-tabs`          | 1.2.6   | MIT        | WorkOS                                                |
+| `@radix-ui/react-tooltip`       | 1.5.1   | MIT        | WorkOS                                                |
 | `class-variance-authority`      | 0.7.1   | Apache-2.0 | Joe Bell                                              |
 | `clsx`                          | 2.1.1   | MIT        | Luke Edwards                                          |
 | `formik`                        | 2.4.9   | Apache-2.0 | Formik, Inc.                                          |
-| `framer-motion`                 | 15.0.2  | MIT        | Framer B.V.                                           |
-| `lucide-react`                  | 1.91.0  | ISC        | Lucide Icons and Contributors; Cole Bemis             |
-| `msw`                           | 3.0.10  | MIT        | Artem Zakharchenko                                    |
+| `framer-motion`                 | 15.0.3  | MIT        | Framer B.V.                                           |
+| `lucide-react`                  | 1.94.0  | ISC        | Lucide Icons and Contributors; Cole Bemis             |
+| `msw`                           | 3.0.13  | MIT        | Artem Zakharchenko                                    |
 | `react`                         | 19.3.1  | MIT        | Meta Platforms, Inc. and affiliates                   |
 | `react-dom`                     | 19.3.1  | MIT        | Meta Platforms, Inc. and affiliates                   |
-| `react-router`                  | 8.5.4   | MIT        | React Training LLC; Remix Software Inc.; Shopify Inc. |
+| `react-router`                  | 8.5.5   | MIT        | React Training LLC; Remix Software Inc.; Shopify Inc. |
 | `tailwind-merge`                | 3.7.3   | MIT        | Dany Castillo                                         |
 
 ## Bundled fonts — `apps/web/src/assets/fonts`
