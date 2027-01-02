@@ -107,3 +107,45 @@ describe('envSchema OIDC validation', () => {
     );
   });
 });
+
+describe('envSchema production secret validation', () => {
+  it('rejects the example placeholder JWT_SECRET and FIELD_ENCRYPTION_KEY in production', () => {
+    const placeholder = 'replace-with-openssl-rand-hex-32-at-least-32-chars';
+    for (const key of ['JWT_SECRET', 'FIELD_ENCRYPTION_KEY'] as const) {
+      const result = envSchema.safeParse({
+        ...base,
+        NODE_ENV: 'production',
+        [key]: placeholder,
+      });
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues.map((i) => i.path.join('.'))).toContain(key);
+      }
+    }
+  });
+
+  it('allows placeholder secrets outside production', () => {
+    const result = envSchema.safeParse({
+      ...base,
+      NODE_ENV: 'development',
+      JWT_SECRET: 'replace-with-openssl-rand-hex-32-at-least-32-chars',
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects the default development database password in production', () => {
+    const result = envSchema.safeParse({
+      ...base,
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://peoplevate:peoplevate@db:5432/peoplevate?schema=public',
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.map((i) => i.path.join('.'))).toContain('DATABASE_URL');
+    }
+  });
+
+  it('accepts unique production secrets and a non-default database password', () => {
+    expect(envSchema.safeParse({ ...base, NODE_ENV: 'production' }).success).toBe(true);
+  });
+});

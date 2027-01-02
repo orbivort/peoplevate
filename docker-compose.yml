@@ -43,7 +43,7 @@ services:
       # credentials come from DATABASE_URL in the backend service.
       POSTGRES_DB: ${POSTGRES_DB:-peoplevate}
       POSTGRES_USER: ${POSTGRES_USER:-peoplevate}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-peoplevate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
     volumes:
       # Persistent database files. Survives container recreation / upgrades.
       # PostgreSQL 18+ images require a single mount at /var/lib/postgresql;
@@ -75,12 +75,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    env_file:
-      - .env
     environment:
       NODE_ENV: production
-      # Resolve the DB via the Compose network hostname, not localhost.
-      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:-peoplevate}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
+      # Resolve the DB via the Compose network hostname, not localhost. The
+      # migration job receives only the database URL, not application secrets
+      # (JWT_SECRET, FIELD_ENCRYPTION_KEY) from .env.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
     # Short-lived job: nothing to escalate to, so drop every capability.
     security_opt:
       - no-new-privileges:true
@@ -114,7 +114,7 @@ services:
       # Frontend origin served by Nginx. Override if you use a custom domain.
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
       # Resolve the DB via the Compose network hostname, not localhost.
-      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:-peoplevate}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
 
       # Secrets (>=32 chars) — MUST be set in .env, never in this file.
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required (>=32 chars)}

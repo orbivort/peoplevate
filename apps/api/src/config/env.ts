@@ -159,6 +159,36 @@ export const envSchema = z
     OIDC_CLOCK_TOLERANCE_SEC: z.coerce.number().int().min(0).max(600).default(60),
   })
   .superRefine((data, ctx) => {
+    // Fail closed on the shipped development defaults: the example file's
+    // placeholders are long enough to pass the length checks, so a careless
+    // `cp .env.example .env` would otherwise start production with publicly
+    // known signing/encryption keys and the default database password.
+    if (data.NODE_ENV === 'production') {
+      const isPlaceholder = (value: string): boolean =>
+        /^(replace-with-|change-?me)/i.test(value.trim());
+      for (const field of ['JWT_SECRET', 'FIELD_ENCRYPTION_KEY'] as const) {
+        if (isPlaceholder(data[field])) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [field],
+            message: `${field} still contains the example placeholder; generate a unique value (openssl rand -hex 32)`,
+          });
+        }
+      }
+      try {
+        const db = new URL(data.DATABASE_URL);
+        if (decodeURIComponent(db.password) === 'peoplevate') {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['DATABASE_URL'],
+            message: 'DATABASE_URL must not use the default development password in production',
+          });
+        }
+      } catch {
+        // Non-URL connection strings are validated by Prisma at connect time.
+      }
+    }
+
     if (!data.OIDC_ENABLED) return;
 
     const required = [

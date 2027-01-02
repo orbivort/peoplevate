@@ -20,7 +20,7 @@ function readFile(path, encoding) {
 }
 
 const version = process.argv[2];
-if (!version || !/^\d+\.\d+\.\d+(?:[-+].+)?$/.test(version)) {
+if (!version || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version)) {
   console.error(`Invalid or missing version '${version ?? ''}'. Expected semver such as 1.2.3.`);
   process.exit(1);
 }

@@ -66,6 +66,7 @@ jobs:
               - 'apps/web/nginx-security-headers.conf'
               - 'docker-compose.yml'
               - 'docker-compose.images.yml'
+              - 'scripts/docker-images.sh'
               - 'docker-compose.dev.yml'
               - 'docker-compose.db.yml'
               - '.dockerignore'
@@ -423,9 +424,9 @@ jobs:
         run: docker compose config >/dev/null
 
       - name: Validate published-image Compose config
-        # The deployment path that never builds from source still has to
-        # interpolate against a real .env (registry/tag defaults included).
-        run: docker compose -f docker-compose.images.yml config >/dev/null
+        # Exercise the wrapper too: it derives the image tag from package.json
+        # before compose interpolates, so a broken version lookup fails here.
+        run: sh scripts/docker-images.sh config >/dev/null
 
       - name: Validate development Compose config
         run: docker compose -f docker-compose.yml -f docker-compose.dev.yml config >/dev/null
@@ -452,3 +453,86 @@ jobs:
           load: false
           cache-from: type=gha,scope=ci-${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=ci-${{ matrix.image }}
+
+  # Boot the production Compose stack once (build images, run the one-shot
+  # `migrate` service, wait for `/health` through the frontend) and tear it
+  # down. The per-image `docker` job above proves each image builds; this job
+  # proves the published topology actually starts and migrates.
+  docker-smoke:
+    name: Docker smoke test (migrate + health)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [changes, format]
+    if: needs.changes.outputs.docker == 'true' || needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true'
+    env:
+      # Avoid port 80 on the runner; read by docker compose interpolation.
+      APP_PORT: '18080'
+
+    steps:
+      - name: Checkout code
+        # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
+        uses: actions/checkout@v7
+
+      - name: Prepare environment file
+        # Start from the template but replace every secret a production stack
+        # refuses: the example placeholders are deliberately rejected at boot.
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" .env
+          sed -i "s/^FIELD_ENCRYPTION_KEY=.*/FIELD_ENCRYPTION_KEY=$(openssl rand -hex 32)/" .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+
+      - name: Start production stack
+        run: docker compose up -d --build
+
+      - name: Wait for the migration job to exit successfully
+        shell: bash
+        run: |
+          set -euo pipefail
+          migrate_id=""
+          for _ in $(seq 1 90); do
+            migrate_id="$(docker compose ps -a -q migrate)"
+            if [[ -n "$migrate_id" ]]; then
+              status="$(docker inspect -f '{{.State.Status}}' "$migrate_id")"
+              if [[ "$status" == "exited" ]]; then
+                break
+              fi
+            fi
+            sleep 2
+          done
+          if [[ -z "$migrate_id" ]]; then
+            echo "::error::The migrate service never started."
+            docker compose ps -a
+            exit 1
+          fi
+          code="$(docker inspect -f '{{.State.ExitCode}}' "$migrate_id")"
+          if [[ "$code" != "0" ]]; then
+            echo "::error::migrate exited with status ${code}."
+            docker compose logs migrate
+            exit 1
+          fi
+          echo "migrate completed successfully."
+
+      - name: Wait for frontend and API health through the stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            if curl -fsS "http://127.0.0.1:${APP_PORT}/healthz" >/dev/null \
+              && curl -fsS "http://127.0.0.1:${APP_PORT}/health" | grep -q '"status":"ok"' \
+              && curl -fsS "http://127.0.0.1:${APP_PORT}/" | grep -q '<div id="root"'; then
+              echo "Stack is healthy (attempt ${attempt})."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Stack did not become healthy in time."
+          docker compose ps -a
+          docker compose logs backend
+          exit 1
+
+      - name: Tear down stack
+        if: always()
+        run: docker compose down -v

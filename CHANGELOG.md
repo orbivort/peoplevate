@@ -45,14 +45,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   responses set `Cache-Control: no-store`, and every successful read plus
   credential issuance and revocation is audited without keys, hashes, labels or
   filter values.
+- **Pre-migration database backup command** — `pnpm db:backup` writes
+  `backups/peoplevate-<UTC timestamp>.sql` from either the source-build or
+  published-image stack; the upgrade guides now take a backup before applying
+  migrations.
 
 ### Changed
 
 - **Toolchain** — Node.js `24.24.0` and pnpm `11.29.2` across engines, `.nvmrc`,
   CI, Docker base images and deployment docs.
+- **Release pipeline hardening** — the Release workflow runs the CI checks
+  against the tagged commit before building or pushing images; releases are
+  serialized instead of cancelled mid-publish; prerelease tags no longer move
+  `latest`, `X` or `X.Y`; branch `workflow_dispatch` runs build without
+  pushing; scans and signatures cover the same immutable digest; and
+  `SKIP_IMAGE_SCAN=true` skips signing as well, so images are never signed
+  unscanned.
+- **Deployment configuration hardening** — Compose requires an explicit
+  `POSTGRES_PASSWORD`, the one-shot `migrate` service no longer receives
+  application secrets, and the published-image tag is derived from the root
+  `package.json` version by `scripts/docker-images.sh` instead of a manual
+  `.env` entry. `--tag` remains for rollback and digest pinning, and direct
+  `docker compose -f docker-compose.images.yml` fails closed without the
+  wrapper.
+- **CI Docker smoke test** — CI boots the production Compose stack, verifies
+  the migration job exits successfully, and polls `/healthz`, `/health` and the
+  SPA through the frontend; the published-image Compose configuration is
+  validated through the tag-deriving wrapper.
 - **Documentation** — added the
   [n8n integration guide](./docs/n8n-integration.md) and expanded the
   deployment, API, architecture, roles and usage guides for OIDC and n8n.
+
+### Security
+
+- **Production startup rejects example credentials** —
+  `NODE_ENV=production` refuses the template placeholder `JWT_SECRET` and
+  `FIELD_ENCRYPTION_KEY` values and the default development database password
+  (`peoplevate`), so an unedited `.env.example` cannot start production with
+  known credentials.
+- **Release metadata input validation** — release version inputs are restricted
+  to a strict SemVer character set and passed to verification through an
+  environment variable rather than shell interpolation, removing a
+  command-injection vector in the privileged Publish Release workflow.
 
 ---
 

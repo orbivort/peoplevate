@@ -147,6 +147,10 @@ Behaviour and limits:
 ### Secrets & Security
 
 - Generate strong random secrets for `JWT_SECRET` and `FIELD_ENCRYPTION_KEY` (>= 32 chars).
+- Production startup (`NODE_ENV=production`) rejects the example placeholder values
+  (`replace-with-…`) and the default development database password (`peoplevate`), so a stack
+  that was started from an unedited `.env.example` fails closed instead of running with known
+  credentials. Use `openssl rand -hex 32` for both secrets and set a unique `POSTGRES_PASSWORD`.
 - **Never commit** `.env` files or secrets to version control.
 - The frontend container ships an Nginx config that proxies `/api` and `/health` to the backend, so
   the Compose stack needs no extra proxy for same-origin traffic. You still need a TLS-terminating
@@ -327,22 +331,25 @@ switch between them, but two stacks must never run at once (the container names 
 | Need                                                         | Compose file                                    | Start with                                                         |
 | ------------------------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------ |
 | Production on a host with this checkout (build once, run it) | `docker-compose.yml`                            | `docker compose up -d --build`, or `pnpm docker:prod` (foreground) |
-| Production without a checkout or build step                  | `docker-compose.images.yml`                     | `pnpm docker:images:pull`, then `pnpm docker:images:up`            |
+| Production from published images (no Node or build step)     | `docker-compose.images.yml`                     | `pnpm docker:images:pull`, then `pnpm docker:images:up`            |
 | Development with hot reload and captured email               | `docker-compose.yml` + `docker-compose.dev.yml` | `pnpm docker:dev`                                                  |
 
 `docker-compose.images.yml` is **not** a "more secure" variant of `docker-compose.yml`: it runs the
 same services from the images each release publishes to GHCR, and it builds nothing. Use it when the
-host has no source tree or Node toolchain; use `docker-compose.yml` when you want to build the exact
-commit in front of you. Both are production-capable.
+host has no Node toolchain or build cache (it still needs the deployment files — the Compose file,
+`package.json` and `scripts/docker-images.sh`); use `docker-compose.yml` when you want to build from a
+full checkout. Both are production-capable.
 
-The root scripts are thin wrappers and none of them is required — each is a short `docker compose`
-invocation, so prefer the script for convenience and the raw command when you need a flag it does
-not pass:
+The root scripts are thin wrappers around `docker compose`; the published-image scripts are
+required for normal use because they derive the image tag from `package.json`:
 
 - `docker:prod` — builds and runs the **source stack** in the foreground (`docker compose up --build`,
   without `-d`). It is the production-mode entry point for `docker-compose.yml`.
-- `docker:images:pull` / `docker:images:up` / `docker:images:down` / `docker:images:logs` — operate
-  the **published-image stack** from `docker-compose.images.yml`. `docker:images:up` passes `-d`.
+- `docker:images:pull` / `docker:images:up` / `docker:images:ps` / `docker:images:down` /
+  `docker:images:logs` — run `scripts/docker-images.sh`, which derives the image tag `v<version>`
+  from the root `package.json` (so it always matches the release) and invokes
+  `docker-compose.images.yml`. `docker:images:up` passes `-d`. For a rollback or digest pin, call
+  the script directly with `--tag <tag|tag@sha256:digest>`.
 - `docker:dev*` — the development overlay (`docker-compose.yml` + `docker-compose.dev.yml`).
 
 The word "prod" now appears only in `docker:prod`. The image stack is named after what it runs
@@ -386,7 +393,7 @@ This starts four services on an isolated bridge network:
 | `db`       | `postgres:18-alpine`                      | Persistent PostgreSQL data store             |
 | `migrate`  | `node:24.24.0-alpine` (`tools` stage)     | One-shot `prisma migrate deploy`, then exits |
 | `backend`  | `node:24.24.0-alpine` (`runtime` stage)   | Express 5 + Prisma 7 REST API                |
-| `frontend` | `nginxinc/nginx-unprivileged:1.29-alpine` | Serves the React SPA and proxies `/api`      |
+| `frontend` | `nginxinc/nginx-unprivileged:1.31-alpine` | Serves the React SPA and proxies `/api`      |
 
 The app is then reachable at `http://<server-host>` (port `${APP_PORT}`, default `80`).
 
@@ -425,6 +432,8 @@ across updates.
 Back up both volumes. The database is the critical one:
 
 ```bash
+pnpm db:backup   # writes backups/peoplevate-<UTC timestamp>.sql
+# or directly:
 docker compose exec db pg_dump -U peoplevate peoplevate > backup_$(date +%F).sql
 ```
 
@@ -443,12 +452,14 @@ docker run --rm -v peoplevate-uploads:/data -v "$PWD":/backup alpine tar czf /ba
 ### 6. Upgrading
 
 ```bash
+pnpm db:backup                # pre-migration dump (backups/peoplevate-<timestamp>.sql)
 git pull                      # or point the build at the new tag
 docker compose up -d --build  # rebuilds images and recreates containers
 ```
 
 Migrations run automatically (`prisma migrate deploy`) in the one-shot `migrate` service
-before the backend starts. Always back up the database before upgrading.
+before the backend starts. Always take the pre-migration backup first: migrations are
+forward-only, so the dump is what makes a rollback possible for non-additive schema changes.
 
 Upgrading without a source tree is covered in
 [Published container images](#11-published-container-images).
@@ -500,11 +511,12 @@ The registry path is `<registry>/<github.repository>/<image>`. On a fork, replac
 | `X.Y`              | latest patch of that minor release | receiving patch fixes automatically         |
 | `X`                | latest release of that major       | receiving minor upgrades automatically      |
 | `sha-<7 chars>`    | a specific commit                  | debugging a build                           |
-| `latest`           | the most recent release            | evaluation only — it moves on every release |
+| `latest`           | the most recent stable release     | evaluation only — it moves on every release |
 
 `latest` is a moving pointer, so production should pin `vX.Y.Z` and optionally the digest
-(see [§11.5](#115-verify-what-you-run)). A manual `workflow_dispatch` run from a branch also adds
-that branch name as a tag; those builds are not release artefacts.
+(see [§11.5](#115-verify-what-you-run)). Prereleases (`vX.Y.Z-rc.1`, `-beta`, `-alpha`) publish
+only their exact version tag and `sha-…` tag; they never move `latest`, `X` or `X.Y`. A manual
+`workflow_dispatch` run from a branch builds the images for validation but does not push them.
 
 ### 11.2 Pulling
 
@@ -534,24 +546,30 @@ done
 
 [`docker-compose.images.yml`](../docker-compose.images.yml) is the same stack as
 [`docker-compose.yml`](../docker-compose.yml) with the `build:` blocks replaced by the published
-images. It reads the same root `.env`, plus two image selectors:
+images. It reads the same root `.env` (only the registry prefix, no image tag). The image tag is
+derived automatically from the root `package.json` version (`2.1.2` -> `v2.1.2`) by
+`scripts/docker-images.sh`: the release flow bumps `package.json` and verifies it matches the git
+tag before publishing, and images are published under that exact `vX.Y.Z` tag, so the derived tag
+cannot drift from the release. There is no `latest` fallback, and an invalid or missing package
+version fails closed.
 
 ```bash
 # .env
 PEOPLEVATE_IMAGE_REGISTRY=ghcr.io/orbivort/peoplevate
-PEOPLEVATE_IMAGE_TAG=v2.0.0
 ```
 
 ```bash
-docker compose -f docker-compose.images.yml pull
-docker compose -f docker-compose.images.yml up -d
-docker compose -f docker-compose.images.yml ps     # db/backend/frontend healthy, migrate exited 0
-docker compose -f docker-compose.images.yml logs -f backend
+pnpm docker:images:pull        # sh scripts/docker-images.sh pull
+pnpm docker:images:up          # sh scripts/docker-images.sh up -d
+pnpm docker:images:ps          # db/backend/frontend healthy, migrate exited 0
+pnpm docker:images:logs        # sh scripts/docker-images.sh logs -f backend
 ```
 
-The same commands have repo-script equivalents: `pnpm docker:images:pull`, `pnpm docker:images:up`,
-`pnpm docker:images:logs`, `pnpm docker:images:down`. They are wrappers — nothing is lost by calling
-`docker compose -f docker-compose.images.yml` directly.
+Use `scripts/docker-images.sh` directly when you need a Compose flag the root scripts do not pass:
+`sh scripts/docker-images.sh logs -f backend`. Do not run `docker compose -f docker-compose.images.yml`
+directly: compose requires the internal `PEOPLEVATE_IMAGE_TAG` variable and fails closed without the
+wrapper. An existing `.env` may still contain an old `PEOPLEVATE_IMAGE_TAG` line from earlier
+versions; the wrapper overrides it with the package.json-derived tag, and the line can be deleted.
 
 Volumes and container names are identical to the source-build stack (`peoplevate-db-data`,
 `peoplevate-uploads`, `peoplevate-logs`), so you can stop one stack and start the other without
@@ -561,7 +579,7 @@ The `migrate` service runs before `backend` and the backend waits for it to exit
 failed migration stops the deployment instead of serving traffic against an outdated schema:
 
 ```bash
-docker compose -f docker-compose.images.yml logs migrate
+sh scripts/docker-images.sh logs migrate
 ```
 
 #### Frontend settings
@@ -586,23 +604,36 @@ terminate TLS at the edge (see [§6](#6-reverse-proxy-recommended)).
 
 ### 11.4 Upgrading and rolling back
 
+To move to a new release, update the deployment files (checkout/pull the new release tag, which
+updates `package.json`), then pull and recreate. The wrapper reads the new `package.json` version
+and uses the matching `vX.Y.Z` image tag automatically:
+
 ```bash
 # 1. Back up first (see §10.5)
-docker compose -f docker-compose.images.yml exec db pg_dump -U peoplevate peoplevate > backup_$(date +%F).sql
+COMPOSE_FILE=docker-compose.images.yml pnpm db:backup
 
-# 2. Move to the new release
-PEOPLEVATE_IMAGE_TAG=v2.1.0 docker compose -f docker-compose.images.yml pull
-PEOPLEVATE_IMAGE_TAG=v2.1.0 docker compose -f docker-compose.images.yml up -d
+# 2. Update package.json / docker-compose.images.yml to the new release tag (e.g. git pull)
+
+# 3. Pull and start the new release
+pnpm docker:images:pull
+pnpm docker:images:up
 ```
 
-Or set `PEOPLEVATE_IMAGE_TAG` in `.env` and run `pull` + `up -d` without the inline variable. Either
-way the `migrate` service runs the new release's migrations before the new backend starts.
+To run a specific tag that is not the local `package.json` version (for example a rollback, or
+recreating the previous deployment before the files are reverted), pass `--tag` explicitly:
 
-Rolling back the images is the same flow with the previous tag. Be aware that **migrations are
-forward-only**: `prisma migrate deploy` never reverts a schema change, so an older image may not run
-against a schema a newer release already migrated. A rollback is safe for additive changes, and
-otherwise requires restoring the matching database backup. Test the rollback path on a copy of the
-database before you need it.
+```bash
+sh scripts/docker-images.sh --tag v2.1.0 pull
+sh scripts/docker-images.sh --tag v2.1.0 up -d
+```
+
+Either way the `migrate` service runs the target release's migrations before the new backend starts.
+
+Rolling back the images is the same flow with the previous tag (`--tag v2.1.0`). Be aware that
+**migrations are forward-only**: `prisma migrate deploy` never reverts a schema change, so an older
+image may not run against a schema a newer release already migrated. A rollback is safe for
+additive changes, and otherwise requires restoring the matching database backup. Test the rollback
+path on a copy of the database before you need it.
 
 ### 11.5 Verify what you run
 
@@ -610,7 +641,9 @@ Pin the exact bytes, not just the tag:
 
 ```bash
 docker buildx imagetools inspect ghcr.io/orbivort/peoplevate/backend:v2.0.0 --format '{{.Manifest.Digest}}'
-# .env:  PEOPLEVATE_IMAGE_TAG=v2.0.0@sha256:<digest>
+# pin with the wrapper: --tag v2.0.0@sha256:<digest>
+sh scripts/docker-images.sh --tag v2.0.0@sha256:<digest> pull
+sh scripts/docker-images.sh --tag v2.0.0@sha256:<digest> up -d
 ```
 
 Every image is scanned before it is signed: the Release workflow pulls each published tag, scans it
@@ -621,10 +654,15 @@ digests). Signing is therefore a claim that the image was scanned as well as bui
 
 Two repository variables control the gate, both optional:
 
-| Variable          | Default                | Effect                                                                      |
-| ----------------- | ---------------------- | --------------------------------------------------------------------------- |
-| `TRIVY_IMAGE`     | `aquasec/trivy:latest` | Pins the scanner (use when scan reproducibility matters more than coverage) |
-| `SKIP_IMAGE_SCAN` | unset                  | `true` skips the scan for an urgent fix — record why in the release PR      |
+| Variable          | Default                | Effect                                                                                                                          |
+| ----------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `TRIVY_IMAGE`     | `aquasec/trivy:latest` | Pins the scanner (use when scan reproducibility matters more than coverage)                                                     |
+| `SKIP_IMAGE_SCAN` | unset                  | `true` skips both the scan and signing for an urgent fix — record why in the release PR; the published images are then unsigned |
+
+The scan and the signature cover the exact same immutable `tag@sha256:<digest>` reference:
+the workflow resolves the digests once, pulls and scans those digests, and signs those same
+digests. Every release also runs the CI checks (`pnpm run ci`) against the tagged commit
+before any image is built or pushed.
 
 Each digest is signed keylessly with cosign and carries a signed build provenance attestation
 (`mode=max`) plus an SBOM. Verify the signature against the workflow identity that is allowed to
