@@ -30,10 +30,10 @@
     "performance-management",
     "offboarding"
   ],
-  "packageManager": "pnpm@11.21.0",
+  "packageManager": "pnpm@11.29.2",
   "engines": {
-    "node": "^24.19.0",
-    "pnpm": "^11.21.0"
+    "node": "^24.24.0",
+    "pnpm": "^11.29.2"
   },
   "scripts": {
     "contracts:build": "pnpm --filter @peoplevate/contracts build",

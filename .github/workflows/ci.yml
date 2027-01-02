@@ -76,7 +76,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
         with:
-          version: 11.21.0
+          version: 11.29.2
 
       - name: List packages affected since main
         # pnpm resolves changed workspace packages (and their dependents) from

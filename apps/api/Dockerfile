@@ -3,7 +3,7 @@
 # Peoplevate API — Express 5 + Prisma 7 REST API.
 #
 # Multi-stage build:
-#   stage base      : node 24.19.0 + pnpm 11.21.0 (build tooling only)
+#   stage base      : node 24.24.0 + pnpm 11.29.2 (build tooling only)
 #   stage build     : installs workspace deps, builds contracts, generates the
 #                     Prisma client, typechecks TypeScript (no emit)
 #   stage deps      : per-package production dependency tree (unpruned)
@@ -27,9 +27,9 @@
 # the monorepo root so `pnpm install --filter` can resolve the workspace.
 
 # ---------------------------------------------------------------- base -------
-FROM node:24.19.0-alpine AS base
+FROM node:24.24.0-alpine AS base
 # corepack enables pnpm without a global install (pin to the repo's packageManager).
-RUN corepack enable && corepack prepare pnpm@11.21.0 --activate
+RUN corepack enable && corepack prepare pnpm@11.29.2 --activate
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
 WORKDIR /workspace
@@ -100,7 +100,7 @@ RUN cd /deploy/node_modules/.pnpm \
 # including `tar` 7.5.16 (CVE-2026-59873), which the release image scan reports
 # as CRITICAL even though nothing in these images can reach it. Deleting npm
 # removes that surface rather than waiting for an npm rebuild in the base image.
-FROM node:24.19.0-alpine AS node-slim
+FROM node:24.24.0-alpine AS node-slim
 RUN rm -rf /usr/local/lib/node_modules/npm \
   /usr/local/bin/npm /usr/local/bin/npx
 

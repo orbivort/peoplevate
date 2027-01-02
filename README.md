@@ -164,7 +164,7 @@ a pilot.
 ## Prerequisites
 
 - **Docker Engine 24+** with Docker Compose v2 (database container, and the full stack)
-- **Node.js** `^24` and **pnpm** `^11` (pinned as `pnpm@11.21.0`) for local development
+- **Node.js** `^24` and **pnpm** `^11` (pinned as `pnpm@11.29.2`) for local development
 
 A local PostgreSQL is not required — development uses the `peoplevate-db` container.
 

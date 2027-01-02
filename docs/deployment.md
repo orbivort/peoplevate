@@ -14,7 +14,7 @@ object storage, payroll and multi-entity operation are out of scope by design �
 - **Docker Engine 24+** with Docker Compose v2 — runs the database for development and the
   recommended production stack
 - **Node.js** `^24`
-- **pnpm** `^11` (the repo pins `pnpm@11.21.0` via `packageManager`)
+- **pnpm** `^11` (the repo pins `pnpm@11.29.2` via `packageManager`)
 - **PostgreSQL** (>= 18) — only for a manual, non-Docker production deployment. Development and the
   Compose stack run PostgreSQL in the `db` container.
 
@@ -363,7 +363,7 @@ another.
 ### Requirements
 
 - Docker Engine 24+ with Docker Compose v2 (`docker compose`).
-- A server with enough RAM for PostgreSQL + Node 24 (24.19.0, recommend 2 GB+).
+- A server with enough RAM for PostgreSQL + Node 24 (24.24.0, recommend 2 GB+).
 
 ### 1. Configure environment
 
@@ -384,8 +384,8 @@ This starts four services on an isolated bridge network:
 | Service    | Image base                                | Purpose                                      |
 | ---------- | ----------------------------------------- | -------------------------------------------- |
 | `db`       | `postgres:18-alpine`                      | Persistent PostgreSQL data store             |
-| `migrate`  | `node:24.19.0-alpine` (`tools` stage)     | One-shot `prisma migrate deploy`, then exits |
-| `backend`  | `node:24.19.0-alpine` (`runtime` stage)   | Express 5 + Prisma 7 REST API                |
+| `migrate`  | `node:24.24.0-alpine` (`tools` stage)     | One-shot `prisma migrate deploy`, then exits |
+| `backend`  | `node:24.24.0-alpine` (`runtime` stage)   | Express 5 + Prisma 7 REST API                |
 | `frontend` | `nginxinc/nginx-unprivileged:1.29-alpine` | Serves the React SPA and proxies `/api`      |
 
 The app is then reachable at `http://<server-host>` (port `${APP_PORT}`, default `80`).
@@ -658,7 +658,7 @@ Nothing prevents you from running an unsigned or unverified image; the checks ab
 - **Platform:** the images are published for `linux/amd64` only. On Apple Silicon or an ARM server
   they run under emulation — functional, but slower, and the `argon2` login hashing is noticeably
   affected. A native `linux/arm64` build is a follow-up, not a current guarantee.
-- **Base-image freshness:** base images are pinned by tag (`node:24.19.0-alpine`,
+- **Base-image freshness:** base images are pinned by tag (`node:24.24.0-alpine`,
   `nginxinc/nginx-unprivileged:1.31-alpine`), not by digest, so a patch release of the base image
   changes the bytes a rebuild produces. Dependabot tracks the Docker ecosystem
   (`.github/dependabot.yml`); rebuild and re-release to pick up base-image CVE fixes.
@@ -679,7 +679,7 @@ deployed by [`.github/workflows/deploy-pages.yml`](../.github/workflows/deploy-p
 on every push to `main`.
 
 GitHub Actions builds the artifact and uploads it, instead of Cloudflare's build image, because the
-monorepo pins Node `24.19.0` and pnpm `11.21.0`: `pnpm-workspace.yaml` sets `engineStrict: true`,
+monorepo pins Node `24.24.0` and pnpm `11.29.2`: `pnpm-workspace.yaml` sets `engineStrict: true`,
 and `allowBuilds` is a pnpm 11-only key. The Pages build image defaults to Node 22 / pnpm 10, where
 `pnpm install` fails before the build starts.
 
