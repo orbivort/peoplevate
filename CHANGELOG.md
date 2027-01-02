@@ -7,6 +7,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **OIDC single sign-on via Keycloak** — optional and off by default; when
+  enabled, `/login` shows **Sign in with Keycloak** alongside the email/password
+  form, which stays available. Uses the authorization-code flow with PKCE S256,
+  state/nonce checks and an encrypted single-use transaction cookie. Existing
+  accounts are linked only by a verified email (or an existing issuer/subject
+  binding) and `PENDING_SETUP` accounts are activated; accounts are never
+  auto-provisioned. Optional Keycloak group-to-role mapping uses
+  `ADMIN > HR_MANAGER > MANAGER > EMPLOYEE` precedence and keeps the local role
+  when no mapped group matches. Startup validates the OIDC settings, requires
+  HTTPS and same-origin redirects in production, and restricts discovery and
+  provider endpoints to the configured issuer's origin.
+- **SSO sessions and sign-out** — OIDC sessions reuse the local rotating
+  refresh-token model. The provider refresh token is stored encrypted and
+  revalidated on each local refresh; provider rejection revokes the local
+  session family with `401 OIDC_SESSION_EXPIRED`. Sign-out clears the local
+  refresh cookie and redirects to the provider's end-session endpoint. There is
+  no back-channel logout, so an access token can remain valid for up to
+  15 minutes after a provider-side change.
+- **n8n employee-directory integration** — a fixed read-only API at
+  `/api/integrations/n8n/employees` and
+  `/api/integrations/n8n/employees/:employeeId`. Returns only internal employee
+  ID and number, first/last name, job role, department and employment status;
+  supports exact-match filters by employee number, department, job role and
+  status with pagination. Contact details, demographics, government IDs,
+  financial data and account data are never selected or returned.
+- **n8n credentials and access controls** — active Admins issue, list and
+  revoke expiring credentials through `/api/n8n-credentials`. The raw key is
+  shown once; only its SHA-256 hash and display prefix are stored, with a
+  90-day default and 365-day maximum expiry. Credentials can call only the n8n
+  read routes, and human tokens cannot call them. Reads are rate-limited per
+  credential (60 requests/minute) in addition to the baseline per-IP limit,
+  responses set `Cache-Control: no-store`, and every successful read plus
+  credential issuance and revocation is audited without keys, hashes, labels or
+  filter values.
+
+### Changed
+
+- **Toolchain** — Node.js `24.24.0` and pnpm `11.29.2` across engines, `.nvmrc`,
+  CI, Docker base images and deployment docs.
+- **Documentation** — added the
+  [n8n integration guide](./docs/n8n-integration.md) and expanded the
+  deployment, API, architecture, roles and usage guides for OIDC and n8n.
+
+---
+
 ## [2.1.2] - 2026-12-31
 
 ### Security
@@ -566,7 +615,7 @@ Key achievements of this release:
 
 ---
 
-[Unreleased]: https://github.com/orbivort/peoplevate/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/orbivort/peoplevate/compare/v2.1.2...HEAD
 
 [1.0.0]: https://github.com/orbivort/peoplevate/releases/tag/v1.0.0
 [1.0.1]: https://github.com/orbivort/peoplevate/compare/v1.0.0...v1.0.1
