@@ -50,3 +50,32 @@ export const passwordChangeRateLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
+
+export const N8N_RATE_LIMIT_PER_MIN = 60;
+
+/**
+ * Per-credential budget for the n8n read surface, applied after machine
+ * authentication and in addition to the per-IP baseline. The limit is in
+ * memory per process, like the other limiters in this file.
+ */
+export const n8nCredentialRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: env.E2E_MODE || env.NODE_ENV === 'test' ? Number.MAX_SAFE_INTEGER : N8N_RATE_LIMIT_PER_MIN,
+  keyGenerator: (req) => {
+    const credential = (req as { n8nCredential?: { id?: string } }).n8nCredential;
+    if (credential?.id) {
+      return credential.id;
+    }
+    return req.ip ? ipKeyGenerator(req.ip) : 'unknown';
+  },
+  handler: (_req, res) => {
+    const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : 'unknown';
+    res.status(429).json({
+      error: 'Too many requests',
+      code: 'rate_limited',
+      requestId,
+    });
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});

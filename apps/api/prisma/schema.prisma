@@ -64,6 +64,7 @@ model User {
   breach_notifications DataBreachNotification[] @relation("BreachNotificationCreator")
   consent_records      ConsentRecord[] @relation("ConsentSubject")
   anomalies_reviewed   AnomalyAlert[] @relation("AnomalyReviewer")
+  n8n_credentials      N8nCredential[] @relation("N8nCredentialCreator")
 
   @@index([email])
   @@unique([oidc_issuer, oidc_subject])
@@ -87,6 +88,24 @@ model RefreshToken {
 
   @@index([user_id])
   @@index([family_id])
+}
+
+/// A machine credential for the fixed n8n employee-directory read surface.
+/// Only the SHA-256 hash of the bearer key is stored; the key itself is
+/// returned once at creation and can never be recovered from this row.
+model N8nCredential {
+  id            String    @id @default(uuid())
+  key_hash      String    @unique
+  key_prefix    String
+  label         String?
+  created_by_id String?
+  created_by    User?     @relation("N8nCredentialCreator", fields: [created_by_id], references: [id], onDelete: SetNull)
+  created_at    DateTime  @default(now())
+  expires_at    DateTime
+  last_used_at  DateTime?
+  revoked_at    DateTime?
+
+  @@index([revoked_at])
 }
 
 // ──────────────────────────────────────────────
@@ -367,6 +386,7 @@ enum AuditEntity {
   TIMESHEET_ENTRY
   PROJECT
   PROJECT_TASK
+  INTEGRATION_CREDENTIALS
 }
 
 model AuditLog {
