@@ -77,11 +77,12 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
       --store-dir /pnpm/store /deploy
 
 # ----------------------------------------------------------- prod-deps -------
-# `@prisma/client` declares non-optional `prisma` and `typescript` peers, so the
-# deployed tree still contains the Prisma CLI/Studio closure and TypeScript. The
-# runtime only needs the client runtime, the pg adapter and the application's
-# own dependencies, so prune everything else here (the unpruned `deps` stage is
-# kept for the migration image).
+# `prisma` is an explicit dependency of @peoplevate/api so that the `--prod`
+# deploy in `deps` contains the Prisma CLI closure the `tools` (migrate) image
+# needs — the CLI peer of `@prisma/client` is optional and would otherwise be
+# omitted. The runtime only needs the client runtime, the pg adapter and the
+# application's own dependencies, so prune that closure back out here (the
+# unpruned `deps` stage is kept for the migration image).
 FROM deps AS prod-deps
 RUN cd /deploy/node_modules/.pnpm \
   && rm -rf prisma@* @prisma+studio-core@* @prisma+dev@* @prisma+engines@* \
@@ -90,7 +91,7 @@ RUN cd /deploy/node_modules/.pnpm \
     @prisma+debug@7.2.0 @electric-sql+* effect@* typescript@* @babel+* \
     react@* react-dom@* @radix-ui+* @visx+* d3-* elkjs@* remeda@* valibot@* \
     magicast@* c12@* jiti@* csstype@* lodash@* fast-check@* ajv@8* \
-    @types+* mysql2@* named-placeholders@* aws-ssl-profiles@*
+    @types+* mysql2@* postgres@* named-placeholders@* aws-ssl-profiles@*
 
 # ----------------------------------------------------------- node-slim ------
 # Shared base for the two published images (`tools`, `runtime`). Neither ever
