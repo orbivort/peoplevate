@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => {
   return {
     authRepoMock: { login: vi.fn(), logout: vi.fn(), refresh: vi.fn() },
     employeeRepoMock: { get: vi.fn() },
+    redirectTo: vi.fn(),
     registerSessionExpiredHandler: vi.fn(),
     registerSpy: vi.fn((fn: unknown) => {
       mocks.registerSessionExpiredHandler(fn);
@@ -20,6 +21,9 @@ vi.mock('@/lib/api/repositories', () => ({
 }));
 vi.mock('@/lib/api-client', () => ({
   registerSessionExpiredHandler: (fn: unknown) => mocks.registerSpy(fn),
+}));
+vi.mock('@/lib/redirect', () => ({
+  redirectTo: mocks.redirectTo,
 }));
 
 import { useAuth } from './auth-context';
@@ -170,6 +174,44 @@ describe('AuthProvider (real backend + edge cases)', () => {
     // No token material is passed — the backend reads the refresh cookie.
     expect(mocks.authRepoMock.logout).toHaveBeenCalledWith();
     expect(result.current.isAuthenticated).toBe(false);
+    expect(mocks.redirectTo).not.toHaveBeenCalled();
+  });
+
+  it('logs out of the provider when the backend returns a federated logout URL', async () => {
+    authStorage.setSession('tok', { id: 'u4', email: 'sso@example.com', role: 'Employee' });
+    mocks.authRepoMock.logout.mockResolvedValue({
+      message: 'Logged out',
+      federatedLogoutUrl:
+        'https://idp.example.com/realms/peoplevate/protocol/openid-connect/logout?client_id=peoplevate',
+    });
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(result.current.isAuthenticated).toBe(false);
+    expect(mocks.redirectTo).toHaveBeenCalledWith(
+      'https://idp.example.com/realms/peoplevate/protocol/openid-connect/logout?client_id=peoplevate',
+    );
+  });
+
+  it('ignores a federated logout value that is not an http(s) URL', async () => {
+    authStorage.setSession('tok', { id: 'u5', email: 'sso@example.com', role: 'Employee' });
+    mocks.authRepoMock.logout.mockResolvedValue({
+      message: 'Logged out',
+      federatedLogoutUrl: 'javascript:alert(1)',
+    });
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.isAuthenticated).toBe(true));
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(result.current.isAuthenticated).toBe(false);
+    expect(mocks.redirectTo).not.toHaveBeenCalled();
   });
 
   it('canViewEmployee: Manager sees direct reports but not others', async () => {

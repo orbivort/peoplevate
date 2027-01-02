@@ -38,6 +38,23 @@ const DEFAULT_BACKEND_URL = 'http://localhost:4000';
 const DEFAULT_DB_URL =
   'postgresql://peoplevate:peoplevate@localhost:5432/peoplevate_e2e?schema=public';
 
+// ---- Keycloak (real OIDC identity provider) --------------------------------
+// The SSO suite runs against a real Keycloak container importing the committed
+// test realm. Set E2E_OIDC_ENABLED=false to skip it, or E2E_KEYCLOAK_URL to
+// reuse an external Keycloak you started yourself (the harness will not stop it).
+const OIDC_ENABLED = process.env.E2E_OIDC_ENABLED !== 'false';
+const KEYCLOAK_URL = (process.env.E2E_KEYCLOAK_URL || 'http://localhost:8080').replace(/\/$/, '');
+const KEYCLOAK_CONTAINER_NAME = 'peoplevate-e2e-keycloak';
+const KEYCLOAK_IMAGE = process.env.E2E_KEYCLOAK_IMAGE || 'quay.io/keycloak/keycloak:26.8.2';
+const KEYCLOAK_REALM_PATH = resolve(e2eRoot, 'keycloak/peoplevate-e2e-realm.json');
+const KEYCLOAK_REALM = 'peoplevate-e2e';
+const KEYCLOAK_CLIENT_ID = 'peoplevate';
+// Fixed, test-only values matching the committed realm JSON — not secrets.
+const KEYCLOAK_CLIENT_SECRET = 'peoplevate-e2e-client-secret';
+const KEYCLOAK_ADMIN_USERNAME = 'admin';
+const KEYCLOAK_ADMIN_PASSWORD = 'peoplevate-e2e-admin';
+const KEYCLOAK_DISCOVERY_URL = `${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}/.well-known/openid-configuration`;
+
 /** Reads an E2E URL, validating it and naming the variable in any error. */
 function readUrlEnv(name, fallback) {
   const raw = process.env[name] || fallback;
@@ -81,6 +98,77 @@ async function waitForHttp(url, timeoutMs = 60_000) {
     await new Promise((r) => setTimeout(r, 1000));
   }
   throw new Error(`Timed out waiting for ${url} to become healthy`);
+}
+
+/**
+ * Starts Keycloak for the SSO suite and waits for realm metadata.
+ *
+ * Returns the container name when this process started the container (so it
+ * must be stopped on teardown), or null when an external instance is reused or
+ * OIDC is disabled.
+ */
+async function startKeycloak() {
+  if (!OIDC_ENABLED) {
+    console.warn('\nE2E_OIDC_ENABLED=false — skipping Keycloak; SSO specs will be skipped.\n');
+    return null;
+  }
+
+  if (process.env.E2E_KEYCLOAK_URL) {
+    console.log(`Using external Keycloak at ${KEYCLOAK_URL}...`);
+    await waitForHttp(KEYCLOAK_DISCOVERY_URL, 120_000);
+    return null;
+  }
+
+  // Clean up a container left behind by an interrupted previous run.
+  spawnSync('docker', ['rm', '-f', KEYCLOAK_CONTAINER_NAME], { stdio: 'ignore' });
+
+  const keycloakPort = new URL(KEYCLOAK_URL).port || '8080';
+  const dockerArgs = [
+    'run',
+    '--rm',
+    '-d',
+    '--name',
+    KEYCLOAK_CONTAINER_NAME,
+    '-p',
+    `${keycloakPort}:8080`,
+    '-e',
+    `KC_BOOTSTRAP_ADMIN_USERNAME=${KEYCLOAK_ADMIN_USERNAME}`,
+    '-e',
+    `KC_BOOTSTRAP_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD}`,
+    '-v',
+    `${KEYCLOAK_REALM_PATH}:/opt/keycloak/data/import/peoplevate-e2e-realm.json:ro`,
+    KEYCLOAK_IMAGE,
+    'start-dev',
+    '--import-realm',
+  ];
+  console.log(`Starting Keycloak (${KEYCLOAK_IMAGE})...`);
+  const result = spawnSync('docker', dockerArgs, { encoding: 'utf8' });
+  if (result.error || result.status !== 0) {
+    throw new Error(
+      `Could not start the Keycloak container. Is Docker running and able to pull ` +
+        `${KEYCLOAK_IMAGE}?\n${result.error?.message ?? result.stderr ?? ''}\n` +
+        'Start Keycloak yourself and set E2E_KEYCLOAK_URL, or set E2E_OIDC_ENABLED=false to skip SSO.\n',
+    );
+  }
+
+  try {
+    await waitForHttp(KEYCLOAK_DISCOVERY_URL, 180_000);
+  } catch (err) {
+    spawnSync('docker', ['rm', '-f', KEYCLOAK_CONTAINER_NAME], { stdio: 'ignore' });
+    throw new Error(
+      `Keycloak did not become ready at ${KEYCLOAK_DISCOVERY_URL}. ` +
+        `Inspect logs with: docker logs ${KEYCLOAK_CONTAINER_NAME}\n${err.message ?? err}`,
+      { cause: err },
+    );
+  }
+  console.log('Keycloak is ready.');
+  return KEYCLOAK_CONTAINER_NAME;
+}
+
+/** Stops the Keycloak container started by this process, if any. */
+function stopKeycloak(containerName) {
+  if (!containerName) return;
+  spawnSync('docker', ['rm', '-f', containerName], { stdio: 'ignore' });
 }
 
 /** Drops and recreates the E2E database so every run starts clean. */
@@ -150,6 +238,8 @@ async function provisionDatabase() {
   await run('pnpm', ['db:migrate'], { cwd: backendRoot, env });
   // The seed reads the same env; run it via the backend package script.
   await run('pnpm', ['db:seed'], { cwd: backendRoot, env });
+  // E2E-only local accounts paired with the Keycloak test realm users.
+  await run('pnpm', ['db:seed:sso-e2e'], { cwd: backendRoot, env });
 }
 
 /** Spawns the backend, returns the child. */
@@ -164,6 +254,26 @@ function startBackend() {
     PORT: BACKEND_PORT,
     DATABASE_URL: DB_URL,
     CORS_ORIGIN: FRONTEND_URL,
+    // OIDC against the real Keycloak container (issuer must be reachable from
+    // both the API process and the browser — http is allowed outside production).
+    ...(OIDC_ENABLED
+      ? {
+          OIDC_ENABLED: 'true',
+          OIDC_ISSUER_URL: `${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}`,
+          OIDC_CLIENT_ID: KEYCLOAK_CLIENT_ID,
+          OIDC_CLIENT_SECRET: KEYCLOAK_CLIENT_SECRET,
+          OIDC_REDIRECT_URI: `${FRONTEND_URL}/api/auth/oidc/callback`,
+          OIDC_POST_LOGOUT_REDIRECT_URI: `${FRONTEND_URL}/login`,
+          OIDC_ROLES_CLAIM: 'groups',
+          OIDC_ROLE_MAP: JSON.stringify({
+            ADMIN: ['pv-admins'],
+            HR_MANAGER: ['pv-hr'],
+            MANAGER: ['pv-managers'],
+            EMPLOYEE: ['pv-employees'],
+          }),
+          OIDC_LABEL: 'Sign in with Keycloak',
+        }
+      : { OIDC_ENABLED: 'false' }),
   };
   return spawn('pnpm', ['--filter', '@peoplevate/api', 'dev'], {
     stdio: 'inherit',
@@ -217,23 +327,42 @@ async function main() {
     console.log('Skipping DB reset (E2E_SKIP_DB_RESET=true). Assuming DB is ready.');
   }
 
-  const backend = startBackend();
-  const frontend = startFrontend();
-
+  let keycloakContainer = null;
+  let backend = null;
+  let frontend = null;
   let backendHealthy = false;
   let frontendHealthy = false;
+
   try {
+    keycloakContainer = await startKeycloak();
+
+    backend = startBackend();
+    frontend = startFrontend();
+
     await waitForHttp(`${BACKEND_URL}/health`);
     backendHealthy = true;
     await waitForHttp(FRONTEND_URL);
     frontendHealthy = true;
 
     console.log('\nBackend and frontend are up. Running Playwright...\n');
-    await run('pnpm', ['--filter', '@peoplevate/e2e', 'test'], { cwd: repoRoot });
+    await run('pnpm', ['--filter', '@peoplevate/e2e', 'test'], {
+      cwd: repoRoot,
+      env: {
+        // The suite reads these to drive Keycloak (login form + Admin REST API).
+        E2E_OIDC_ENABLED: OIDC_ENABLED ? 'true' : 'false',
+        E2E_KEYCLOAK_URL: KEYCLOAK_URL,
+        E2E_KEYCLOAK_REALM: KEYCLOAK_REALM,
+        E2E_KEYCLOAK_ADMIN_USERNAME: KEYCLOAK_ADMIN_USERNAME,
+        E2E_KEYCLOAK_ADMIN_PASSWORD: KEYCLOAK_ADMIN_PASSWORD,
+        E2E_API_URL: BACKEND_URL,
+        E2E_BASE_URL: FRONTEND_URL,
+      },
+    });
   } finally {
     console.log('\nTearing down E2E servers...');
     stopChild(backend);
     stopChild(frontend);
+    stopKeycloak(keycloakContainer);
     if (!backendHealthy) console.warn('Backend never became healthy.');
     if (!frontendHealthy) console.warn('Frontend never became healthy.');
   }

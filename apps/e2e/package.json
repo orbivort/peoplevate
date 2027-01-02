@@ -35,6 +35,7 @@
     "@peoplevate/eslint-config": "workspace:*",
     "@peoplevate/tsconfig": "workspace:*",
     "@types/node": "catalog:",
+    "@types/pg": "^8.23.1",
     "eslint": "catalog:",
     "globals": "catalog:",
     "typescript": "catalog:",

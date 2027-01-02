@@ -9,6 +9,7 @@ import { demoUsers } from '@/data/mock-data';
 
 const loginMock = vi.fn();
 const navigateMock = vi.fn();
+const providersMock = vi.hoisted(() => vi.fn());
 
 vi.mock('@/contexts/auth-context', () => ({
   useAuth: () => ({
@@ -17,6 +18,16 @@ vi.mock('@/contexts/auth-context', () => ({
     hasPermission: vi.fn(),
     canViewEmployee: vi.fn(),
   }),
+}));
+
+vi.mock('@/lib/api/repositories', () => ({
+  authRepo: {
+    getProviders: providersMock,
+    ssoLoginHref: (returnTo?: string) =>
+      returnTo
+        ? `/api/auth/oidc/start?returnTo=${encodeURIComponent(returnTo)}`
+        : '/api/auth/oidc/start',
+  },
 }));
 
 vi.mock('react-router', () => ({
@@ -34,10 +45,17 @@ describe('LoginPage', () => {
     loginMock.mockReset();
     loginMock.mockResolvedValue({ success: true });
     navigateMock.mockReset();
+    providersMock.mockReset();
+    providersMock.mockResolvedValue({
+      password: true,
+      oidc: { enabled: false, label: 'Sign in with Keycloak' },
+    });
+    window.history.replaceState({}, '', '/login');
   });
 
   afterEach(() => {
     vi.clearAllMocks();
+    window.history.replaceState({}, '', '/login');
   });
 
   it('renders the heading and form fields', () => {
@@ -260,6 +278,67 @@ describe('LoginPage', () => {
         expect(screen.getByLabelText('Email')).toHaveValue(account.email);
         expect(screen.getByLabelText('Password')).toHaveValue(account.password);
       }
+    });
+  });
+
+  describe('OIDC single sign-on', () => {
+    it('does not render an SSO button when the provider is disabled', async () => {
+      render(<LoginPage />);
+      await waitFor(() => expect(providersMock).toHaveBeenCalled());
+
+      expect(
+        screen.queryByRole('link', { name: /Sign in with Keycloak/i }),
+      ).not.toBeInTheDocument();
+      // Password login remains available.
+      expect(screen.getByLabelText('Email')).toBeInTheDocument();
+    });
+
+    it('renders the SSO link alongside the password form when enabled', async () => {
+      providersMock.mockResolvedValue({
+        password: true,
+        oidc: { enabled: true, label: 'Keycloak SSO' },
+      });
+      render(<LoginPage />);
+
+      const ssoLink = await screen.findByRole('link', { name: 'Keycloak SSO' });
+      expect(ssoLink).toHaveAttribute('href', '/api/auth/oidc/start?returnTo=%2Fapp');
+      expect(screen.getByLabelText('Email')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^Sign in$/ })).toBeInTheDocument();
+    });
+
+    it('hides the password form when password login is disabled', async () => {
+      providersMock.mockResolvedValue({
+        password: false,
+        oidc: { enabled: true, label: 'Keycloak SSO' },
+      });
+      render(<LoginPage />);
+
+      expect(await screen.findByRole('link', { name: 'Keycloak SSO' })).toBeInTheDocument();
+      expect(screen.queryByLabelText('Email')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Sign in$/ })).not.toBeInTheDocument();
+    });
+
+    it('maps the sso_error query code to a friendly message and strips it from the URL', async () => {
+      window.history.replaceState({}, '', '/login?sso_error=sso_no_account');
+      render(<LoginPage />);
+
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'No Peoplevate account is linked to this identity.',
+      );
+      expect(window.location.search).toBe('');
+    });
+
+    it.each([
+      ['sso_denied', 'Single sign-on was cancelled.'],
+      ['sso_account_disabled', 'This account is deactivated or disabled.'],
+      ['sso_unavailable', 'Single sign-on is temporarily unavailable.'],
+      ['sso_invalid_response', 'Single sign-on could not be completed.'],
+      ['some_unknown_code', 'Single sign-on could not be completed.'],
+    ])('maps %s to a fixed user-facing message', async (code, expected) => {
+      window.history.replaceState({}, '', `/login?sso_error=${code}`);
+      render(<LoginPage />);
+
+      expect(screen.getByRole('alert')).toHaveTextContent(expected);
     });
   });
 });

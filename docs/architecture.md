@@ -85,6 +85,20 @@ Database routing in tests:
 - Test setups force test-only Argon2 costs, password policy and rate limits so a
   production-shaped `.env` cannot make the suites slow or flaky.
 
+## Sessions and single sign-on
+
+Sessions are issued by the API and stored server-side in `RefreshToken` rows: access tokens are
+short-lived Bearer JWTs, while the refresh token lives only in an `httpOnly`, `SameSite=Strict`
+cookie scoped to `/api/auth` and rotates on every refresh with reuse detection. Optional OIDC
+single sign-on (Keycloak) reuses the same session machinery: `/api/auth/oidc/start` redirects to
+the provider with state, nonce and PKCE S256 material in an encrypted `httpOnly` transaction
+cookie; `/api/auth/oidc/callback` verifies the ID token and either binds an existing account by
+verified email or matches an existing `(issuer, subject)` pair, then establishes a normal local
+session. OIDC refresh-token rows carry `auth_method = OIDC` and an encrypted provider refresh
+token, which is redeemed on each local refresh so provider-side disablement ends the session.
+Accounts are never auto-created, and optional group-to-role mapping keeps the local role when no
+mapped group matches.
+
 ## Topologies
 
 ### Host development (Dockerized database)

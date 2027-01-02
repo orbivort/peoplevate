@@ -751,11 +751,12 @@ describe('employee-service', () => {
 
   describe('createEmployee', () => {
     it('uses NEW_HIRE status and skips national ID check when absent', async () => {
+      const expectedYear = new Date().getFullYear();
       mocked.employeeFindFirst.mockResolvedValue(null);
       mocked.employeeCount.mockResolvedValue(3);
       mocked.employeeCreate.mockResolvedValue({
         id: 'emp-2',
-        employee_no: 'EMP-2026-0004',
+        employee_no: `EMP-${expectedYear}-0004`,
       } as never);
 
       const result = await createEmployee({
@@ -768,12 +769,12 @@ describe('employee-service', () => {
         employmentType: EmploymentType.CONTRACT,
       });
 
-      expect(result).toEqual({ id: 'emp-2', employeeNo: 'EMP-2026-0004' });
+      expect(result).toEqual({ id: 'emp-2', employeeNo: `EMP-${expectedYear}-0004` });
       // No duplicate-national-id lookup happened because nationalId was omitted.
       expect(mocked.employeeFindFirst).not.toHaveBeenCalled();
       expect(mocked.employeeCreate).toHaveBeenCalledWith({
         data: expect.objectContaining({
-          employee_no: 'EMP-2026-0004',
+          employee_no: `EMP-${expectedYear}-0004`,
           status: EmploymentStatus.NEW_HIRE,
           national_id_encrypted: null,
           salary_encrypted: null,

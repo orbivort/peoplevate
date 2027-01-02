@@ -39,7 +39,8 @@ export const authRepo = {
   login: (email: string, password: string) =>
     api.post<LoginResponse>('/api/auth/login', { email, password }, { auth: false }),
   // The backend revokes the refresh token from its httpOnly cookie — no body.
-  logout: () => api.post<{ message: string }>('/api/auth/logout'),
+  // For OIDC sessions it also returns the provider end-session URL.
+  logout: () => api.post<{ message: string; federatedLogoutUrl?: string }>('/api/auth/logout'),
   // Silent refresh: the backend reads the refresh token from the httpOnly
   // cookie. Returns a fresh access token + user for in-memory session restore.
   refresh: () =>
@@ -48,6 +49,39 @@ export const authRepo = {
     }),
   changePassword: (currentPassword: string, newPassword: string) =>
     api.post<{ message: string }>('/api/auth/change-password', { currentPassword, newPassword }),
+  /**
+   * Public login configuration (which sign-in methods are enabled). Mock mode
+   * has no SSO provider; a backend without the endpoint falls back to
+   * password-only so the login form never breaks.
+   */
+  getProviders: async (): Promise<AuthProviders> => {
+    if (config.useMock) return DEFAULT_AUTH_PROVIDERS;
+    try {
+      return await api.get<AuthProviders>('/api/auth/providers', { auth: false });
+    } catch {
+      return DEFAULT_AUTH_PROVIDERS;
+    }
+  },
+  /**
+   * Full-page navigation URL that starts the OIDC login at the API. The
+   * browser is sent there directly (never fetch/window.open) so the API can
+   * redirect to the identity provider and set its short-lived transaction
+   * cookie on a top-level navigation.
+   */
+  ssoLoginHref: (returnTo?: string): string => {
+    const base = `${config.apiBase}/api/auth/oidc/start`;
+    return returnTo ? `${base}?returnTo=${encodeURIComponent(returnTo)}` : base;
+  },
+};
+
+export interface AuthProviders {
+  password: boolean;
+  oidc: { enabled: boolean; label: string };
+}
+
+const DEFAULT_AUTH_PROVIDERS: AuthProviders = {
+  password: true,
+  oidc: { enabled: false, label: 'Sign in with Keycloak' },
 };
 
 /**

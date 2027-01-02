@@ -54,14 +54,17 @@ Required variables (validated by zod at startup — the server exits on invalid 
 
 Test-only variables (development and CI):
 
-| Variable                   | Description                                                                                   |
-| -------------------------- | --------------------------------------------------------------------------------------------- |
-| `TEST_DATABASE_URL`        | Database for the unit/integration suites (default `peoplevate_test`). Never the dev database. |
-| `E2E_DB_URL`               | Disposable `peoplevate_e2e` database dropped and reseeded by `pnpm test:e2e`.                 |
-| `E2E_BASE_URL`             | Frontend origin Playwright drives (default `http://localhost:5173`).                          |
-| `E2E_API_URL`              | Backend origin the harness boots (default `http://localhost:4000`).                           |
-| `E2E_SKIP_DB_RESET`        | `true` reuses the existing E2E database instead of resetting it.                              |
-| `INTEGRATION_DATABASE_URL` | Optional CI override for the integration database; wins over `TEST_DATABASE_URL`.             |
+| Variable                   | Description                                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------------------- |
+| `TEST_DATABASE_URL`        | Database for the unit/integration suites (default `peoplevate_test`). Never the dev database.      |
+| `E2E_DB_URL`               | Disposable `peoplevate_e2e` database dropped and reseeded by `pnpm test:e2e`.                      |
+| `E2E_BASE_URL`             | Frontend origin Playwright drives (default `http://localhost:5173`).                               |
+| `E2E_API_URL`              | Backend origin the harness boots (default `http://localhost:4000`).                                |
+| `E2E_SKIP_DB_RESET`        | `true` reuses the existing E2E database instead of resetting it.                                   |
+| `E2E_OIDC_ENABLED`         | `false` skips the Keycloak container and the SSO spec in `pnpm test:e2e` (default `true`).         |
+| `E2E_KEYCLOAK_URL`         | Reuses an external Keycloak (realm `peoplevate-e2e`) instead of starting a container.              |
+| `E2E_KEYCLOAK_IMAGE`       | Overrides the Keycloak image used by the E2E harness (default `quay.io/keycloak/keycloak:26.8.2`). |
+| `INTEGRATION_DATABASE_URL` | Optional CI override for the integration database; wins over `TEST_DATABASE_URL`.                  |
 
 Important production variables (see `apps/api/src/config/env.ts` for all options):
 
@@ -90,6 +93,56 @@ The web app reads the same root `.env`; no separate `.env.local` is needed.
 | `VITE_BASE_PATH`                          | `/`                     | Sub-path for static hosting. Root deployments (Docker, Cloudflare Pages) use `/`. |
 | `VITE_SOURCEMAP`                          | `false`                 | Emit source maps for production builds (without `sourcesContent`).                |
 | `VITE_USE_POLLING`                        | `false`                 | Use polling file watching (Docker bind mounts on Windows/macOS).                  |
+
+### Single sign-on (OIDC with Keycloak)
+
+Optional and **off by default** (`OIDC_ENABLED=false`). When enabled, the login page offers a
+provider button next to the email/password form, which stays available. The API performs OIDC
+discovery and the authorization-code flow with PKCE S256 and a confidential client.
+
+| Variable                        | Default                 | Description                                                                                                                                      |
+| ------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `OIDC_ENABLED`                  | `false`                 | Turns SSO on. Requires the fields below.                                                                                                         |
+| `OIDC_ISSUER_URL`               | —                       | Realm issuer URL, e.g. `https://keycloak.example.com/realms/peoplevate`. HTTPS required in production and must exactly match discovery `issuer`. |
+| `OIDC_CLIENT_ID`                | —                       | Confidential client ID registered in Keycloak.                                                                                                   |
+| `OIDC_CLIENT_SECRET`            | —                       | Client secret. Server-side only; the frontend never receives it.                                                                                 |
+| `OIDC_REDIRECT_URI`             | —                       | `https://<frontend-origin>/api/auth/oidc/callback`; must match a Keycloak valid redirect URI.                                                    |
+| `OIDC_POST_LOGOUT_REDIRECT_URI` | —                       | `https://<frontend-origin>/login`; must match a Keycloak post-logout redirect URI.                                                               |
+| `OIDC_SCOPES`                   | `openid profile email`  | Requested scopes.                                                                                                                                |
+| `OIDC_ROLES_CLAIM`              | `groups`                | Claim containing role-mapping groups (dot path supported).                                                                                       |
+| `OIDC_ROLE_MAP`                 | —                       | Optional JSON object mapping local roles to group names, e.g. `{"ADMIN":["pv-admins"],"MANAGER":["pv-managers"]}`.                               |
+| `OIDC_LABEL`                    | `Sign in with Keycloak` | Button label shown on `/login`.                                                                                                                  |
+| `OIDC_CLOCK_TOLERANCE_SEC`      | `60`                    | Allowed clock skew when validating ID token timestamps.                                                                                          |
+
+Keycloak client recipe (a working example is committed as the E2E test realm
+[`apps/e2e/keycloak/peoplevate-e2e-realm.json`](../apps/e2e/keycloak/peoplevate-e2e-realm.json)):
+
+1. Create a realm and a **confidential** OpenID Connect client with **Standard flow** enabled,
+   PKCE method `S256`, the redirect URI from `OIDC_REDIRECT_URI`, and the post-logout redirect URI
+   from `OIDC_POST_LOGOUT_REDIRECT_URI`.
+2. Add a client scope with the **Group Membership** mapper (`groups` claim, full path off) to the
+   client's default scopes, then assign users to groups such as `pv-managers`.
+3. Set `OIDC_ROLE_MAP` only for groups that should grant a role. Unmapped groups leave the local
+   role unchanged; when several mapped groups apply, precedence is
+   `ADMIN > HR_MANAGER > MANAGER > EMPLOYEE`. Removing a user from a mapped group does not demote
+   them automatically.
+
+Behaviour and limits:
+
+- **No auto-provisioning.** The verified email must belong to an existing active (or
+  `PENDING_SETUP`, which is activated) local account, or an existing `(issuer, subject)` binding
+  must match. Deactivated accounts and emails already bound to another subject are refused.
+- **Sessions.** Local access/refresh tokens keep their lifetimes (15 min / 7 days, rotation and
+  reuse detection). For SSO sessions the provider refresh token is stored encrypted and redeemed
+  on each local refresh; if the provider rejects it (user disabled, SSO session ended), the local
+  session family is revoked and refresh returns `401 OIDC_SESSION_EXPIRED`. There is no
+  back-channel logout, so an access token can remain valid up to 15 minutes.
+- **Sign-out** redirects to the provider's end-session endpoint (Keycloak shows its logout
+  confirmation page) and then back to `/login`. The local refresh cookie is cleared before the
+  redirect.
+- **Hardening.** Discovery must succeed on the configured issuer and advertise endpoints on the
+  same origin; ID tokens are verified with an asymmetric-algorithm allowlist; callback/redirect
+  URLs come from configuration and whitelisted query parameters only.
 
 ### Secrets & Security
 

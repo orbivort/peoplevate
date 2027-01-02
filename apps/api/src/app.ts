@@ -4,6 +4,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { authRoutes } from './routes/auth-routes.js';
+import { oidcRoutes } from './routes/oidc-routes.js';
 import { userRoutes } from './routes/user-routes.js';
 import { departmentRoutes } from './routes/department-routes.js';
 import { positionRoutes } from './routes/position-routes.js';
@@ -58,6 +59,7 @@ export function createApp(): express.Express {
   // so container orchestrators and load balancers can probe freely.
   app.use('/api', apiRateLimiter);
 
+  app.use('/api/auth/oidc', oidcRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/departments', departmentRoutes);

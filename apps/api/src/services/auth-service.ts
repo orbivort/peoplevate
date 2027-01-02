@@ -17,7 +17,9 @@ import {
   sendLockoutNotification,
 } from './email-service.js';
 import { HttpError } from '../utils/http-error.js';
-import { UserRole, UserStatus, AuditAction, AuditEntity } from '#prisma';
+import { encrypt, decrypt } from '../utils/crypto.js';
+import { refreshProviderToken } from './oidc-client.js';
+import { AuthMethod, UserRole, UserStatus, AuditAction, AuditEntity } from '#prisma';
 
 export interface AuthResult {
   accessToken: string;
@@ -25,8 +27,16 @@ export interface AuthResult {
   user: { id: string; email: string; role: string; employeeId: string | null };
 }
 
+/** User fields needed to establish a local session. */
+export interface SessionUser {
+  id: string;
+  email: string;
+  role: UserRole;
+  employeeId?: string | null;
+}
+
 /** Normalize a request IP to a stable identifier used for anomaly tracking. */
-function normalizeIp(ip?: string): string | null {
+export function normalizeIp(ip?: string): string | null {
   if (!ip) return null;
   // `req.ip` may be "::ffff:1.2.3.4" (IPv4-mapped IPv6). Strip the prefix so
   // the same client always maps to the same key regardless of representation.
@@ -108,8 +118,25 @@ export async function login(
     data: { failed_login_count: 0, locked_until: null },
   });
 
+  return establishSession({
+    id: user.id,
+    email: user.email,
+    role: user.role,
+    employeeId: user.employee?.id ?? null,
+  });
+}
+
+/**
+ * Issues the local session (access token + rotating refresh token) for an
+ * authenticated user and records the login. Shared by password login and OIDC
+ * SSO so both methods produce the same session primitives.
+ */
+export async function establishSession(
+  user: SessionUser,
+  options?: { authMethod?: AuthMethod; oidcRefreshToken?: string | null },
+): Promise<AuthResult> {
   const accessToken = signAccessToken({ userId: user.id, role: user.role });
-  const refreshToken = await issueRefreshToken(user.id, user.role);
+  const refreshToken = await issueRefreshToken(user.id, user.role, undefined, options);
 
   await logLogin(user.id, user.email);
 
@@ -120,7 +147,7 @@ export async function login(
       id: user.id,
       email: user.email,
       role: user.role,
-      employeeId: user.employee?.id ?? null,
+      employeeId: user.employeeId ?? null,
     },
   };
 }
@@ -148,19 +175,43 @@ export async function refresh(refreshToken: string): Promise<AuthResult> {
     throw new HttpError(401, 'Invalid refresh token');
   }
 
+  const user = stored.user;
+  if (user.status !== UserStatus.ACTIVE) {
+    throw new HttpError(401, 'Account is not active');
+  }
+
+  // OIDC sessions stay alive only while the provider still honours its refresh
+  // token: a user disabled in Keycloak (or an ended SSO session) ends the local
+  // family on the next refresh instead of at local refresh-token expiry.
+  let providerRefreshToken: string | null = null;
+  if (stored.auth_method === AuthMethod.OIDC) {
+    try {
+      if (!stored.oidc_refresh_token) {
+        throw new Error('Missing provider refresh token');
+      }
+      const currentProviderToken = decrypt(stored.oidc_refresh_token);
+      const rotatedProvider = await refreshProviderToken(currentProviderToken);
+      providerRefreshToken = rotatedProvider.refreshToken ?? currentProviderToken;
+    } catch {
+      await prisma.refreshToken.updateMany({
+        where: { family_id: stored.family_id },
+        data: { revoked: true },
+      });
+      throw new HttpError(401, 'Session expired. Please sign in again.', 'OIDC_SESSION_EXPIRED');
+    }
+  }
+
   // Rotate: revoke old token, issue new one in same family
   await prisma.refreshToken.update({
     where: { id: stored.id },
     data: { revoked: true },
   });
 
-  const user = stored.user;
-  if (user.status !== UserStatus.ACTIVE) {
-    throw new HttpError(401, 'Account is not active');
-  }
-
   const newAccessToken = signAccessToken({ userId: user.id, role: user.role });
-  const newRefreshToken = await issueRefreshToken(user.id, user.role, stored.family_id);
+  const newRefreshToken = await issueRefreshToken(user.id, user.role, stored.family_id, {
+    authMethod: stored.auth_method === AuthMethod.OIDC ? AuthMethod.OIDC : AuthMethod.PASSWORD,
+    oidcRefreshToken: providerRefreshToken,
+  });
 
   return {
     accessToken: newAccessToken,
@@ -174,19 +225,25 @@ export async function refresh(refreshToken: string): Promise<AuthResult> {
   };
 }
 
-export async function logout(refreshToken: string): Promise<void> {
+/**
+ * Revokes the refresh token (if found) and records the logout.
+ * Returns which authentication method the revoked session used, or null when
+ * the token was unknown, so the route can trigger federated logout for SSO
+ * sessions.
+ */
+export async function logout(refreshToken: string): Promise<AuthMethod | null> {
   const tokenHash = hashToken(refreshToken);
   const stored = await prisma.refreshToken.findUnique({ where: { token_hash: tokenHash } });
-  if (stored) {
-    await prisma.refreshToken.update({
-      where: { id: stored.id },
-      data: { revoked: true },
-    });
-    const user = await prisma.user.findUnique({ where: { id: stored.user_id } });
-    if (user) {
-      await logLogout(user.id, user.email);
-    }
+  if (!stored) return null;
+  await prisma.refreshToken.update({
+    where: { id: stored.id },
+    data: { revoked: true },
+  });
+  const user = await prisma.user.findUnique({ where: { id: stored.user_id } });
+  if (user) {
+    await logLogout(user.id, user.email);
   }
+  return stored.auth_method ?? AuthMethod.PASSWORD;
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {
@@ -450,17 +507,29 @@ export async function deleteUser(params: { userId: string; actorId: string }): P
 
 // ── Helpers ──────────────────────────────────
 
-async function issueRefreshToken(userId: string, role: string, familyId?: string): Promise<string> {
+async function issueRefreshToken(
+  userId: string,
+  role: string,
+  familyId?: string,
+  options?: { authMethod?: AuthMethod; oidcRefreshToken?: string | null },
+): Promise<string> {
   // The refresh token is a signed JWT (so the refresh flow can verify it) whose
   // hash is stored server-side for rotation and reuse detection.
   const token = signRefreshToken({ userId, role });
   const family = familyId ?? generateToken(16);
+  const authMethod = options?.authMethod ?? AuthMethod.PASSWORD;
+  const encryptedProviderToken =
+    authMethod === AuthMethod.OIDC && options?.oidcRefreshToken
+      ? encrypt(options.oidcRefreshToken)
+      : null;
   await prisma.refreshToken.create({
     data: {
       user_id: userId,
       token_hash: hashToken(token),
       family_id: family,
       expires_at: addDays(7),
+      auth_method: authMethod,
+      oidc_refresh_token: encryptedProviderToken,
     },
   });
   return token;

@@ -37,6 +37,13 @@ vi.mock('../utils/audit-context.js', () => ({
   ),
 }));
 
+// OIDC availability is configuration-driven; mock the service surface the auth
+// routes use (providers endpoint and federated logout).
+vi.mock('../services/oidc-service.js', () => ({
+  isOidcEnabled: vi.fn(),
+  buildLogoutUrl: vi.fn(),
+}));
+
 // Also mock withAuditContext for the change-password route which uses the
 // (prisma, actorId, actorName, fn) signature — same mock works for both.
 
@@ -50,6 +57,8 @@ vi.mock('../config/prisma.js', () => ({
 }));
 
 import * as authService from '../services/auth-service.js';
+import * as oidcService from '../services/oidc-service.js';
+import { AuthMethod } from '#prisma';
 import { authRoutes } from './auth-routes.js';
 import { errorHandler } from '../middleware/error-handler.js';
 import { prisma } from '../config/prisma.js';
@@ -99,7 +108,9 @@ describe('authRoutes', () => {
     vi.clearAllMocks();
     mockedLogin.mockResolvedValue(authResult);
     mockedRefresh.mockResolvedValue(authResult);
-    mockedLogout.mockResolvedValue(undefined);
+    mockedLogout.mockResolvedValue(AuthMethod.PASSWORD);
+    vi.mocked(oidcService.isOidcEnabled).mockReturnValue(false);
+    vi.mocked(oidcService.buildLogoutUrl).mockResolvedValue(undefined);
     mockedRequestPasswordReset.mockResolvedValue(undefined);
     mockedResetPassword.mockResolvedValue(undefined);
     mockedSetupAccount.mockResolvedValue(undefined);
@@ -242,6 +253,61 @@ describe('authRoutes', () => {
       const res = await request(app).post('/api/auth/logout').set('Cookie', 'refresh_token=token');
 
       expect(res.status).toBe(500);
+    });
+
+    it('includes the federated logout URL for OIDC sessions', async () => {
+      mockedLogout.mockResolvedValue(AuthMethod.OIDC);
+      vi.mocked(oidcService.buildLogoutUrl).mockResolvedValue(
+        'https://idp.example.com/realms/peoplevate/protocol/openid-connect/logout?client_id=peoplevate',
+      );
+
+      const res = await request(app)
+        .post('/api/auth/logout')
+        .set('Cookie', 'refresh_token=oidc-token');
+
+      expect(res.status).toBe(200);
+      expect(res.body.federatedLogoutUrl).toBe(
+        'https://idp.example.com/realms/peoplevate/protocol/openid-connect/logout?client_id=peoplevate',
+      );
+      expect(res.body.message).toBe('Logged out');
+    });
+
+    it('omits the federated logout URL for password sessions or when the provider has no logout endpoint', async () => {
+      const res = await request(app)
+        .post('/api/auth/logout')
+        .set('Cookie', 'refresh_token=password-token');
+      expect(res.body).toEqual({ message: 'Logged out' });
+      expect(oidcService.buildLogoutUrl).not.toHaveBeenCalled();
+
+      mockedLogout.mockResolvedValue(AuthMethod.OIDC);
+      vi.mocked(oidcService.buildLogoutUrl).mockResolvedValue(undefined);
+      const oidcRes = await request(app)
+        .post('/api/auth/logout')
+        .set('Cookie', 'refresh_token=oidc-token');
+      expect(oidcRes.body).toEqual({ message: 'Logged out' });
+    });
+  });
+
+  describe('GET /api/auth/providers', () => {
+    it('reports password login enabled and OIDC disabled with no credentials leaked', async () => {
+      const res = await request(app).get('/api/auth/providers');
+
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({
+        password: true,
+        oidc: { enabled: false, label: expect.any(String) },
+      });
+      expect(Object.keys(res.body.oidc).sort()).toEqual(['enabled', 'label']);
+    });
+
+    it('reports OIDC enabled when configured', async () => {
+      vi.mocked(oidcService.isOidcEnabled).mockReturnValue(true);
+      const res = await request(app).get('/api/auth/providers');
+
+      expect(res.status).toBe(200);
+      expect(res.body.oidc.enabled).toBe(true);
+      expect(res.body.password).toBe(true);
+      expect(JSON.stringify(res.body)).not.toContain('secret');
     });
   });
 

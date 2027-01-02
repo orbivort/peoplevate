@@ -29,7 +29,10 @@ This document is an overview and endpoint index.
 | ------ | --------------------------- | ---------------------------------------------------------------------------------------------- | ---- |
 | `POST` | `/api/auth/login`           | Sign in with email/password; returns `{ accessToken, user }` and sets the refresh-token cookie | No   |
 | `POST` | `/api/auth/refresh`         | Exchange the refresh-token cookie for a new access token (rotates the cookie)                  | No   |
-| `POST` | `/api/auth/logout`          | Revoke the refresh-token cookie server-side and clear the cookie                               | No   |
+| `GET`  | `/api/auth/providers`       | Enabled sign-in methods: `{ password, oidc: { enabled, label } }` (no secrets)                 | No   |
+| `GET`  | `/api/auth/oidc/start`      | Begin OIDC authorization-code + PKCE login (`?returnTo=`), redirects to the provider           | No   |
+| `GET`  | `/api/auth/oidc/callback`   | Provider callback: exchange code, verify ID token, link/activate account, set refresh cookie   | No   |
+| `POST` | `/api/auth/logout`          | Revoke the refresh-token cookie, clear it; returns `federatedLogoutUrl` for OIDC sessions      | No   |
 | `POST` | `/api/auth/forgot-password` | Request a password reset email                                                                 | No   |
 | `POST` | `/api/auth/reset-password`  | Reset a password with a token                                                                  | No   |
 | `POST` | `/api/auth/setup`           | Activate an invited account with a setup token                                                 | No   |
@@ -173,6 +176,16 @@ The refresh token lives exclusively in an `httpOnly`, `SameSite=Strict` cookie (
 payload — cannot read it. The frontend keeps the access token in memory only and
 performs automatic token refresh on `401` responses (and on page load via the cookie),
 invoking a session expiry handler when refresh fails.
+
+When OIDC SSO is enabled, `GET /api/auth/oidc/start` redirects to the provider with
+`state`, `nonce` and PKCE S256 material stored in an encrypted, `httpOnly`, `SameSite=Lax`
+cookie scoped to `/api/auth/oidc`. The callback completes the local session using the same
+refresh-token model; failed attempts redirect to `/login?sso_error=<code>` where `<code>` is
+one of `sso_denied`, `sso_invalid_response`, `sso_no_account`, `sso_account_disabled` or
+`sso_unavailable`. OIDC sessions store the provider refresh token encrypted and redeem it on
+each local refresh; provider rejection revokes the local session family with
+`401 OIDC_SESSION_EXPIRED`. `POST /api/auth/logout` then returns a `federatedLogoutUrl` when
+the provider supports RP-initiated logout.
 
 ---
 

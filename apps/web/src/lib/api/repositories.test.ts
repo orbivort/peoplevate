@@ -303,6 +303,44 @@ describe('repositories (real backend wrappers)', () => {
     expect(apiMock.post).toHaveBeenCalledWith('/api/auth/logout');
   });
 
+  it('authRepo.getProviders returns the public login configuration and falls back safely', async () => {
+    apiMock.get.mockResolvedValueOnce({
+      password: true,
+      oidc: { enabled: true, label: 'Keycloak SSO' },
+    });
+    const providers = await authRepo.getProviders();
+    expect(providers).toEqual({ password: true, oidc: { enabled: true, label: 'Keycloak SSO' } });
+    expect(apiMock.get).toHaveBeenCalledWith('/api/auth/providers', { auth: false });
+
+    // Backend without the endpoint (older deployment / network failure):
+    // password-only, never an error that blocks the form.
+    apiMock.get.mockRejectedValueOnce(new ApiError(404, 'Not found'));
+    expect(await authRepo.getProviders()).toEqual({
+      password: true,
+      oidc: { enabled: false, label: 'Sign in with Keycloak' },
+    });
+
+    // Mock mode never probes the backend.
+    apiMock.get.mockClear();
+    configMock.useMock = true;
+    try {
+      expect(await authRepo.getProviders()).toEqual({
+        password: true,
+        oidc: { enabled: false, label: 'Sign in with Keycloak' },
+      });
+      expect(apiMock.get).not.toHaveBeenCalled();
+    } finally {
+      configMock.useMock = false;
+    }
+  });
+
+  it('authRepo.ssoLoginHref builds the start URL and encodes returnTo', () => {
+    expect(authRepo.ssoLoginHref()).toBe('http://localhost:4000/api/auth/oidc/start');
+    expect(authRepo.ssoLoginHref('/app/employees?x=1')).toBe(
+      'http://localhost:4000/api/auth/oidc/start?returnTo=%2Fapp%2Femployees%3Fx%3D1',
+    );
+  });
+
   it('alertRepo.list with and without acknowledged filter', async () => {
     apiMock.get.mockResolvedValueOnce({ alerts: [{ id: 'a1' }] });
     await alertRepo.list(true);
