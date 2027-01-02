@@ -15,7 +15,7 @@ This document is an overview and endpoint index.
 - **Base URL (dev):** `http://localhost:4000/api`
 - **Health check:** `GET /health` (no auth)
 - **Authentication:** `Authorization: Bearer <accessToken>` for human sessions; a separate
-  Bearer key for `/api/integrations/n8n`
+  Bearer key for `/api/integrations/n8n/employees`
 - **Refresh:** access tokens expire (default 15 min); use the refresh endpoint to obtain a
   new access token. The refresh token is delivered as an `httpOnly`, `SameSite=Strict`
   cookie scoped to `/api/auth` and is never present in JSON response bodies.

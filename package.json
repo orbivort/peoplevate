@@ -87,6 +87,7 @@
     "test:contracts": "pnpm --filter @peoplevate/contracts test",
     "test:contracts:coverage": "pnpm --filter @peoplevate/contracts test:coverage",
     "test:api:integration": "pnpm --filter @peoplevate/api test:integration",
+    "test:integration:n8n": "pnpm --filter @peoplevate/api test:integration:n8n",
     "test:e2e": "pnpm --filter @peoplevate/e2e e2e",
     "test:e2e:install": "pnpm --filter @peoplevate/e2e install:browsers",
     "test": "pnpm contracts:build && pnpm --filter @peoplevate/contracts test && pnpm test:web && pnpm test:api",

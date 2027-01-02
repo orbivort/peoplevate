@@ -45,7 +45,7 @@ n8nIntegrationRoutes.use(n8nResponseContext);
 n8nIntegrationRoutes.use(authenticateN8nCredential);
 n8nIntegrationRoutes.use(n8nCredentialRateLimiter);
 
-n8nIntegrationRoutes.get('/', async (req: Request, res: Response, next: NextFunction) => {
+n8nIntegrationRoutes.get('/employees', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const parsed = listQuerySchema.safeParse(req.query);
     if (!parsed.success) {
@@ -82,7 +82,7 @@ n8nIntegrationRoutes.get('/', async (req: Request, res: Response, next: NextFunc
 });
 
 n8nIntegrationRoutes.get(
-  '/:employeeId',
+  '/employees/:employeeId',
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const parsedId = z.string().uuid().safeParse(req.params.employeeId);

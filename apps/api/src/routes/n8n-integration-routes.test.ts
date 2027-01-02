@@ -61,7 +61,7 @@ describe('n8n-integration-routes', () => {
   });
 
   it('rejects a missing, unknown or inactive credential with one generic response', async () => {
-    const missing = await request(buildApp()).get('/api/integrations/n8n');
+    const missing = await request(buildApp()).get('/api/integrations/n8n/employees');
     expect(missing.status).toBe(401);
     expect(missing.body).toMatchObject({ code: 'unauthorized' });
     expect(missing.body.requestId).toMatch(/^[0-9a-f-]{36}$/);
@@ -69,7 +69,7 @@ describe('n8n-integration-routes', () => {
     expect(mocked.resolve).not.toHaveBeenCalled();
 
     mocked.resolve.mockResolvedValue(null);
-    const unknown = await authorized(request(buildApp()).get('/api/integrations/n8n'));
+    const unknown = await authorized(request(buildApp()).get('/api/integrations/n8n/employees'));
     expect(unknown.status).toBe(401);
     expect(unknown.body).toEqual({
       error: 'Invalid or missing credential',
@@ -81,7 +81,7 @@ describe('n8n-integration-routes', () => {
 
   it('lists records with validated filters and pagination', async () => {
     const res = await authorized(
-      request(buildApp()).get('/api/integrations/n8n').query({
+      request(buildApp()).get('/api/integrations/n8n/employees').query({
         employeeNumber: 'EMP-2027-0001',
         departmentId,
         roleId,
@@ -114,7 +114,7 @@ describe('n8n-integration-routes', () => {
   it('applies bounded defaults and computes an empty last page', async () => {
     mocked.list.mockResolvedValue({ employees: [], total: 0 });
 
-    const res = await authorized(request(buildApp()).get('/api/integrations/n8n'));
+    const res = await authorized(request(buildApp()).get('/api/integrations/n8n/employees'));
 
     expect(res.status).toBe(200);
     expect(mocked.list).toHaveBeenCalledWith({ page: 1, pageSize: 50 }, 'credential-1');
@@ -124,7 +124,7 @@ describe('n8n-integration-routes', () => {
   it('rejects unknown parameters without echoing their names or values', async () => {
     const res = await authorized(
       request(buildApp())
-        .get('/api/integrations/n8n')
+        .get('/api/integrations/n8n/employees')
         .query({ email: 'secret.person@example.invalid' }),
     );
 
@@ -143,21 +143,23 @@ describe('n8n-integration-routes', () => {
   it('reports only allowed field names and never the rejected value', async () => {
     const rejectedValue = 'secret.person@example.invalid';
     const invalidEnum = await authorized(
-      request(buildApp()).get('/api/integrations/n8n').query({ status: rejectedValue }),
+      request(buildApp()).get('/api/integrations/n8n/employees').query({ status: rejectedValue }),
     );
     expect(invalidEnum.status).toBe(400);
     expect(invalidEnum.body.fields).toEqual(['status']);
     expect(JSON.stringify(invalidEnum.body)).not.toContain(rejectedValue);
 
     const invalidBounds = await authorized(
-      request(buildApp()).get('/api/integrations/n8n').query({ page: 1001, pageSize: 101 }),
+      request(buildApp())
+        .get('/api/integrations/n8n/employees')
+        .query({ page: 1001, pageSize: 101 }),
     );
     expect(invalidBounds.status).toBe(400);
     expect(invalidBounds.body.fields).toEqual(['page', 'pageSize']);
 
     const invalidNumber = await authorized(
       request(buildApp())
-        .get('/api/integrations/n8n')
+        .get('/api/integrations/n8n/employees')
         .query({ employeeNumber: 'secret.person@example.invalid' }),
     );
     expect(invalidNumber.status).toBe(400);
@@ -167,7 +169,9 @@ describe('n8n-integration-routes', () => {
   });
 
   it('returns one record for a valid employee ID', async () => {
-    const res = await authorized(request(buildApp()).get(`/api/integrations/n8n/${employeeId}`));
+    const res = await authorized(
+      request(buildApp()).get(`/api/integrations/n8n/employees/${employeeId}`),
+    );
 
     expect(res.status).toBe(200);
     expect(mocked.get).toHaveBeenCalledWith(employeeId, 'credential-1');
@@ -176,7 +180,9 @@ describe('n8n-integration-routes', () => {
   });
 
   it('rejects a malformed employee ID before querying', async () => {
-    const res = await authorized(request(buildApp()).get('/api/integrations/n8n/not-a-uuid'));
+    const res = await authorized(
+      request(buildApp()).get('/api/integrations/n8n/employees/not-a-uuid'),
+    );
 
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({ code: 'invalid_request', fields: ['employeeId'] });
@@ -186,7 +192,9 @@ describe('n8n-integration-routes', () => {
   it('maps a missing employee to a structured 404', async () => {
     mocked.get.mockRejectedValue(new HttpError(404, 'Employee not found', 'not_found'));
 
-    const res = await authorized(request(buildApp()).get(`/api/integrations/n8n/${employeeId}`));
+    const res = await authorized(
+      request(buildApp()).get(`/api/integrations/n8n/employees/${employeeId}`),
+    );
 
     expect(res.status).toBe(404);
     expect(res.body).toEqual({
@@ -202,7 +210,9 @@ describe('n8n-integration-routes', () => {
       new HttpError(404, 'Employee secret.person@example.invalid not found', 'not_found'),
     );
 
-    const res = await authorized(request(buildApp()).get(`/api/integrations/n8n/${employeeId}`));
+    const res = await authorized(
+      request(buildApp()).get(`/api/integrations/n8n/employees/${employeeId}`),
+    );
 
     expect(res.status).toBe(404);
     expect(JSON.stringify(res.body)).not.toContain('secret.person');
@@ -213,7 +223,9 @@ describe('n8n-integration-routes', () => {
     const sensitiveMessage = `failed for ${key} and secret.person@example.invalid`;
     mocked.get.mockRejectedValue(new Error(sensitiveMessage));
 
-    const res = await authorized(request(buildApp()).get(`/api/integrations/n8n/${employeeId}`));
+    const res = await authorized(
+      request(buildApp()).get(`/api/integrations/n8n/employees/${employeeId}`),
+    );
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({

@@ -1,3 +1,15 @@
+/**
+ * End-to-end n8n coverage against the real Express app and PostgreSQL. No
+ * routes, middleware, services or Prisma calls are mocked.
+ *
+ * Run in isolation:
+ *   pnpm db:up && pnpm test:integration:n8n
+ *
+ * The integration setup resolves the dedicated test database from
+ * INTEGRATION_DATABASE_URL, TEST_DATABASE_URL or DATABASE_URL (refusing the
+ * development database) and applies migrations. Every test resets the test
+ * tables, and the suite resets them again before disconnecting.
+ */
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
@@ -145,7 +157,11 @@ describe('n8n employee directory integration', () => {
   });
 
   afterAll(async () => {
-    await disconnectDb();
+    try {
+      await resetDatabase();
+    } finally {
+      await disconnectDb();
+    }
   });
 
   it('returns only the allowlisted fields and records no PII in read audit rows', async () => {
@@ -153,7 +169,7 @@ describe('n8n employee directory integration', () => {
     const issued = await issueKey(app, seeded.token);
 
     const list = await request(app)
-      .get('/api/integrations/n8n')
+      .get('/api/integrations/n8n/employees')
       .set('Authorization', `Bearer ${issued.key}`);
 
     expect(list.status).toBe(200);
@@ -190,7 +206,7 @@ describe('n8n employee directory integration', () => {
     expect(serializedList).not.toContain('"L5"');
 
     const filtered = await request(app)
-      .get('/api/integrations/n8n')
+      .get('/api/integrations/n8n/employees')
       .query({
         employeeNumber: seeded.first.employee_no,
         departmentId: seeded.engineering.id,
@@ -204,7 +220,7 @@ describe('n8n employee directory integration', () => {
     expect(filtered.body.pagination).toEqual({ page: 1, pageSize: 1, total: 1, totalPages: 1 });
 
     const detail = await request(app)
-      .get(`/api/integrations/n8n/${seeded.first.id}`)
+      .get(`/api/integrations/n8n/employees/${seeded.first.id}`)
       .set('Authorization', `Bearer ${issued.key}`);
     expect(detail.status).toBe(200);
     expect(detail.body.data.employeeId).toBe(seeded.first.id);
@@ -221,7 +237,7 @@ describe('n8n employee directory integration', () => {
     }
 
     const missing = await request(app)
-      .get(`/api/integrations/n8n/${seeded.deleted.id}`)
+      .get(`/api/integrations/n8n/employees/${seeded.deleted.id}`)
       .set('Authorization', `Bearer ${issued.key}`);
     expect(missing.status).toBe(404);
     expect(missing.body.code).toBe('not_found');
@@ -252,13 +268,46 @@ describe('n8n employee directory integration', () => {
     expect(serializedAudit).not.toContain(issued.key);
   });
 
+  it('rejects missing, malformed and unknown credentials at the real endpoint', async () => {
+    const seeded = await seedDirectory();
+    const issued = await issueKey(app, seeded.token);
+
+    const rejections = [
+      await request(app).get('/api/integrations/n8n/employees'),
+      await request(app)
+        .get('/api/integrations/n8n/employees')
+        .set('Authorization', 'Bearer not-a-real-key'),
+      await request(app)
+        .get('/api/integrations/n8n/employees')
+        .set('Authorization', `Bearer pv_n8n_${'f'.repeat(64)}`),
+    ];
+
+    for (const res of rejections) {
+      expect(res.status).toBe(401);
+      expect(res.headers['cache-control']).toBe('no-store');
+      expect(res.body).toEqual({
+        error: 'Invalid or missing credential',
+        code: 'unauthorized',
+        requestId: expect.any(String),
+      });
+      expect(res.body).not.toHaveProperty('data');
+      expect(JSON.stringify(res.body)).not.toContain('Ada');
+    }
+
+    const accepted = await request(app)
+      .get('/api/integrations/n8n/employees')
+      .set('Authorization', `Bearer ${issued.key}`);
+    expect(accepted.status).toBe(200);
+    expect(accepted.body.data).toHaveLength(2);
+  });
+
   it('rejects invalid input without echoing the value', async () => {
     const seeded = await seedDirectory();
     const issued = await issueKey(app, seeded.token);
     const sentinel = 'private-person@example.invalid';
 
     const unknown = await request(app)
-      .get('/api/integrations/n8n')
+      .get('/api/integrations/n8n/employees')
       .query({ email: sentinel })
       .set('Authorization', `Bearer ${issued.key}`);
     expect(unknown.status).toBe(400);
@@ -266,7 +315,7 @@ describe('n8n employee directory integration', () => {
     expect(unknown.body).not.toHaveProperty('fields');
 
     const invalidStatus = await request(app)
-      .get('/api/integrations/n8n')
+      .get('/api/integrations/n8n/employees')
       .query({ status: sentinel })
       .set('Authorization', `Bearer ${issued.key}`);
     expect(invalidStatus.status).toBe(400);
@@ -274,7 +323,7 @@ describe('n8n employee directory integration', () => {
     expect(JSON.stringify(invalidStatus.body)).not.toContain(sentinel);
 
     const invalidDetail = await request(app)
-      .get('/api/integrations/n8n/not-a-uuid')
+      .get('/api/integrations/n8n/employees/not-a-uuid')
       .set('Authorization', `Bearer ${issued.key}`);
     expect(invalidDetail.status).toBe(400);
     expect(invalidDetail.body.fields).toEqual(['employeeId']);
@@ -337,7 +386,7 @@ describe('n8n employee directory integration', () => {
       data: { expires_at: new Date(Date.now() - 60_000) },
     });
     const expired = await request(app)
-      .get('/api/integrations/n8n')
+      .get('/api/integrations/n8n/employees')
       .set('Authorization', `Bearer ${expiring.key}`);
     expect(expired.status).toBe(401);
 
@@ -348,12 +397,12 @@ describe('n8n employee directory integration', () => {
     expect(revoked.body.credential.status).toBe('revoked');
 
     const afterRevoke = await request(app)
-      .get('/api/integrations/n8n')
+      .get('/api/integrations/n8n/employees')
       .set('Authorization', `Bearer ${revocable.key}`);
     expect(afterRevoke.status).toBe(401);
 
     const humanAtIntegration = await request(app)
-      .get('/api/integrations/n8n')
+      .get('/api/integrations/n8n/employees')
       .set('Authorization', `Bearer ${seeded.token}`);
     expect(humanAtIntegration.status).toBe(401);
 

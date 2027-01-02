@@ -45,6 +45,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:integration:n8n": "vitest run --config vitest.integration.config.ts src/test/integration/n8n-integration.integration.test.ts",
     "test:typecheck": "tsc --noEmit -p tsconfig.test.json",
     "clean": "rimraf dist tsconfig.tsbuildinfo",
     "clean:all": "rimraf --verbose dist tsconfig.tsbuildinfo node_modules coverage uploads"

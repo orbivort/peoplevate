@@ -88,8 +88,15 @@ Run tests before considering work done.
 pnpm test                 # frontend + backend unit tests
 pnpm test:coverage        # with coverage
 pnpm test:integration     # backend integration tests (run `pnpm db:up` first)
+pnpm test:integration:n8n # n8n endpoints only; uses the dedicated test database
 pnpm test:typecheck       # type-check test files
 ```
+
+Integration tests run against the dedicated test database resolved from
+`INTEGRATION_DATABASE_URL` or `TEST_DATABASE_URL` (falling back to `DATABASE_URL`); the harness
+refuses to use a database named `peoplevate`, applies migrations, and resets tables. The n8n
+suite resets the test tables before each test and again before closing the connection. Run
+`pnpm db:up` first.
 
 - Keep tests co-located with the code they cover.
 - Update or add tests for any behavior you change or add.
