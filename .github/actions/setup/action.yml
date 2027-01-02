@@ -9,7 +9,7 @@ description: Check out, install dependencies with pnpm, and generate the Prisma 
 inputs:
   node-version:
     description: Node.js version to use.
-    default: '24.19.0'
+    default: '24.24.0'
     required: false
 
 runs:
@@ -25,7 +25,7 @@ runs:
       # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.
       uses: pnpm/action-setup@v6
       with:
-        version: 11.21.0
+        version: 11.29.2
 
     - name: Setup Node.js
       # Major-version tag; Dependabot (.github/dependabot.yml) keeps it current.

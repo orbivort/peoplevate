@@ -1,66 +1,26 @@
 import { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
-import type { CookieOptions } from 'express';
 import { z } from 'zod';
+import { AuthMethod } from '#prisma';
 import { loginRateLimiter, passwordChangeRateLimiter } from '../middleware/rate-limiter.js';
 import { authenticate, getAuthUser } from '../middleware/auth.js';
 import { withAuditContext } from '../utils/audit-context.js';
+import {
+  REFRESH_TOKEN_COOKIE,
+  clearRefreshTokenCookie,
+  getRefreshTokenFromRequest,
+  setRefreshTokenCookie,
+} from '../utils/auth-cookies.js';
 import { prisma } from '../config/prisma.js';
 import { env } from '../config/env.js';
 import * as authService from '../services/auth-service.js';
+import * as oidcService from '../services/oidc-service.js';
 
 export const authRoutes: Router = Router();
 
-/**
- * Name of the httpOnly cookie carrying the refresh token. The token is never
- * exposed to client-side JavaScript (XSS mitigation; see CodeQL alert #12).
- */
-export const REFRESH_TOKEN_COOKIE = 'refresh_token';
-
-/**
- * Parse a JWT-style duration string (e.g. "15m", "7d") into milliseconds.
- * Used to keep the refresh-token cookie lifetime aligned with the token's
- * `exp` claim from JWT_REFRESH_EXPIRES_IN.
- */
-function durationToMs(duration: string): number {
-  const match = /^(\d+)([smhd])$/.exec(duration.trim());
-  if (!match) return 7 * 24 * 60 * 60 * 1000; // fall back to 7 days
-  const value = Number(match[1]);
-  switch (match[2]) {
-    case 's':
-      return value * 1000;
-    case 'm':
-      return value * 60 * 1000;
-    case 'h':
-      return value * 60 * 60 * 1000;
-    default:
-      return value * 24 * 60 * 60 * 1000; // 'd'
-  }
-}
-
-/** Cookie options for the refresh token. Shared by set and clear calls. */
-function refreshTokenCookieOptions(): CookieOptions {
-  return {
-    httpOnly: true,
-    sameSite: 'strict',
-    secure: env.NODE_ENV === 'production',
-    path: '/api/auth',
-    maxAge: durationToMs(env.JWT_REFRESH_EXPIRES_IN),
-  };
-}
-
-/** Send the refresh token to the client exclusively via an httpOnly cookie. */
-function setRefreshTokenCookie(res: Response, refreshToken: string): void {
-  res.cookie(REFRESH_TOKEN_COOKIE, refreshToken, refreshTokenCookieOptions());
-}
-
-/** Read the refresh token from the httpOnly cookie (or null when absent). */
-function getRefreshTokenFromRequest(req: Request): string | undefined {
-  // `cookie-parser` types `req.cookies` as `any`; narrow before returning.
-  const cookies = req.cookies as Record<string, unknown> | undefined;
-  const token = cookies?.[REFRESH_TOKEN_COOKIE];
-  return typeof token === 'string' ? token : undefined;
-}
+// Re-exported for existing importers/tests; the definition now lives with the
+// other auth cookie helpers in utils/auth-cookies.ts.
+export { REFRESH_TOKEN_COOKIE };
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -84,6 +44,17 @@ const setupSchema = z.object({
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1),
   newPassword: z.string().min(1),
+});
+
+/**
+ * Public login configuration for the SPA: which sign-in methods are available.
+ * Never exposes the client secret, issuer or any credential.
+ */
+authRoutes.get('/providers', (_req: Request, res: Response) => {
+  res.json({
+    password: true,
+    oidc: { enabled: oidcService.isOidcEnabled(), label: env.OIDC_LABEL },
+  });
 });
 
 authRoutes.post(
@@ -122,11 +93,18 @@ authRoutes.post('/refresh', async (req: Request, res: Response, next: NextFuncti
 authRoutes.post('/logout', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const refreshToken = getRefreshTokenFromRequest(req);
+    let federatedLogoutUrl: string | undefined;
     if (refreshToken) {
-      await authService.logout(refreshToken);
+      const authMethod = await authService.logout(refreshToken);
+      if (authMethod === AuthMethod.OIDC) {
+        federatedLogoutUrl = await oidcService.buildLogoutUrl();
+      }
     }
-    res.clearCookie(REFRESH_TOKEN_COOKIE, refreshTokenCookieOptions());
-    res.json({ message: 'Logged out' });
+    clearRefreshTokenCookie(res);
+    res.json({
+      message: 'Logged out',
+      ...(federatedLogoutUrl ? { federatedLogoutUrl } : {}),
+    });
   } catch (err) {
     next(err);
   }

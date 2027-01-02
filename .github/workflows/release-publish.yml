@@ -67,7 +67,9 @@ jobs:
             RAW="${BRANCH#release/}" # release/v1.2.3 -> v1.2.3
           fi
           TAG="v${RAW#v}"
-          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-+].+)?$ ]]; then
+          # Strict SemVer charset only: the version flows into a git tag, a
+          # shell argument and Docker tags, so no spaces or shell metacharacters.
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::Unexpected version '$RAW'. Expected 'X.Y.Z' (manual input) or 'release/vX.Y.Z' (release branch)."
             exit 1
           fi
@@ -86,8 +88,11 @@ jobs:
         # Fails the publish if package.json or CHANGELOG.md drifted from the
         # reviewed release PR (e.g. main moved ahead between PR creation and
         # merge), or when a manually dispatched version does not match the
-        # checked-out ref.
-        run: node .github/scripts/verify-release.mjs "${{ steps.version.outputs.version }}"
+        # checked-out ref. Passed through the environment, never interpolated
+        # into the command line.
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: node .github/scripts/verify-release.mjs "$RELEASE_VERSION"
 
       - name: Create and push the release tag
         env:

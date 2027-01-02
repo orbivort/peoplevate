@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 
 // Share the mock instance via vi.hoisted so the factory and the test body both
 // reference the exact same `vi.fn()`. The module under test is imported once,
-// so its three `rateLimit(...)` calls populate `rateLimitMock.mock.calls` at
+// so its four `rateLimit(...)` calls populate `rateLimitMock.mock.calls` at
 // import time — we capture them once and assert against them. Vitest 5 clears
 // mock call history before every test (`clearMocks` now defaults to true), so
 // import-time calls can only be asserted through a module-scope snapshot.
@@ -25,29 +25,40 @@ vi.mock('express-rate-limit', () => ({
 }));
 
 // Import the module under test. `env` (config) is loaded by the test setup via
-// the repository-root `.env`. The three rate-limit middleware are constructed at
+// the repository-root `.env`. The four rate-limit middleware are constructed at
 // import time.
-import { apiRateLimiter, loginRateLimiter, passwordChangeRateLimiter } from './rate-limiter.js';
+import {
+  N8N_RATE_LIMIT_PER_MIN,
+  apiRateLimiter,
+  loginRateLimiter,
+  n8nCredentialRateLimiter,
+  passwordChangeRateLimiter,
+} from './rate-limiter.js';
 
 type RateLimitOptions = {
   windowMs: number;
   max: number;
   keyGenerator?: (req: Request) => string;
-  message: { error: string };
+  message?: { error: string };
+  handler?: (req: Request, res: Response) => void;
   standardHeaders: boolean;
   legacyHeaders: boolean;
 };
 
-// The three limiter constructions recorded at import time.
+// The four limiter constructions recorded at import time.
 const apiOptions = rateLimitMock.mock.calls[0]![0] as RateLimitOptions;
 const loginOptions = rateLimitMock.mock.calls[1]![0] as RateLimitOptions;
 const passwordOptions = rateLimitMock.mock.calls[2]![0] as RateLimitOptions;
+const n8nOptions = rateLimitMock.mock.calls[3]![0] as RateLimitOptions;
 
 // Snapshot the import-time call count: `rateLimitMock.mock.calls` is emptied
 // before each test, so this is the only way to assert on module-load wiring.
 const importTimeConstructionCount = rateLimitMock.mock.calls.length;
 
-type TestRequest = Partial<Request> & { user?: { userId?: string | undefined } };
+type TestRequest = Partial<Request> & {
+  user?: { userId?: string | undefined };
+  n8nCredential?: { id?: string | undefined };
+};
 
 /** Build a minimal Express Request with optional user/IP. */
 function buildReq(overrides: TestRequest = {}): Request {
@@ -55,8 +66,8 @@ function buildReq(overrides: TestRequest = {}): Request {
 }
 
 describe('rate-limiter module', () => {
-  it('constructs all three limiters once at import time', () => {
-    expect(importTimeConstructionCount).toBe(3);
+  it('constructs all four limiters once at import time', () => {
+    expect(importTimeConstructionCount).toBe(4);
   });
 
   describe('apiRateLimiter', () => {
@@ -160,6 +171,54 @@ describe('rate-limiter module', () => {
         const req = buildReq({ ip: undefined });
 
         expect(passwordOptions.keyGenerator!(req)).toBe('unknown');
+      });
+    });
+  });
+
+  describe('n8nCredentialRateLimiter', () => {
+    it('is constructed as an express-rate-limit middleware', () => {
+      expect(n8nCredentialRateLimiter).toBeTypeOf('function');
+    });
+
+    it('uses a 1-minute window and the documented per-credential budget in normal runs', () => {
+      expect(n8nOptions.windowMs).toBe(60 * 1000);
+      expect(N8N_RATE_LIMIT_PER_MIN).toBe(60);
+      expect(n8nOptions.max).toBeGreaterThanOrEqual(N8N_RATE_LIMIT_PER_MIN);
+      expect(Number.isInteger(n8nOptions.max)).toBe(true);
+    });
+
+    it('enables standard headers and disables legacy headers', () => {
+      expect(n8nOptions.standardHeaders).toBe(true);
+      expect(n8nOptions.legacyHeaders).toBe(false);
+    });
+
+    it('keys on the credential ID and falls back to the normalized IP', () => {
+      expect(
+        n8nOptions.keyGenerator!(
+          buildReq({ n8nCredential: { id: 'credential-abc' }, ip: '203.0.113.10' }),
+        ),
+      ).toBe('credential-abc');
+      expect(n8nOptions.keyGenerator!(buildReq({ ip: '198.51.100.8' }))).toBe('198.51.100.8');
+      expect(n8nOptions.keyGenerator!(buildReq({ ip: undefined }))).toBe('unknown');
+    });
+
+    it('returns a structured 429 with a request ID', () => {
+      const res = {
+        locals: { requestId: 'request-123' },
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn(),
+      };
+
+      n8nOptions.handler?.(
+        buildReq({ n8nCredential: { id: 'credential-abc' } }),
+        res as unknown as Response,
+      );
+
+      expect(res.status).toHaveBeenCalledWith(429);
+      expect(res.json).toHaveBeenCalledWith({
+        error: 'Too many requests',
+        code: 'rate_limited',
+        requestId: 'request-123',
       });
     });
   });

@@ -4,6 +4,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { authRoutes } from './routes/auth-routes.js';
+import { oidcRoutes } from './routes/oidc-routes.js';
 import { userRoutes } from './routes/user-routes.js';
 import { departmentRoutes } from './routes/department-routes.js';
 import { positionRoutes } from './routes/position-routes.js';
@@ -27,6 +28,8 @@ import { timesheetRoutes } from './routes/timesheet-routes.js';
 import { timesheetEntryRoutes } from './routes/timesheet-entry-routes.js';
 import { projectRoutes } from './routes/project-routes.js';
 import { timesheetReportRoutes } from './routes/timesheet-report-routes.js';
+import { n8nCredentialRoutes } from './routes/n8n-credential-routes.js';
+import { n8nIntegrationRoutes } from './routes/n8n-integration-routes.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { notFoundHandler } from './middleware/not-found-handler.js';
 import { apiRateLimiter } from './middleware/rate-limiter.js';
@@ -58,6 +61,7 @@ export function createApp(): express.Express {
   // so container orchestrators and load balancers can probe freely.
   app.use('/api', apiRateLimiter);
 
+  app.use('/api/auth/oidc', oidcRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/departments', departmentRoutes);
@@ -82,6 +86,8 @@ export function createApp(): express.Express {
   app.use('/api/timesheet-entries', timesheetEntryRoutes);
   app.use('/api/projects', projectRoutes);
   app.use('/api/reports/timesheets', timesheetReportRoutes);
+  app.use('/api/n8n-credentials', n8nCredentialRoutes);
+  app.use('/api/integrations/n8n', n8nIntegrationRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

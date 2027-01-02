@@ -1,17 +1,16 @@
 # Peoplevate — published-image Docker Compose deployment.
 #
 # Runs the container images published by the Release workflow (GHCR) instead of
-# building from this checkout. Pick this file when the host has no source tree,
-# Node toolchain or build cache:
+# building from this checkout. Pick this file when the host has no Node
+# toolchain or Docker build cache. Use the wrapper so the image tag stays in
+# sync with the root package.json version (2.1.2 -> v2.1.2):
 #
-#   docker compose -f docker-compose.images.yml pull
-#   docker compose -f docker-compose.images.yml up -d
-#   docker compose -f docker-compose.images.yml ps
+#   pnpm docker:images:pull   # or: sh scripts/docker-images.sh pull
+#   pnpm docker:images:up     # or: sh scripts/docker-images.sh up -d
+#   pnpm docker:images:ps     # or: sh scripts/docker-images.sh ps
 #
-# Root-script equivalents: pnpm docker:images:pull / docker:images:up /
-# docker:images:down / docker:images:logs. The source-build sibling is
-# docker-compose.yml (pnpm docker:prod); both are production stacks, they
-# differ only in where the images come from.
+# The source-build sibling is docker-compose.yml (pnpm docker:prod); both are
+# production stacks, they differ only in where the images come from.
 #
 # Images (three, all built from the same release tag):
 #   <registry>/backend:<tag>   API runtime (tsx, non-root, healthcheck)
@@ -22,9 +21,15 @@
 # Prisma CLI: without it a published-image deployment could not apply schema
 # migrations at all.
 #
-# Registry and tag are read from `.env` (same file as every other entry point):
+# Registry is read from `.env` (same file as every other entry point):
 #   PEOPLEVATE_IMAGE_REGISTRY=ghcr.io/orbivort/peoplevate
-#   PEOPLEVATE_IMAGE_TAG=v2.0.0        # a tag, or tag@sha256:<digest> to pin
+#
+# The tag is never read from `.env`. scripts/docker-images.sh derives it from
+# the root package.json version (`v<version>`) and exports the internal
+# PEOPLEVATE_IMAGE_TAG variable; `--tag <tag|tag@sha256:digest>` overrides it
+# for rollbacks or digest pinning. The variable is required here with no
+# implicit `latest` fallback, so invoking compose directly without the wrapper
+# fails closed instead of silently pulling a moving tag.
 #
 # This file mirrors docker-compose.yml service-for-service (same env wiring,
 # volumes, healthchecks and hardening) minus the `build:` blocks; keep the two
@@ -54,7 +59,7 @@ services:
       # credentials come from DATABASE_URL in the backend service.
       POSTGRES_DB: ${POSTGRES_DB:-peoplevate}
       POSTGRES_USER: ${POSTGRES_USER:-peoplevate}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-peoplevate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
     volumes:
       # PostgreSQL 18+ images require a single mount at /var/lib/postgresql;
       # data is stored in a major-version subdirectory underneath it.
@@ -75,18 +80,18 @@ services:
   # waits for it to exit successfully, so a failed migration blocks startup
   # instead of serving traffic against an outdated schema.
   migrate:
-    image: ${PEOPLEVATE_IMAGE_REGISTRY:-ghcr.io/orbivort/peoplevate}/migrate:${PEOPLEVATE_IMAGE_TAG:-latest}
+    image: ${PEOPLEVATE_IMAGE_REGISTRY:-ghcr.io/orbivort/peoplevate}/migrate:${PEOPLEVATE_IMAGE_TAG:?PEOPLEVATE_IMAGE_TAG is required; run via scripts/docker-images.sh (derives v<version> from package.json) or pass --tag}
     restart: 'no'
     logging: *default-logging
     depends_on:
       db:
         condition: service_healthy
-    env_file:
-      - .env
     environment:
       NODE_ENV: production
-      # Resolve the DB via the Compose network hostname, not localhost.
-      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:-peoplevate}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
+      # Resolve the DB via the Compose network hostname, not localhost. The
+      # migration job receives only the database URL, not application secrets
+      # (JWT_SECRET, FIELD_ENCRYPTION_KEY) from .env.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -95,7 +100,7 @@ services:
       - peoplevate-net
 
   backend:
-    image: ${PEOPLEVATE_IMAGE_REGISTRY:-ghcr.io/orbivort/peoplevate}/backend:${PEOPLEVATE_IMAGE_TAG:-latest}
+    image: ${PEOPLEVATE_IMAGE_REGISTRY:-ghcr.io/orbivort/peoplevate}/backend:${PEOPLEVATE_IMAGE_TAG:?PEOPLEVATE_IMAGE_TAG is required; run via scripts/docker-images.sh (derives v<version> from package.json) or pass --tag}
     container_name: peoplevate-backend
     restart: unless-stopped
     logging: *default-logging
@@ -111,7 +116,7 @@ services:
       PORT: 4000
       # Frontend origin served by Nginx. Override if you use a custom domain.
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:-peoplevate}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplevate}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:-peoplevate}?schema=public
 
       # Secrets (>=32 chars) — MUST be set in .env, never in this file.
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required (>=32 chars)}
@@ -158,7 +163,7 @@ services:
       - peoplevate-net
 
   frontend:
-    image: ${PEOPLEVATE_IMAGE_REGISTRY:-ghcr.io/orbivort/peoplevate}/frontend:${PEOPLEVATE_IMAGE_TAG:-latest}
+    image: ${PEOPLEVATE_IMAGE_REGISTRY:-ghcr.io/orbivort/peoplevate}/frontend:${PEOPLEVATE_IMAGE_TAG:?PEOPLEVATE_IMAGE_TAG is required; run via scripts/docker-images.sh (derives v<version> from package.json) or pass --tag}
     container_name: peoplevate-frontend
     restart: unless-stopped
     logging: *default-logging

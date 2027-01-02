@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, beforeAll, afterAll } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -93,6 +93,18 @@ afterEach(() => {
 });
 
 describe('LeaveHolidaysPage', () => {
+  // Pin the clock so year fixtures and the calendar month stay deterministic
+  // regardless of when the suite runs. Only Date is faked; real timers keep
+  // findByText/userEvent working normally.
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-06-15T12:00:00.000Z'));
+  });
+
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
   it('renders the heading and shows the management controls for HR/Admin', () => {
     render(<LeaveHolidaysPage />);
     expect(screen.getByRole('heading', { name: /leave & holidays/i })).toBeInTheDocument();

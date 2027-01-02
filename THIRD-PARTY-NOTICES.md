@@ -11,8 +11,8 @@ plugins) are not part of any distributed artifact and are therefore omitted.
 
 | Component            | Version     | License            | Copyright                                                                        |
 | -------------------- | ----------- | ------------------ | -------------------------------------------------------------------------------- |
-| Node.js              | 24.19.0     | MIT                | Node.js contributors; Joyent, Inc. and other Node contributors                   |
-| pnpm                 | 11.21.0     | MIT                | Zoltan Kochan and other contributors; Rico Sta. Cruz and other contributors      |
+| Node.js              | 24.24.0     | MIT                | Node.js contributors; Joyent, Inc. and other Node contributors                   |
+| pnpm                 | 11.29.2     | MIT                | Zoltan Kochan and other contributors; Rico Sta. Cruz and other contributors      |
 | PostgreSQL           | 18-alpine   | PostgreSQL License | PostgreSQL Global Development Group; The Regents of the University of California |
 | Nginx (unprivileged) | 1.31-alpine | BSD-2-Clause       | Igor Sysoev; Nginx, Inc.                                                         |
 

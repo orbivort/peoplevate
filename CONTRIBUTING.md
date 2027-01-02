@@ -88,8 +88,15 @@ Run tests before considering work done.
 pnpm test                 # frontend + backend unit tests
 pnpm test:coverage        # with coverage
 pnpm test:integration     # backend integration tests (run `pnpm db:up` first)
+pnpm test:integration:n8n # n8n endpoints only; uses the dedicated test database
 pnpm test:typecheck       # type-check test files
 ```
+
+Integration tests run against the dedicated test database resolved from
+`INTEGRATION_DATABASE_URL` or `TEST_DATABASE_URL` (falling back to `DATABASE_URL`); the harness
+refuses to use a database named `peoplevate`, applies migrations, and resets tables. The n8n
+suite resets the test tables before each test and again before closing the connection. Run
+`pnpm db:up` first.
 
 - Keep tests co-located with the code they cover.
 - Update or add tests for any behavior you change or add.
@@ -235,13 +242,16 @@ checks locally or approve workflows from the Actions tab if prompted.
 Merging the release PR triggers **Publish Release** (`release-publish.yml`),
 which verifies `package.json` and `CHANGELOG.md` match the release version,
 tags `main` with an annotated `vX.Y.Z` tag, and dispatches the existing
-**Release** (`release.yml`) workflow for the tag. That workflow then builds
-and publishes three Docker images to GHCR — `backend`, `frontend` and the
-one-shot `migrate` job — each with a signed provenance attestation and an
-SBOM. The workflow then pulls the published tags back, scans them for
-fixable CRITICAL vulnerabilities, and signs the digests keylessly with cosign
-only if every scan passed; nothing is signed or released otherwise. Finally it
-creates the GitHub Release with the reviewed changelog section as its body. See
+**Release** (`release.yml`) workflow for the tag. That workflow first runs the
+CI checks (`pnpm run ci`) against the tagged commit, then builds and publishes
+three Docker images to GHCR — `backend`, `frontend` and the one-shot `migrate`
+job — each with a signed provenance attestation and an SBOM. It then pulls the
+published digests back, scans them for fixable CRITICAL vulnerabilities, and
+signs those same digests keylessly with cosign only if every scan passed;
+nothing is signed or released otherwise. Setting the `SKIP_IMAGE_SCAN`
+repository variable to `true` skips both the scan and the signature for an
+urgent fix. Finally it creates the GitHub Release with the reviewed changelog
+section as its body. See
 [docs/deployment.md](./docs/deployment.md#11-published-container-images) for
 how operators consume them.
 

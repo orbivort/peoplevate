@@ -6,13 +6,14 @@ developers who install and run the product.
 
 ## Documentation Set
 
-| Document                                      | Audience                           | Purpose                                                                                                             |
-| --------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [Usage Guide](./usage-guide.md)               | All users, HR, managers, admins    | How to use each functional module, role-based workflows, and frontend routes. Start here.                           |
-| [Roles & Permissions](./roles-permissions.md) | Admins, HR managers, operators     | The RBAC role matrix and capability mapping across the system.                                                      |
-| [API Overview](./api-overview.md)             | Developers maintaining the web app | Internal REST reference for the backend API.                                                                        |
-| [Architecture](./architecture.md)             | Developers, DevOps, maintainers    | Repository map, dependency rule, configuration flow, and development/production topologies.                         |
-| [Deployment](./deployment.md)                 | Operators, DevOps, admins          | How to deploy and operate Peoplevate in production, including the Compose stack and the published container images. |
+| Document                                      | Audience                                  | Purpose                                                                                                             |
+| --------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [Usage Guide](./usage-guide.md)               | All users, HR, managers, admins           | How to use each functional module, role-based workflows, and frontend routes. Start here.                           |
+| [Roles & Permissions](./roles-permissions.md) | Admins, HR managers, operators            | The RBAC role matrix and capability mapping across the system.                                                      |
+| [API Overview](./api-overview.md)             | Developers maintaining the web app        | Internal REST reference for the backend API.                                                                        |
+| [n8n Integration](./n8n-integration.md)       | Admins, operators, integration developers | Fixed read-only employee directory, credential lifecycle, limits and data-handling requirements.                    |
+| [Architecture](./architecture.md)             | Developers, DevOps, maintainers           | Repository map, dependency rule, configuration flow, and development/production topologies.                         |
+| [Deployment](./deployment.md)                 | Operators, DevOps, admins                 | How to deploy and operate Peoplevate in production, including the Compose stack and the published container images. |
 
 ## Where Things Live
 

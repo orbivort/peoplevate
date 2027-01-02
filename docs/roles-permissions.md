@@ -22,6 +22,19 @@ that governs what each role can do.
 
 ---
 
+## Single Sign-On Role Mapping
+
+When OIDC SSO is enabled, Keycloak group membership can update a user's Peoplevate role on
+each successful SSO login. `OIDC_ROLE_MAP` maps each local role to a list of group names
+(claim path configured by `OIDC_ROLES_CLAIM`, default `groups`). Only roles explicitly listed
+in the map are granted. If several mapped groups are present, precedence is
+**Admin > HR Manager > Manager > Employee**. A user with no matching mapped group keeps their
+existing local role — SSO never invents a role, auto-creates an account, or grants `ADMIN`
+unless that mapping is configured. Role changes made by SSO require the same audited path as
+manual role changes; later removals from a group do not demote the user automatically.
+
+---
+
 ## Capability Matrix
 
 The following table lists every capability enforced by the system and which roles hold it.

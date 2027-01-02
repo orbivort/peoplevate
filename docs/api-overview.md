@@ -1,9 +1,10 @@
 # Peoplevate API Overview
 
 Peoplevate exposes a REST API under the base path `/api/<resource>`, used by the bundled web app.
-All endpoints, except public authentication and health-check routes, require a valid **Bearer**
-access token. There are no public API keys, scopes or webhooks yet; third-party integrations are
-not supported (see [what Peoplevate is not](../README.md#what-peoplevate-is-not)).
+Human endpoints require a valid Bearer access token. A separate, fixed read-only surface for n8n
+uses Admin-issued machine credentials. There is no general public API, configurable API scope or
+webhook support yet (see [what Peoplevate is not](../README.md#what-peoplevate-is-not) and the
+[n8n integration](./n8n-integration.md)).
 
 This document is an overview and endpoint index.
 
@@ -13,13 +14,15 @@ This document is an overview and endpoint index.
 
 - **Base URL (dev):** `http://localhost:4000/api`
 - **Health check:** `GET /health` (no auth)
-- **Authentication:** `Authorization: Bearer <accessToken>`
+- **Authentication:** `Authorization: Bearer <accessToken>` for human sessions; a separate
+  Bearer key for `/api/integrations/n8n/employees`
 - **Refresh:** access tokens expire (default 15 min); use the refresh endpoint to obtain a
   new access token. The refresh token is delivered as an `httpOnly`, `SameSite=Strict`
   cookie scoped to `/api/auth` and is never present in JSON response bodies.
-- **Rate limiting:** login and password-change endpoints are rate-limited.
-- **Audit:** every mutation records an audit log entry; record views are not audited, and the log
-  has no hash chain yet.
+- **Rate limiting:** login and password-change endpoints have stricter limits; n8n reads have a
+  per-credential budget in addition to the per-IP baseline.
+- **Audit:** every mutation records an audit log entry. Human employee record views are not
+  audited; n8n directory reads are. The log still has no hash chain.
 
 ---
 
@@ -29,7 +32,10 @@ This document is an overview and endpoint index.
 | ------ | --------------------------- | ---------------------------------------------------------------------------------------------- | ---- |
 | `POST` | `/api/auth/login`           | Sign in with email/password; returns `{ accessToken, user }` and sets the refresh-token cookie | No   |
 | `POST` | `/api/auth/refresh`         | Exchange the refresh-token cookie for a new access token (rotates the cookie)                  | No   |
-| `POST` | `/api/auth/logout`          | Revoke the refresh-token cookie server-side and clear the cookie                               | No   |
+| `GET`  | `/api/auth/providers`       | Enabled sign-in methods: `{ password, oidc: { enabled, label } }` (no secrets)                 | No   |
+| `GET`  | `/api/auth/oidc/start`      | Begin OIDC authorization-code + PKCE login (`?returnTo=`), redirects to the provider           | No   |
+| `GET`  | `/api/auth/oidc/callback`   | Provider callback: exchange code, verify ID token, link/activate account, set refresh cookie   | No   |
+| `POST` | `/api/auth/logout`          | Revoke the refresh-token cookie, clear it; returns `federatedLogoutUrl` for OIDC sessions      | No   |
 | `POST` | `/api/auth/forgot-password` | Request a password reset email                                                                 | No   |
 | `POST` | `/api/auth/reset-password`  | Reset a password with a token                                                                  | No   |
 | `POST` | `/api/auth/setup`           | Activate an invited account with a setup token                                                 | No   |
@@ -174,6 +180,35 @@ payload — cannot read it. The frontend keeps the access token in memory only a
 performs automatic token refresh on `401` responses (and on page load via the cookie),
 invoking a session expiry handler when refresh fails.
 
+When OIDC SSO is enabled, `GET /api/auth/oidc/start` redirects to the provider with
+`state`, `nonce` and PKCE S256 material stored in an encrypted, `httpOnly`, `SameSite=Lax`
+cookie scoped to `/api/auth/oidc`. The callback completes the local session using the same
+refresh-token model; failed attempts redirect to `/login?sso_error=<code>` where `<code>` is
+one of `sso_denied`, `sso_invalid_response`, `sso_no_account`, `sso_account_disabled` or
+`sso_unavailable`. OIDC sessions store the provider refresh token encrypted and redeem it on
+each local refresh; provider rejection revokes the local session family with
+`401 OIDC_SESSION_EXPIRED`. `POST /api/auth/logout` then returns a `federatedLogoutUrl` when
+the provider supports RP-initiated logout.
+
+---
+
+## n8n Integration (`/api/integrations/n8n`)
+
+A fixed read-only employee directory for n8n. An active Admin issues an expiring machine
+credential through `/api/n8n-credentials`; it can only call the two GET routes below and cannot
+call human API routes. Human tokens cannot call these routes.
+
+| Method | Path                                          | Purpose                                                                |
+| ------ | --------------------------------------------- | ---------------------------------------------------------------------- |
+| `GET`  | `/api/integrations/n8n/employees`             | Paged list filtered by employee number, department, job role or status |
+| `GET`  | `/api/integrations/n8n/employees/:employeeId` | One employee by UUID                                                   |
+
+Responses contain only employee ID, employee number, name, job role, department and employment
+status. Contact details, demographics, government IDs, salary, emergency contacts and account
+data are never selected or returned. Reads are appended to the audit log without filters or
+returned records. See [n8n Integration](./n8n-integration.md) for credential setup, rotation,
+the exact contract, limits and the n8n retention warning.
+
 ---
 
 ## Errors
@@ -190,13 +225,20 @@ Errors are returned with an appropriate HTTP status code and a JSON body. Common
 | `429`  | Rate limit exceeded                                                                            |
 | `500`  | Server error                                                                                   |
 
-Typical error body: `{ "error": "<message>" }`.
+Typical error body: `{ "error": "<message>" }`. The n8n endpoints additionally include a stable
+`code` and `requestId`, and validation responses may include `fields`; see
+[n8n Integration](./n8n-integration.md#errors-and-limits).
 
 ---
 
 ## Security Considerations
 
-- PII and salary fields are **encrypted at rest** and never returned in plaintext to
-  unauthorized roles.
-- Use HTTPS in production.
+- Salary and national ID fields are encrypted at rest. Other employee fields, including email,
+  phone, address and date of birth, are plaintext database columns protected by database access
+  controls; do not describe all employee PII as encrypted at rest. Authorized HR/Admin reads can
+  return those fields.
+- The n8n endpoint does not read those fields. Its credentials are hashed at rest, expire,
+  can be revoked immediately and are restricted to that fixed read surface.
+- Use HTTPS in production and prevent proxies from logging authorization headers or response
+  bodies.
 - Rotate `JWT_SECRET` and `FIELD_ENCRYPTION_KEY` carefully; see [Deployment](./deployment.md).

@@ -30,10 +30,10 @@
     "performance-management",
     "offboarding"
   ],
-  "packageManager": "pnpm@11.21.0",
+  "packageManager": "pnpm@11.29.2",
   "engines": {
-    "node": "^24.19.0",
-    "pnpm": "^11.21.0"
+    "node": "^24.24.0",
+    "pnpm": "^11.29.2"
   },
   "scripts": {
     "contracts:build": "pnpm --filter @peoplevate/contracts build",
@@ -63,6 +63,7 @@
     "db:down": "docker compose -f docker-compose.db.yml down",
     "db:logs": "docker compose -f docker-compose.db.yml logs -f db",
     "db:reset": "docker compose -f docker-compose.db.yml down -v && pnpm db:up",
+    "db:backup": "sh scripts/backup-db.sh",
     "docker:dev": "pnpm contracts:build && docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build",
     "docker:dev:down": "docker compose -f docker-compose.yml -f docker-compose.dev.yml down",
     "docker:dev:logs": "docker compose -f docker-compose.yml -f docker-compose.dev.yml logs -f",
@@ -70,10 +71,11 @@
     "docker:seed": "docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile tools run --rm seed",
     "docker:config": "docker compose -f docker-compose.yml -f docker-compose.dev.yml config",
     "docker:prod": "docker compose up --build",
-    "docker:images:pull": "docker compose -f docker-compose.images.yml pull",
-    "docker:images:up": "docker compose -f docker-compose.images.yml up -d",
-    "docker:images:down": "docker compose -f docker-compose.images.yml down",
-    "docker:images:logs": "docker compose -f docker-compose.images.yml logs -f",
+    "docker:images:pull": "sh scripts/docker-images.sh pull",
+    "docker:images:up": "sh scripts/docker-images.sh up -d",
+    "docker:images:down": "sh scripts/docker-images.sh down",
+    "docker:images:logs": "sh scripts/docker-images.sh logs -f",
+    "docker:images:ps": "sh scripts/docker-images.sh ps",
     "audit": "pnpm audit --registry https://registry.npmjs.org/",
     "outdated": "pnpm outdated --recursive",
     "clean": "pnpm -r --parallel run clean",
@@ -87,6 +89,7 @@
     "test:contracts": "pnpm --filter @peoplevate/contracts test",
     "test:contracts:coverage": "pnpm --filter @peoplevate/contracts test:coverage",
     "test:api:integration": "pnpm --filter @peoplevate/api test:integration",
+    "test:integration:n8n": "pnpm --filter @peoplevate/api test:integration:n8n",
     "test:e2e": "pnpm --filter @peoplevate/e2e e2e",
     "test:e2e:install": "pnpm --filter @peoplevate/e2e install:browsers",
     "test": "pnpm contracts:build && pnpm --filter @peoplevate/contracts test && pnpm test:web && pnpm test:api",

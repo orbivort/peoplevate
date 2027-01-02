@@ -2,6 +2,7 @@ import { useEffect, useCallback, useMemo, useRef, useState, type ReactNode } fro
 
 import { AuthContext, type AuthContextValue } from '@/contexts/auth-context';
 import { authStorage } from '@/lib/auth-storage';
+import { redirectTo } from '@/lib/redirect';
 import { authRepo, employeeRepo } from '@/lib/api/repositories';
 import { registerSessionExpiredHandler } from '@/lib/api-client';
 import { isRealBackend, mapRole } from '@/data/data-layer';
@@ -9,6 +10,21 @@ import { employees, permissionMatrix } from '@/data/mock-data';
 import type { Employee, Role, User } from '@/types';
 
 const STORAGE_KEY = 'elms-auth-user';
+
+/**
+ * Only an absolute http(s) URL is accepted for the provider end-session
+ * redirect, so an unexpected value can never navigate to a script URL.
+ */
+function safeFederatedLogoutUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string' || raw === '') return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol === 'https:' || url.protocol === 'http:') return url.toString();
+  } catch {
+    // not an absolute URL — ignore it and keep the local logout only
+  }
+  return null;
+}
 
 /** Build a frontend User from a backend login response user object. */
 function toUser(apiUser: {
@@ -185,12 +201,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    let federatedLogoutUrl: string | null = null;
     if (isRealBackend()) {
       authStorage.clear();
       // The backend revokes the refresh token from its httpOnly cookie — no
-      // token material is sent in the request body.
+      // token material is sent in the request body. For OIDC sessions it also
+      // returns the provider end-session URL so the Keycloak SSO session ends.
       try {
-        await authRepo.logout();
+        const result = await authRepo.logout();
+        federatedLogoutUrl = safeFederatedLogoutUrl(result?.federatedLogoutUrl);
       } catch {
         // ignore — local logout still proceeds
       }
@@ -204,6 +223,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading: false,
       mode: isRealBackend() ? 'api' : 'mock',
     });
+    if (federatedLogoutUrl) {
+      redirectTo(federatedLogoutUrl);
+    }
   }, []);
 
   const hasPermission = useCallback(

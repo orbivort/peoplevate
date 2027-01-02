@@ -24,6 +24,14 @@ enum UserStatus {
   DEACTIVATED
 }
 
+/// How a local session was established. Internal to the API (not an API wire
+/// value), used to decide whether a refresh token belongs to an OIDC login and
+/// must be re-validated with the identity provider.
+enum AuthMethod {
+  PASSWORD
+  OIDC
+}
+
 model User {
   id                   String       @id @default(uuid())
   email                String       @unique
@@ -36,6 +44,10 @@ model User {
   setup_token_expires  DateTime?
   reset_token          String?
   reset_token_expires  DateTime?
+  // OIDC identity binding: immutable (issuer, subject) from the ID token. Null
+  // until the user signs in via SSO for the first time.
+  oidc_issuer          String?
+  oidc_subject         String?
   created_at           DateTime     @default(now())
   updated_at           DateTime     @updatedAt
   deleted_at           DateTime?
@@ -52,23 +64,48 @@ model User {
   breach_notifications DataBreachNotification[] @relation("BreachNotificationCreator")
   consent_records      ConsentRecord[] @relation("ConsentSubject")
   anomalies_reviewed   AnomalyAlert[] @relation("AnomalyReviewer")
+  n8n_credentials      N8nCredential[] @relation("N8nCredentialCreator")
 
   @@index([email])
+  @@unique([oidc_issuer, oidc_subject])
 }
 
 model RefreshToken {
-  id          String   @id @default(uuid())
-  user_id     String
-  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  token_hash  String   @unique
-  family_id   String
-  revoked     Boolean  @default(false)
-  expires_at  DateTime
-  created_at  DateTime @default(now())
-  updated_at  DateTime @updatedAt
+  id                 String     @id @default(uuid())
+  user_id            String
+  user               User       @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  token_hash         String     @unique
+  family_id          String
+  revoked            Boolean    @default(false)
+  expires_at         DateTime
+  // Only set for OIDC login sessions: the provider refresh token, encrypted at
+  // rest with FIELD_ENCRYPTION_KEY. Re-validated (and rotated) on local refresh
+  // so that disabling the user in Keycloak ends the local session promptly.
+  auth_method        AuthMethod @default(PASSWORD)
+  oidc_refresh_token String?
+  created_at         DateTime   @default(now())
+  updated_at         DateTime   @updatedAt
 
   @@index([user_id])
   @@index([family_id])
+}
+
+/// A machine credential for the fixed n8n employee-directory read surface.
+/// Only the SHA-256 hash of the bearer key is stored; the key itself is
+/// returned once at creation and can never be recovered from this row.
+model N8nCredential {
+  id            String    @id @default(uuid())
+  key_hash      String    @unique
+  key_prefix    String
+  label         String?
+  created_by_id String?
+  created_by    User?     @relation("N8nCredentialCreator", fields: [created_by_id], references: [id], onDelete: SetNull)
+  created_at    DateTime  @default(now())
+  expires_at    DateTime
+  last_used_at  DateTime?
+  revoked_at    DateTime?
+
+  @@index([revoked_at])
 }
 
 // ──────────────────────────────────────────────
@@ -349,6 +386,7 @@ enum AuditEntity {
   TIMESHEET_ENTRY
   PROJECT
   PROJECT_TASK
+  INTEGRATION_CREDENTIALS
 }
 
 model AuditLog {

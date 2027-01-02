@@ -1,0 +1,334 @@
+{
+  "realm": "peoplevate-e2e",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": false,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "defaultSignatureAlgorithm": "RS256",
+  "clients": [
+    {
+      "clientId": "peoplevate",
+      "name": "Peoplevate (E2E)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "peoplevate-e2e-client-secret",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://localhost:5173/api/auth/oidc/callback",
+        "http://localhost:5175/api/auth/oidc/callback"
+      ],
+      "webOrigins": ["http://localhost:5173", "http://localhost:5175"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/login##http://localhost:5175/login"
+      },
+      "defaultClientScopes": ["profile", "email", "groups"],
+      "optionalClientScopes": ["offline_access"]
+    }
+  ],
+  "clientScopes": [
+    {
+      "name": "groups",
+      "description": "Group membership claim consumed by Peoplevate role mapping",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "false",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "groups",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile",
+      "description": "Standard OIDC profile claims",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "username",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "username",
+            "claim.name": "preferred_username",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "false"
+          }
+        },
+        {
+          "name": "full name",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-full-name-mapper",
+          "consentRequired": false,
+          "config": {
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "given name",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "firstName",
+            "claim.name": "given_name",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "false"
+          }
+        },
+        {
+          "name": "family name",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "lastName",
+            "claim.name": "family_name",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "email",
+      "description": "Standard OIDC email claims",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "email",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "email",
+            "claim.name": "email",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "false"
+          }
+        },
+        {
+          "name": "email verified",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "emailVerified",
+            "claim.name": "email_verified",
+            "jsonType.label": "boolean",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "name": "pv-admins",
+      "path": "/pv-admins"
+    },
+    {
+      "name": "pv-hr",
+      "path": "/pv-hr"
+    },
+    {
+      "name": "pv-managers",
+      "path": "/pv-managers"
+    },
+    {
+      "name": "pv-employees",
+      "path": "/pv-employees"
+    },
+    {
+      "name": "pv-unmapped",
+      "path": "/pv-unmapped"
+    }
+  ],
+  "users": [
+    {
+      "username": "employee@example.com",
+      "email": "employee@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "E2E",
+      "lastName": "Employee",
+      "requiredActions": [],
+      "groups": ["/pv-employees"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Employee@12345!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "sso.employee@example.com",
+      "email": "sso.employee@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Sso",
+      "lastName": "Employee",
+      "requiredActions": [],
+      "groups": ["/pv-employees"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "SsoEmployee@12345!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "sso.manager@example.com",
+      "email": "sso.manager@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Sso",
+      "lastName": "Manager",
+      "requiredActions": [],
+      "groups": ["/pv-managers"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "SsoManager@12345!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "sso.admin@example.com",
+      "email": "sso.admin@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Sso",
+      "lastName": "Admin",
+      "requiredActions": [],
+      "groups": ["/pv-admins"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "SsoAdmin@12345!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "sso.pending@example.com",
+      "email": "sso.pending@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Sso",
+      "lastName": "Pending",
+      "requiredActions": [],
+      "groups": ["/pv-employees"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "SsoPending@12345!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "sso.disabled@example.com",
+      "email": "sso.disabled@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Sso",
+      "lastName": "Disabled",
+      "requiredActions": [],
+      "groups": ["/pv-employees"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "SsoDisabled@12345!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "sso.unknown@example.com",
+      "email": "sso.unknown@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Sso",
+      "lastName": "Unknown",
+      "requiredActions": [],
+      "groups": ["/pv-employees"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "SsoUnknown@12345!",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "sso.unmapped@example.com",
+      "email": "sso.unmapped@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Sso",
+      "lastName": "Unmapped",
+      "requiredActions": [],
+      "groups": ["/pv-unmapped"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "SsoUnmapped@12345!",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

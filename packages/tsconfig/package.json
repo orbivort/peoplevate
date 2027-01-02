@@ -17,7 +17,7 @@
     "./react.json": "./react.json"
   },
   "engines": {
-    "node": "^24.19.0"
+    "node": "^24.24.0"
   },
   "scripts": {
     "clean": "rimraf dist build out coverage",

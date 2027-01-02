@@ -70,9 +70,10 @@ triggers, but it has no hash chain, no external anchor and no verification endpo
 owner can disable those triggers, truncate the table or rewrite rows without leaving a trace. Read
 "audit trail" here as _comprehensive recording_, not yet as _tamper evidence_.
 
-Separately, record views are not audited: the trail captures who changed, downloaded, exported or
-erased data, not who opened an employee record or a salary field. Sensitive-read auditing is a
-roadmap item, not a shipped control.
+Separately, human record views are not audited: the trail captures who changed, downloaded,
+exported or erased data, not who opened an employee record or a salary field. The fixed n8n
+employee-directory read is audited, but sensitive human reads remain a roadmap item, not a
+shipped control.
 
 Making the log tamper-evident — per-entry hash chaining, a periodic anchor to an append-only sink,
 and a verification command — is the highest-priority engineering item in this repository. The
@@ -83,14 +84,14 @@ position depends on it, and it is not yet built.
 Each boundary below is a deliberate trade that protects the position. They are listed here so that
 nobody discovers them in a demo.
 
-| Boundary                                                                                         | Why it is deliberate                                                                                                                                                                                 |
-| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **No payroll, benefits, expenses, asset provisioning, e-signature, helpdesk or shift rostering** | Module breadth is the incumbent's game, and payroll is where breadth comparisons are decided. Payroll calculation, payslips and statutory filing stay with your accountant, ERP or payroll provider. |
-| **Single legal entity, single currency, English UI**                                             | The data model records one organisation on one host. Multi-entity groups need separate deployments until a policy layer exists.                                                                      |
-| **No public API, API keys or webhooks yet**                                                      | Application, not platform: the API serves this product's own front end. Scoped, audited API access is planned, because third-party reads should be evidence too.                                     |
-| **No MFA, no SAML/OIDC single sign-on, no custom roles**                                         | Four fixed roles are a design choice that suits a 100-person organisation and excludes some larger ones. Identity hardening is a prerequisite we have not shipped.                                   |
-| **No SOC 2 or ISO 27001 attestation**                                                            | You can inspect the controls and the signed artefacts. You cannot yet cite a certification about the vendor.                                                                                         |
-| **Single-host deployment only**                                                                  | No high availability, no Kubernetes, no object storage. Production-shaped for one server, not enterprise-shaped.                                                                                     |
+| Boundary                                                                                         | Why it is deliberate                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **No payroll, benefits, expenses, asset provisioning, e-signature, helpdesk or shift rostering** | Module breadth is the incumbent's game, and payroll is where breadth comparisons are decided. Payroll calculation, payslips and statutory filing stay with your accountant, ERP or payroll provider.                                                  |
+| **Single legal entity, single currency, English UI**                                             | The data model records one organisation on one host. Multi-entity groups need separate deployments until a policy layer exists.                                                                                                                       |
+| **No general public API or webhooks**                                                            | Application, not platform: the API serves this product's own front end. One fixed, read-only n8n employee-directory endpoint exists with expiring Admin-issued credentials and basic fields only; broader scoped API access and webhooks are planned. |
+| **No MFA, no SAML single sign-on, no custom roles**                                              | OIDC single sign-on through one Keycloak realm ships; MFA, SAML and custom roles do not. Four fixed roles are a design choice that suits a 100-person organisation and excludes some larger ones.                                                     |
+| **No SOC 2 or ISO 27001 attestation**                                                            | You can inspect the controls and the signed artefacts. You cannot yet cite a certification about the vendor.                                                                                                                                          |
+| **Single-host deployment only**                                                                  | No high availability, no Kubernetes, no object storage. Production-shaped for one server, not enterprise-shaped.                                                                                                                                      |
 
 If the only criterion is licence cost, a free alternative is the right answer: we do not compete
 there.
@@ -101,9 +102,11 @@ Ordered by what the position needs, not by what is easiest:
 
 1. **Tamper-evident audit log** — hash chain, append-only anchor, verification endpoint and CLI.
 2. **Sensitive-read auditing** — record which users viewed salary and identity documents.
-3. **MFA (TOTP) and OIDC single sign-on**, then SAML; custom roles and field-level grants.
+3. **MFA (TOTP) and SAML** — OIDC single sign-on through Keycloak is shipped; custom roles and field-level grants remain to build.
 4. **Backup, restore and upgrade runbook** with tested RTO/RPO, plus a documented key rotation.
-5. **Scoped, read-only API keys** whose reads are audited.
+5. **Broader read-only API access beyond n8n** — the fixed n8n employee directory ships with
+   expiring credentials and read auditing; general API scopes, webhooks and credential
+   self-service remain to build.
 6. **Deletion evidence** — a certificate that a retention purge actually happened.
 7. **Third-party attestation** and a published penetration-test summary.
 8. **Localisation** — a second language, currency and per-employee timezone.
@@ -164,7 +167,7 @@ a pilot.
 ## Prerequisites
 
 - **Docker Engine 24+** with Docker Compose v2 (database container, and the full stack)
-- **Node.js** `^24` and **pnpm** `^11` (pinned as `pnpm@11.21.0`) for local development
+- **Node.js** `^24` and **pnpm** `^11` (pinned as `pnpm@11.29.2`) for local development
 
 A local PostgreSQL is not required — development uses the `peoplevate-db` container.
 
@@ -276,6 +279,9 @@ map, dependency rule and deployment topologies, and
 - Uploaded documents re-encrypted as ciphertext on disk before storage.
 - 15-minute access tokens with 7-day rotating refresh tokens (hashed at rest, reuse detection);
   argon2 password hashing; account lockout after 5 failed attempts.
+- Optional OIDC single sign-on through Keycloak (authorization code + PKCE, state/nonce checks,
+  verified-email account linking only, optional Keycloak group→role mapping with local role
+  fallback, provider refresh-token revalidation on local refresh, RP-initiated logout).
 - RBAC enforced in frontend routes and backend middleware; Helmet, CORS allow-listing and request
   body limits applied by default.
 - GDPR data-subject rights with SLA tracking, retention policies with legal hold, breach
@@ -288,8 +294,10 @@ map, dependency rule and deployment topologies, and
 - The audit log blocks `UPDATE` and `DELETE` with triggers, but has no hash chain or anchor: a
   database owner can disable the guards and rewrite history (see
   [the limit of the audit trail today](#the-limit-of-the-audit-trail-today)).
-- There is no second authentication factor and no federation, so a compromised administrator
-  password is enough to reach the data.
+- There is no second authentication factor: password or OIDC SSO is single-factor. Local password
+  login remains available alongside SSO, SAML is not supported, and federated session changes
+  rely on the refresh check (no back-channel logout), so a provider-side disable takes effect at the
+  next refresh while an access token can remain valid for up to 15 minutes.
 - The encryption key is a single environment secret with no KMS/HSM custody or rotation procedure.
 - No third-party attestation exists for the vendor itself.
 

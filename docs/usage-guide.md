@@ -44,6 +44,9 @@ to it. How far that evidence goes today is stated in the [project README](../REA
 ### Signing In
 
 - Enter your email and password at `/login`.
+- If your administrator has enabled single sign-on, **Sign in with Keycloak** is also shown; use it
+  to authenticate through your organisation's identity provider and return to Peoplevate. Your
+  account is linked by verified email, and only if an active account already exists.
 - The system issues a short-lived access token and a longer-lived refresh token.
   The frontend refreshes the session automatically.
 - After **5 failed login attempts within 15 minutes**, the account is locked for the
@@ -54,6 +57,8 @@ to it. How far that evidence goes today is stated in the [project README](../REA
 
 - Sessions stay active until you log out or the refresh token expires.
 - Always use the **Sign out** option in the application to revoke your session and refresh token.
+- When you signed in through single sign-on, signing out also ends the identity-provider session
+  (your provider may show a confirmation page) and returns you to `/login`.
 
 ---
 

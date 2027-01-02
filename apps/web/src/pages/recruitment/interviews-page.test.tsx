@@ -416,7 +416,11 @@ describe('InterviewsPage', () => {
     render(<InterviewsPage />);
     await screen.findByText('Jing Zhao');
     // The requisition <select> lists the published requisition as an option.
-    expect(screen.getByRole('option', { name: 'Senior Frontend Engineer' })).toBeInTheDocument();
+    // The mocked select populates its options from a context effect, so wait
+    // for the async requisition load to propagate.
+    expect(
+      await screen.findByRole('option', { name: 'Senior Frontend Engineer' }),
+    ).toBeInTheDocument();
     // With "All requisitions" selected the interview remains visible.
     expect(screen.getByText('Jing Zhao')).toBeInTheDocument();
   });

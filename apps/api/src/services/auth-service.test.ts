@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { UserRole, UserStatus } from '#prisma';
+import { AuthMethod, UserRole, UserStatus } from '#prisma';
 
 // Mock all module dependencies before importing the service so no real DB,
 // email transporter, or crypto-heavy code is touched by unit tests.
@@ -29,7 +29,12 @@ vi.mock('../config/env.js', () => ({
     ACCOUNT_LOCKOUT_DURATION_MIN: 15,
     PASSWORD_RESET_TOKEN_EXPIRY_HOURS: 1,
     SETUP_TOKEN_EXPIRY_HOURS: 24,
+    FIELD_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
   },
+}));
+
+vi.mock('./oidc-client.js', () => ({
+  refreshProviderToken: vi.fn(),
 }));
 
 vi.mock('../utils/password.js', () => ({
@@ -73,6 +78,8 @@ import * as tokenUtils from '../utils/token.js';
 import * as auditService from './audit-service.js';
 import * as breachService from './breach-service.js';
 import * as emailService from './email-service.js';
+import * as oidcClient from './oidc-client.js';
+import { encrypt, decrypt } from '../utils/crypto.js';
 import {
   login,
   refresh,
@@ -131,6 +138,8 @@ const baseUser = {
   setup_token_expires: null,
   reset_token: null,
   reset_token_expires: null,
+  oidc_issuer: null,
+  oidc_subject: null,
   created_at: new Date('2026-01-01T00:00:00Z'),
   updated_at: new Date('2026-01-01T00:00:00Z'),
   employee: { id: 'emp-1' },
@@ -455,6 +464,105 @@ describe('auth-service', () => {
       const result = await refresh('valid-token');
       expect(result.user.employeeId).toBeNull();
     });
+
+    describe('OIDC sessions', () => {
+      const oidcStoredToken = {
+        ...storedToken,
+        auth_method: AuthMethod.OIDC,
+        oidc_refresh_token: encrypt('provider-refresh-1'),
+      };
+
+      beforeEach(() => {
+        mockedVerifyJwt.mockReturnValue({ userId: 'user-1', role: 'EMPLOYEE' });
+        mockedHashToken.mockReturnValue('token-hash');
+        mockedRefreshToken.update.mockResolvedValue({} as never);
+        mockedSignAccessToken.mockReturnValue('new-access');
+        mockedSignRefreshToken.mockReturnValue('new-refresh-raw');
+        mockedRefreshToken.create.mockResolvedValue({} as never);
+      });
+
+      it('re-validates with the provider and stores the rotated provider refresh token', async () => {
+        mockedRefreshToken.findUnique.mockResolvedValue(oidcStoredToken as never);
+        vi.mocked(oidcClient.refreshProviderToken).mockResolvedValue({
+          refreshToken: 'provider-refresh-2',
+        });
+
+        await refresh('some-refresh-token');
+
+        expect(oidcClient.refreshProviderToken).toHaveBeenCalledWith('provider-refresh-1');
+        const createCall = mockedRefreshToken.create.mock.calls[0]![0] as {
+          data: { auth_method: AuthMethod; oidc_refresh_token: string | null; family_id: string };
+        };
+        expect(createCall.data.auth_method).toBe(AuthMethod.OIDC);
+        expect(createCall.data.family_id).toBe('family-1');
+        expect(createCall.data.oidc_refresh_token).not.toBeNull();
+        expect(decrypt(createCall.data.oidc_refresh_token!)).toBe('provider-refresh-2');
+      });
+
+      it('keeps the current provider token when the provider does not rotate it', async () => {
+        mockedRefreshToken.findUnique.mockResolvedValue(oidcStoredToken as never);
+        vi.mocked(oidcClient.refreshProviderToken).mockResolvedValue({ refreshToken: undefined });
+
+        await refresh('some-refresh-token');
+
+        const createCall = mockedRefreshToken.create.mock.calls[0]![0] as {
+          data: { oidc_refresh_token: string | null };
+        };
+        expect(decrypt(createCall.data.oidc_refresh_token!)).toBe('provider-refresh-1');
+      });
+
+      it('revokes the local family when the provider rejects the session', async () => {
+        mockedRefreshToken.findUnique.mockResolvedValue(oidcStoredToken as never);
+        vi.mocked(oidcClient.refreshProviderToken).mockRejectedValue(new Error('invalid_grant'));
+
+        await expectHttpError(
+          refresh('some-refresh-token'),
+          401,
+          'Session expired. Please sign in again.',
+        );
+        expect(mockedRefreshToken.updateMany).toHaveBeenCalledWith({
+          where: { family_id: 'family-1' },
+          data: { revoked: true },
+        });
+        expect(mockedRefreshToken.create).not.toHaveBeenCalled();
+        expect(mockedSignAccessToken).not.toHaveBeenCalled();
+      });
+
+      it('revokes the local family when an OIDC row has no stored provider token', async () => {
+        mockedRefreshToken.findUnique.mockResolvedValue({
+          ...oidcStoredToken,
+          oidc_refresh_token: null,
+        } as never);
+
+        await expectHttpError(
+          refresh('some-refresh-token'),
+          401,
+          'Session expired. Please sign in again.',
+        );
+        expect(oidcClient.refreshProviderToken).not.toHaveBeenCalled();
+        expect(mockedRefreshToken.updateMany).toHaveBeenCalledWith({
+          where: { family_id: 'family-1' },
+          data: { revoked: true },
+        });
+      });
+
+      it('does not call the provider for password sessions', async () => {
+        mockedRefreshToken.findUnique.mockResolvedValue({
+          ...storedToken,
+          auth_method: AuthMethod.PASSWORD,
+          oidc_refresh_token: null,
+        } as never);
+
+        await refresh('some-refresh-token');
+
+        expect(oidcClient.refreshProviderToken).not.toHaveBeenCalled();
+        const createCall = mockedRefreshToken.create.mock.calls[0]![0] as {
+          data: { auth_method: AuthMethod; oidc_refresh_token: string | null };
+        };
+        expect(createCall.data.auth_method).toBe(AuthMethod.PASSWORD);
+        expect(createCall.data.oidc_refresh_token).toBeNull();
+      });
+    });
   });
 
   describe('logout', () => {
@@ -499,6 +607,35 @@ describe('auth-service', () => {
       await logout('refresh-token');
 
       expect(mockedLogLogout).not.toHaveBeenCalled();
+    });
+
+    it('returns the session auth method so OIDC logouts can federate', async () => {
+      mockedHashToken.mockReturnValue('token-hash');
+      mockedRefreshToken.findUnique.mockResolvedValue({
+        id: 'rt-1',
+        user_id: 'user-1',
+        auth_method: AuthMethod.OIDC,
+      } as never);
+      mockedRefreshToken.update.mockResolvedValue({} as never);
+      mockedUser.findUnique.mockResolvedValue({ id: 'user-1', email: 'john@example.com' } as never);
+
+      await expect(logout('refresh-token')).resolves.toBe(AuthMethod.OIDC);
+    });
+
+    it('reports PASSWORD for a password session and null for an unknown token', async () => {
+      mockedHashToken.mockReturnValue('token-hash');
+      mockedRefreshToken.findUnique
+        .mockResolvedValueOnce({
+          id: 'rt-1',
+          user_id: 'user-1',
+          auth_method: AuthMethod.PASSWORD,
+        } as never)
+        .mockResolvedValueOnce(null);
+      mockedRefreshToken.update.mockResolvedValue({} as never);
+      mockedUser.findUnique.mockResolvedValue({ id: 'user-1', email: 'john@example.com' } as never);
+
+      await expect(logout('refresh-token')).resolves.toBe(AuthMethod.PASSWORD);
+      await expect(logout('unknown')).resolves.toBeNull();
     });
   });
 
